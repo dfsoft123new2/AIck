@@ -958,6 +958,22 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .lab-title[data-style=nova] .lab-title-crest {
   background:var(--title-surface); color:var(--title-metal); border:1px solid var(--title-edge); border-radius:50%;
 }
+.lab-title[data-style=relic] {
+  --title-surface:#101220;
+  --title-crest:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%);
+  background:linear-gradient(112deg,var(--title-mid),var(--title-surface) 58%);
+  border-radius:3px 7px 3px 7px;
+  box-shadow:inset 0 1px color-mix(in srgb,var(--title-metal) 31%,transparent);
+}
+.lab-title[data-style=relic] .lab-title-crest {
+  color:var(--title-metal);
+  background:linear-gradient(150deg,var(--title-edge),var(--title-edge)) border-box;
+  position:relative; isolation:isolate;
+}
+.lab-title[data-style=relic] .lab-title-crest::before {
+  content:""; position:absolute; inset:1px; z-index:-1; clip-path:var(--title-crest);
+  background:linear-gradient(135deg,var(--title-mid),var(--title-surface));
+}
 .lab-title[data-style=eclipse] {
   --title-surface:#1b142e; --title-metal:color-mix(in srgb,var(--title-color) 54%,#ffe0f5);
   border-radius:14px 3px 12px 14px;
@@ -1460,8 +1476,7 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
 .cine[data-feature] .title { color:var(--cine-foil); font-size:32px; }
 .cine[data-feature] .sub { white-space:pre-line; }
 .cine[data-feature]:is([data-scene=causal-axis],[data-scene=causal-fold]) .title { font-size:36px; }
-.cine[data-mechanism=forge] { --cine-entry:feature-stamp; }
-.cine[data-mechanism=orbit] { --cine-entry:feature-orbit-seat; }
+.cine:is([data-mechanism=covenant],[data-mechanism=throne],[data-mechanism=corona]) { --cine-entry:feature-stamp; }
 @media (max-height:480px) {
   .cine[data-feature] { --cine-card:min(170px,48vw,32dvh); }
   .cine[data-feature][data-scene] .title { font-size:22px; }
@@ -1476,12 +1491,6 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
   32% { opacity:1; clip-path:inset(-3%); }
   100% { transform:none; clip-path:inset(-12%); }
 }
-@keyframes feature-orbit-seat {
-  0% { opacity:0; transform:perspective(560px) rotateY(-43deg) scale(.83); }
-  48% { opacity:1; }
-  100% { transform:none; }
-}
-
 .sc-causal-branch,.sc-causal-iris,.sc-causal-lock,.sc-causal-release { opacity:0; }
 .axis-past { --axis-side:-1; }
 .axis-future { --axis-side:1; }
@@ -1509,65 +1518,71 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
   100% { opacity:0; transform:scale(1.16); }
 }
 
-.sc-relic-field { opacity:.57; animation:creation-field .45s ease-out both; }
-.sc-relic-omen { opacity:0; animation:relic-omen var(--cine-cue) ease-in both; }
-.relic-thread { stroke-dasharray:100; animation:relic-trace calc(var(--cine-cue)*.79) ease-out both; }
-.sc-relic-motion,.sc-relic-orbit-frame,.sc-relic-gate-floor,.sc-relic-splinters { opacity:0; }
-.relic-surge { animation:relic-surge var(--cine-cue) ease-in-out both; }
-.relic-split:nth-of-type(odd) { --split-turn:-19deg; --split-x:-132px; }
-.relic-split:nth-of-type(even) { --split-turn:25deg; --split-x:132px; }
-.relic-split { animation:relic-split var(--cine-cue) cubic-bezier(.37,.07,.56,1) both; }
-.sc-relic-splinters { animation:relic-impact .74s var(--cine-cue) var(--cine-ease) both; }
-.relic-forge { animation:relic-forge calc(var(--cine-cue) - .21s) var(--relic-delay) cubic-bezier(.43,.03,.59,1) both; }
-.sc-relic-orbit-frame { animation:relic-omen var(--cine-cue) linear both; }
-.relic-orbit { animation:relic-omen var(--cine-cue) linear both; }
-.relic-orbit-run { animation:relic-orbit-run var(--cine-cue) cubic-bezier(.37,.02,.26,1) both; }
-.relic-eclipse .relic-orbit-run { animation-name:relic-eclipse; }
-.relic-gate { animation:relic-gate calc(var(--cine-cue)*.71) var(--relic-delay) cubic-bezier(.39,.06,.68,.78) both; }
-.sc-relic-gate-floor { animation:relic-omen var(--cine-cue) ease-in-out both; }
-.sc-relic-core { opacity:0; animation:relic-core .56s calc(var(--cine-cue) - .35s) ease-in-out both; }
-.sc-relic-impact { opacity:0; animation:relic-impact .88s var(--cine-cue) var(--cine-ease) both; }
-.sc-relic-wave { opacity:0; animation:relic-wave .72s calc(var(--cine-cue) + .06s) var(--cine-ease) both; }
-.sc-relic-seal { opacity:.53; animation:creation-field .75s calc(var(--cine-cue) + .14s) ease-out both; }
-@keyframes relic-surge {
-  0% { opacity:0; transform:scaleX(1.29); }
-  32%,76% { opacity:.93; transform:none; }
-  100% { opacity:0; transform:scaleY(.67); }
+.cine[data-scene=relic-awaken] { --cine-stage:clamp(545px,90vw,1060px); }
+.sc-relic-field { opacity:.66; animation:creation-field .32s ease-out both; }
+.sc-relic-omen { opacity:0; animation:relic-omen calc(var(--cine-cue)*.83) ease-in-out both; }
+.relic-thread { stroke-dasharray:100; animation:relic-trace calc(var(--cine-cue)*.64) ease-out both; }
+.sc-relic-motion {
+  opacity:0;
+  animation:relic-assemble calc(var(--cine-cue) - var(--part-delay) + .38s) var(--part-delay) linear both;
 }
-@keyframes relic-split {
-  0% { opacity:0; transform:translateX(var(--split-x)) rotate(var(--split-turn)); }
-  57% { opacity:.94; transform:none; }
-  74% { opacity:1; transform:translateX(calc(var(--split-x)*-.12)) scale(1.05); }
-  100% { opacity:0; transform:translateX(calc(var(--split-x)*1.24)) rotate(calc(var(--split-turn)*-1.4)); }
+.relic-hold { animation-name:relic-hold; }
+.relic-fan { animation-name:relic-fan; transform-origin:-43px 23px; }
+.relic-shear { animation-name:relic-shear; }
+.relic-orbit-run { animation-name:relic-orbit-run; }
+.relic-occult { animation-name:relic-occult; }
+.sc-relic-impact { opacity:0; animation:relic-release .76s var(--cine-cue) linear both; }
+.relic-ultra-strike { opacity:.73; stroke-dasharray:19 3 2 3; }
+.sc-relic-seal { opacity:.34; animation:creation-field .64s calc(var(--cine-cue) + .15s) ease-out both; }
+@keyframes relic-assemble {
+  0% { opacity:0; transform:translate(var(--part-x),var(--part-y)) rotate(var(--part-turn)) scale(var(--part-scale)); animation-timing-function:cubic-bezier(.22,.76,.3,1); }
+  26% { opacity:.86; }
+  57%,73% { opacity:1; transform:translate(0,0) rotate(0) scale(1); }
+  100% { opacity:0; transform:translate(var(--part-dx),var(--part-dy)) rotate(0) scale(1); }
 }
-@keyframes relic-forge {
-  0% { opacity:0; transform:translateY(-192px) scale(1.09); }
-  42% { opacity:.83; }
-  76% { opacity:.94; transform:none; }
-  100% { opacity:0; transform:translateY(37px) scale(.82); }
+@keyframes relic-hold {
+  0% { opacity:0; }
+  28%,74% { opacity:1; }
+  100% { opacity:0; }
+}
+@keyframes relic-fan {
+  0% { opacity:0; transform:scale(.52,.04); }
+  26% { opacity:.83; }
+  57%,76% { opacity:1; transform:scale(1,1); }
+  100% { opacity:0; transform:scale(1,1.18); }
+}
+@keyframes relic-shear {
+  0% { opacity:0; transform:translate(var(--part-x),var(--part-y)); }
+  28% { opacity:1; }
+  59%,71% { opacity:1; transform:translate(0,0); }
+  100% { opacity:0; transform:translate(var(--part-dx),var(--part-dy)); }
 }
 @keyframes relic-orbit-run {
-  0% { transform:rotate(calc(var(--orbit-turn)*-3)) scale(1.27); }
-  68% { transform:rotate(var(--orbit-turn)); }
-  100% { transform:rotate(calc(var(--orbit-turn)*1.5)) scale(.18); }
+  0% { opacity:0; transform:translate(-165px,-65px) scale(var(--part-scale)); }
+  22% { opacity:1; }
+  28% { transform:translate(38px,-80px) scale(var(--part-scale)); }
+  47% { transform:translate(191px,-57px) scale(var(--part-scale)); }
+  62% { transform:translate(237px,-9px) scale(var(--part-scale)); }
+  75% { opacity:1; transform:translate(177px,39px) scale(var(--part-scale)); }
+  100% { opacity:0; transform:translate(14px,51px) scale(calc(var(--part-scale)*.72)); }
 }
-@keyframes relic-eclipse { from { transform:translateX(105px); } 74%,100% { transform:translateX(-55px); } }
-@keyframes relic-gate {
-  0% { opacity:0; transform:scale(.45); }
-  34% { opacity:.77; }
-  73% { opacity:.88; }
-  100% { opacity:0; transform:scale(1.36,1.52); }
+@keyframes relic-occult {
+  0% { opacity:0; transform:translate(var(--part-x),var(--part-y)); }
+  24% { opacity:1; }
+  63%,77% { opacity:1; transform:translate(12px,-5px); }
+  100% { opacity:0; transform:translate(var(--part-dx),0); }
 }
-@keyframes relic-core {
-  0%,100% { opacity:0; transform:scale(.47); }
-  56% { opacity:1; transform:scale(1.05); }
-}
-@keyframes relic-omen { 0%,100% { opacity:0; } 24%,76% { opacity:.9; } }
+@keyframes relic-omen { 0%,100% { opacity:0; } 28%,64% { opacity:.85; } }
 @keyframes relic-trace { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
 @keyframes relic-impact { 0% { opacity:0; transform:scale(.43); } 21% { opacity:.93; } 100% { opacity:0; transform:scale(1.25); } }
-@keyframes relic-wave { 0% { opacity:0; transform:scale(.18); } 24% { opacity:.85; } 100% { opacity:0; transform:scale(1.14); } }
+@keyframes relic-release {
+  0% { opacity:0; transform:scale(.91); }
+  12% { opacity:.97; transform:scale(1); }
+  45% { opacity:.75; }
+  100% { opacity:0; transform:scale(1.19); }
+}
 .cine[data-static][data-feature] :is(.sc-causal-branch,.sc-causal-iris,.sc-causal-lock,.sc-causal-release,
-  .sc-relic-omen,.sc-relic-motion,.sc-relic-splinters,.sc-relic-orbit-frame,.sc-relic-gate-floor,.sc-relic-core,.sc-relic-impact,.sc-relic-wave) { display:none; }
+  .sc-relic-omen,.sc-relic-motion,.sc-relic-impact) { display:none; }
 
 #adminCardSlot[hidden], .admin-card-error:empty { display:none; }
 .admin-card-error { display:block; margin-top:4px; font-size:13px; }
@@ -5026,68 +5041,139 @@ const RELIC_STAGE_PATHS = [
 ];
 
 const RELIC_MOTION = [
-  ['surge',1.06], ['surge',1.16], ['split',1.26], ['forge',1.34],
-  ['split',1.29], ['split',1.18], ['forge',1.44], ['gate',1.48],
-  ['orbit',1.38], ['orbit',1.51], ['forge',1.53], ['gate',1.69],
+  ['ember',1.12,[.27,.68]], ['pulse',1.19,[.25,.52,.75]],
+  ['crystal',1.27,[.39,.72]], ['covenant',1.35,[.26,.45,.64,.83]],
+  ['spectrum',1.34,[.34,.58,.78]], ['fault',1.26,[.35,.79]],
+  ['throne',1.45,[.23,.46,.77]], ['trench',1.49,[.23,.43,.68,.89]],
+  ['binary',1.46,[.35,.66,.85]], ['eclipse',1.53,[.35,.78]],
+  ['corona',1.59,[.28,.47,.65,.82]], ['terminus',1.71,[.22,.46,.68,.89]],
 ];
-function relicStageMechanism(m, kind, action) {
-  const [fire] = RELIC_ILLUSTRATIONS[m.relic-1];
-  const fill = '<stop stop-color="var(--cine-ground)"/><stop offset=".63" stop-color="var(--cine-edge)" stop-opacity=".29"/><stop offset="1" stop-color="var(--cine-foil)" stop-opacity=".66"/>';
-  const gradient = `<defs><linearGradient id="relic-motion-metal" x1="0" y1="1" x2=".96" y2=".18">${fill}</linearGradient></defs>`;
-  const plate = (d,ink) => `<path d="${d}" fill="url(#relic-motion-metal)" stroke="${ink}" stroke-width="1.28"/>`;
-  const mirrored = (name, draw) => [1,-1].map(s => cineLayer(`relic-motion ${name}`,
-    `<g transform="scale(${s})">${draw(s)}</g>`)).join('');
-  if (kind === 'surge') {
-    const steps = m.relic === 1 ? 'M-424 166-303 81-202 68-137-49-51-42 0 0' : 'M-427 0h240l25-54 55 84 40-86 45 56H0';
-    return mirrored('relic-surge',s=>`<path d="${steps}" stroke="${s===1 ? fire : 'var(--cine-edge)'}" stroke-width="18" opacity=".24"/>
-      <path class="relic-thread" d="${steps}" pathLength="100" stroke="var(--cine-foil)" stroke-width="3.3"/>
-      <path d="${steps}" stroke-width=".75" stroke-dasharray="6 8" opacity=".7"/>`);
-  }
-  if (kind === 'split') {
-    const shape = m.relic === 3 ? 'M-258-93-130-169-43-111-5 0-95 108-215 45Z' :
-      m.relic === 5 ? 'M-80-190 0-12-69 116-301 165-184 21Z' : 'M-437-189-126-103-72-40-9-23-34 13-183-24-298 18-438-18Z';
-    return gradient + mirrored('relic-split',s=>plate(shape,s===1 ? 'currentColor' : 'var(--cine-foil)') +
-      `<path d="${m.relic===6 ? 'M-438-52-298-11-183-55-100-37-72 1-9 18' : 'M-220-53-116-11-52-61-7-3M-116-11l-40 91'}" opacity=".75" stroke-width="2.3"/>`) +
-      cineLayer('relic-splinters',cineSpokes(8,'<path d="M0-224l6-27 14 9-14 30Z" fill="currentColor" opacity=".72"/>',17));
-  }
-  if (kind === 'forge') {
-    const crown = m.relic === 4 ? 'M0-214-42-126-85-144-49-61 0-15 49-61 85-144 42-126Z' :
-      m.relic === 7 ? 'M-40-201h80l46 55-36 78-50 38-50-38-36-78Z' : 'M0-245 19-166 65-162 27-105 0-64-27-105-65-162-19-166Z';
-    return gradient + relicRepeat(m.relic === 11 ? 12 : m.relic === 7 ? 4 : 6,i => {
-      const count = m.relic===11 ? 12 : m.relic===7 ? 4 : 6;
-      return `<g transform="rotate(${360*i/count})"><g class="cine-layer sc-relic-motion relic-forge" style="--relic-delay:${i*.019}s">${plate(crown,i%2 ? 'var(--cine-foil)' : 'currentColor')}
-        <path d="M0-230V-113m-12-38 12 26 12-26" stroke="var(--cine-foil)" opacity=".72"/></g></g>`;
-    });
-  }
-  if (kind === 'orbit') {
-    const eclipse = m.relic === 10;
-    const disk = `<circle r="${eclipse ? 98 : 38}" fill="url(#relic-motion-metal)" stroke="var(--cine-foil)" stroke-width="2.2"/>
-      <circle r="${eclipse ? 86 : 30}" fill="var(--cine-ground)" stroke="currentColor" stroke-width="1.25"/>`;
-    return gradient + cineLayer('relic-orbit-frame',`<g transform="rotate(${eclipse ? -6 : -27})">
-      <ellipse rx="350" ry="${eclipse ? 132 : 78}" stroke-width="3.3"/>
-      <ellipse rx="376" ry="${eclipse ? 149 : 91}" stroke-dasharray="54 12 3 11" stroke="var(--cine-foil)"/></g>`)
-      + mirrored(`relic-orbit${eclipse ? ' relic-eclipse' : ''}`,s=>`<g style="--orbit-turn:${eclipse ? 0 : 29*s}deg" class="relic-orbit-run"><g transform="translate(${eclipse ? 55 : 139} ${eclipse ? 0 : 45})">${disk}</g></g>`);
-  }
-  const gate = m.relic === 12 ? 'M0-210 163-100v207L0 205-163 107v-207Z' : 'M-189 112v-76l47-33 29-94 72-41v-40L0-208l41 36v40l72 41 29 94 47 33v76Z';
-  return gradient + relicRepeat(5,i=>`<g class="cine-layer sc-relic-motion relic-gate" style="--relic-delay:${i*.113}s"><g transform="scale(${1+i*.13})">
-    ${plate(gate,i%2 ? 'currentColor' : 'var(--cine-foil)')}<path d="M0-237v61m-193 285-54 36m440-36 54 36" opacity=".61"/></g></g>`)
-    + cineLayer('relic-gate-floor',`<path d="${action}" stroke-dasharray="51 13 3 9"/>`);
-}
+
+const relicStageFoil = 'var(--cine-foil)';
+const relicStageEtch = d => relicLine(d,'currentColor',1.65,.75);
+const relicStagePlate = (d,etch) => `<path d="${d}" fill="url(#relic-motion-metal)" fill-rule="evenodd" stroke="${relicStageFoil}" stroke-width="2"/>` + relicStageEtch(etch);
+const relicStageThread = (d,ink = relicStageFoil,w = 3) =>
+  `<path class="relic-thread" pathLength="100" d="${d}" stroke="${ink}" stroke-width="${w}"/>`;
+const relicStagePart = (markup, {x=0,y=0,turn=0,scale=1,dx=0,dy=0,delay=0,motion='assemble'} = {}) =>
+  `<g class="cine-layer sc-relic-motion relic-${motion}" style="--part-x:${x}px;--part-y:${y}px;--part-turn:${turn}deg;--part-scale:${scale};--part-dx:${dx}px;--part-dy:${dy}px;--part-delay:${delay}s">${markup}</g>`;
+const relicStagePair = (markup,pose) => [1,-1].map(s=>
+  `<g transform="scale(${s} 1)">${relicStagePart(markup,pose)}</g>`).join('');
+
+// Each relic supplies its own assembly and the event that releases the card.
+const RELIC_STAGE_DIRECTORS = [
+  action => [ // Wafer fracture and a loose ember.
+    relicStagePart(relicStagePlate('M-437-165H60l83-46h185L219-105l-77 16-38 60-90 13-40 74-111 7-81 78-219 24Z',
+      'M-435-135H65l88-50h118M-435-105H28l37-18m-500 232 193-30 67-52 140-20 41-50 90-11 39-57 79-22'),{x:-25,y:-78,turn:-7,dx:-82,dy:-70}) +
+    relicStagePart(relicStagePlate('M-353 244-232 148-126 123-67 49 34 27 71-38 161-56 245-143 439-183V245Z',
+      'M-302 231-216 165-103 149-47 73 52 49 92-16 182-30 265-117 433-151M90 113l38-22h113l47-45h155m-387 134 52-37h118'),{x:39,y:102,turn:9,dx:79,dy:72,delay:.08}) +
+    relicStagePart(relicStagePlate('M-35-13 8-72 62-27 38 45-22 54Z','M8-61 45-21 20 32-16 43m-17-56 50 8 45-22'),{x:-83,y:48,scale:.53,turn:-45,delay:.24}),
+    relicStageThread(action,'#fff0a8',5) + relicRepeat(11,i => `<path d="M0 0l${8+i%4*5} ${-4-i%3*5}-9 15Z" transform="translate(${(i-5)*36} ${95-i*18+(i%2)*38}) rotate(${i*41})" fill="${i%3?'#ff955c':'#ffe8ab'}" stroke="none"/>`),
+  ],
+  action => [ // Eight terminals answer the time-lock pulse.
+    relicStagePart(relicStagePlate('M-118 0-72-91H72L118 0 72 91H-72Z','M-96 0-60-72H60L96 0 60 72H-60ZM-52-105h104m-104 210h104'),{scale:1.38,dy:24}) +
+    relicRepeat(4,i=>`<g transform="translate(0 ${-104+i*70})">${relicStagePair(relicStagePlate(
+      `M${145+i%2*43}-19h80l18 19-18 19h-80Z`,`M${153+i%2*43}-9h64l12 9-12 9h-64m-8-9-54 ${i<2?33:-33}H74`),{x:90,dx:68,delay:i*.085})}</g>`) +
+    relicStagePart(relicStageThread(action,relicStageFoil,4),{motion:'hold'}),
+    relicLine(action,'var(--cine-edge)',30,.28) + relicLine(action,'#fff5d5',5) +
+      relicRepeat(6,i=>`<path d="M-406 ${19+i*13}H406m-812 -${38+i*26}H406" stroke-dasharray="${39-i*3} 20 4 7" opacity="${.68-i*.07}"/>`),
+  ],
+  () => [ // Three independent refractions cleave a crystal.
+    relicStagePart(relicStagePlate('M-17-11-93-178-213-83-196 36-67 93Z','M-93-178-113-54-17-11M-213-83l100 29 46 147m-129-57 83-90'),{x:-124,y:-52,turn:-26,dx:-104,dy:-88}) +
+    relicStagePart(relicStagePlate('M1-7 74-153 176-114 229-24 127 52 58 32Z','M74-153l25 96L1-7m98-50 77-57m-77 57 130 33-171 56'),{x:110,y:-53,turn:26,dx:108,dy:-68,delay:.09}) +
+    relicStagePart(relicStagePlate('M-12 12 111 61 135 153 28 207-50 95Z','M-12 12l44 104 103 37M32 116l-4 91m4-91 79-55'),{x:33,y:106,turn:15,dx:41,dy:114,delay:.16}),
+    relicLine('M-418 160-16-11 409-157M-16-11 385 95M-16-11 122 228M-16-11-189-194','#d8fff1',4) +
+      relicStageEtch('M-317 144-16-11 296-20M-16-11 209 210M-16-11-96-218'),
+  ],
+  () => [ // Crown blades swing over a rising forge cradle.
+    relicStagePart(relicStagePlate('M-214 59-171 99-95 139H95l76-40 43-40-18 78-88 49H-108l-88-49Z',
+      'M-192 104l40 27 62 34H90l62-34 40-27M-81 151H81m-108 0v28m54-28v28'),{y:96,dy:88,delay:.19}) +
+    relicStagePair(relicStagePlate('M18-123 76-32 175-91 143 39 89 89 38 63 102 21Z',
+      'M32-96 76-9 153-59 128 30 89 67 62 55M97 22l35-32M76-9l-4 24'),{x:111,y:-61,turn:24,dx:95,dy:38}) +
+    relicStagePart(relicStagePlate('M0-179 53-80 29-6 0 33-29-6-53-80Z','M0-157 32-79 0 6-32-79Z M0-157V6'),{y:-105,scale:.73,dy:-115,delay:.16}),
+    relicLine('M-401 108Q-203 206 0 148q203 58 401-40M-363 123Q-184 230 0 174q184 56 363-51','#ff987f',4) +
+      relicLine('M-197-13-89 101H89l108-114M0-211v318','#ffdbc1',3),
+  ],
+  () => { // One input ray separates into five beams.
+    const fan = ['#7affde','#68bbff','#b499ff','#ff93c5','#ffe4a5'].map((ink,i)=>
+      `<path d="M-43 23 424 ${-157+i*71}v32Z" fill="${ink}" fill-opacity=".28" stroke="${ink}" stroke-width="2"/>`).join('');
+    const input = 'M-435-96-43 23';
+    return [relicStagePart(relicStagePlate('M-62-146 47-13 6 116-160 99-203 20Z','M-62-146-79 8 47-13M-203 20l124-12 85 108m-85-108-81 91M-43 23l49 93'),{x:-73,y:-40,turn:-22,dx:-67,dy:-40}) +
+      relicStagePart(relicStageThread(input,'#fff3c6',5),{motion:'hold'}) +
+      relicStagePart(fan,{motion:'fan',delay:.42}) + relicStagePart(relicStageEtch('M249-127h46l28 22v237l-28 22h-46M274-95h32m-32 55h32m-32 55h32m-32 55h32m-32 55h32'),{x:118,dx:88,delay:.12}),
+    fan + relicLine(input,'#fff3c6',6)];
+  },
+  action => [ // Two laminates shear lengthwise along a single fault.
+    relicStagePart(relicStagePlate('M-435-181H435v44L301-94l-151 19-53 63-124 18-70 67-144-3-194 48Z',
+      'M-428-145H389l-87 30-170 18-53 66-124 14-67 65-149 1-167 44M-428-120h286l22 17h233m-233 0-62 35h-141'),{x:-148,y:-38,dx:154,dy:-52,motion:'shear'}) +
+    relicStagePart(relicStagePlate('M-435 152-251 104-130 113-59 47 67 29 128-38 289-62 435-119V204H-435Z',
+      'M-429 176-250 130l129 8 72-68 133-19 59-62 152-24 134-49M-298 182l83-21h83l30-29m252-10 99-26 46-67h137'),{x:148,y:38,dx:-154,dy:52,motion:'shear',delay:.07}),
+    relicLine(action,'#89e0ff',28,.32) + relicLine(action,'#ecfffb',5) +
+      relicStageEtch('M-380 173l125-31 131 10 88-85 127-17 65-72 149-21 112-62'),
+  ],
+  () => [ // Dais and armrests lock around the central seat.
+    relicStagePart(relicStagePlate('M-265 171h54l51-37h320l51 37h54v31h-530Z','M-240 190h480m-421-8 38-29h286l38 29M-63 159H63'),{y:94,dy:98}) +
+    relicStagePair(relicStagePlate('M100 127V-9l40-58v-53l38-37h33v144l-54 70v70Z',
+      'M119 109V-7l42-56v-61l32-27v131l-60 73m-18 28h36'),{x:117,dy:42,dx:95,delay:.16}) +
+    relicStagePart(relicStagePlate('M-103 36V-104l41-47H62l41 47V36l-38 63H-65Z',
+      'M-82 30V-98l36-32h92l36 32V30l-31 48H-51ZM-48 16V-76l48-34 48 34v92L0 65Z M0-110V65'),{y:116,scale:.81,dy:-70,delay:.26}),
+    relicLine('M-416 177h206l45-38h330l45 38h206M-179-39h45l51-68H83l51 68h45','#f4ffbe',4) +
+      relicLine('M-178 178h356m-319 20h282M-103 112l-18 18m224-18 18 18','#ffcc85',3),
+  ],
+  () => [ // Segmented towers rise under a pair of sonar traces.
+    relicStagePart(relicStageEtch('M-430 119l88-36 88 24 46-25 83 19 63 23H62l63-23 83-19 46 25 88-24 88 36M-430 179l131-29 86 22 107-11 44 12H62l44-12 107 11 86-22 131 29'),{y:45,dy:56}) +
+    relicRepeat(7,i=> {
+      const offset=i-3, h=165-Math.abs(offset)*28;
+      return `<g transform="translate(${offset*75} 111)">${relicStagePart(relicStagePlate(
+        `M-32 0v-23l12-20v-${h-43}L0-${h+28}l20 28v${h-43}l12 20V0Z`,
+        `M0-${h+13}v${h-3}m-12-22h24m-24 10h24m-31 58h37`),{y:h*.69,dy:58,delay:Math.abs(offset)*.085})}</g>`;
+    }) + relicStagePart(relicStageThread('M-423-55h264l54-43h210l54 43h264M-423-16h314l48-32H61l48 32h314','#86fff0',2.3),{motion:'hold',delay:.06}),
+    relicLine('M0-242v447M-413 146l92-14 71 13 81-34h338l81 34 71-13 92 14','#b7fff7',5) +
+      relicLine('M-432 47q216 96 432 65 216 31 432-65m-864 41q216 96 432 65 216 31 432-65','#9baaff',2.5,.76),
+  ],
+  () => [ // Unequal bodies make a close pass along an inclined track.
+    relicStagePart('<g transform="rotate(-31)"><ellipse rx="292" ry="81" stroke="var(--cine-edge)" stroke-width="15" opacity=".22"/><ellipse rx="292" ry="81" stroke="var(--cine-foil)" stroke-width="2.8"/><ellipse rx="324" ry="111" stroke-dasharray="5 8 36 10" stroke-width="1.7"/></g>',{motion:'hold'}) +
+    [0,1].map(i=>`<g transform="rotate(${-31+i*180})">${relicStagePart(`<circle r="${i?45:63}" fill="url(#relic-motion-metal)" stroke="${i?'#b8f9ff':'#ffc3ee'}" stroke-width="3"/>
+      <path d="M-36-18Q0-36 36-18M-41-4Q0-23 41-4M-34 13Q0 2 34 13" stroke-width="1.65" opacity=".72"/><circle r="${i?56:77}" stroke-dasharray="21 7 3 6"/>`,{motion:'orbit-run',scale:i?.72:1,delay:i*.08})}</g>`).join(''),
+    '<g transform="rotate(-31)"><ellipse rx="359" ry="127" stroke="#fdb9f4" stroke-width="3"/><ellipse rx="311" ry="56" stroke="#b8f9ff" stroke-width="4" stroke-dasharray="133 26 40 76"/><path d="M-405 0H405" stroke="url(#cine-rail)" stroke-width="3"/></g>',
+  ],
+  () => [ // An opaque disk crosses the lit dial and exposes a narrow rim.
+    relicStagePart(`<circle r="146" fill="url(#relic-motion-metal)" stroke="#ffdcb1" stroke-width="5"/><circle r="126" stroke="#ffe5c5" stroke-width="3" opacity=".82"/>
+      <path d="M0-146Q-155 0 0 146M0-146Q96 0 0 146M-145 0h290" stroke="#ffb78d" stroke-width="2"/>
+      <circle r="172" stroke-dasharray="27 8 2 7"/>${cineSpokes(28,'<path d="M0-182v-12m0-5v-3" stroke="var(--cine-foil)"/>')}`,{motion:'hold'}) +
+    relicStagePart('<circle r="138" fill="#090b18" stroke="#b9cafa" stroke-width="2.1"/><path d="M15-118Q70 0 15 118M-99-6h25m144 0h29" stroke="#718fc4" stroke-width="1.6" opacity=".58"/>',{x:305,y:-7,dx:-270,motion:'occult'}),
+    '<path d="M0-147a147 147 0 1 0 0 294 147 147 0 1 0 0-294" stroke="var(--cine-edge)" stroke-width="13" opacity=".31"/><path d="M0-148a148 148 0 0 0 0 296M0-244v96m0 296v96M-400 0h203m394 0h203" stroke="#ffe9cf" stroke-width="4"/><circle r="186" stroke="#afc5fb" stroke-dasharray="35 11 2 8"/>',
+  ],
+  () => [ // Twelve forged teeth seat around a solar collar.
+    relicStagePart('<circle r="130" fill="url(#relic-motion-metal)" stroke="var(--cine-foil)" stroke-width="3"/><circle r="108" stroke-width="2" stroke-dasharray="52 8 2 9"/>' +
+      relicStagePlate('M0-90 77-48 61 49 0 92-61 49-77-48Z','M0-90 0 12 77-48M0 12-77-48m77 60v80M-61 49l61-37 61 37'),{motion:'hold'}) +
+    relicRepeat(12,i=>`<g transform="rotate(${i*30})">${relicStagePart(relicStagePlate(i%2 ?
+      'M-26-119-38-159-16-149 0-202 17-148 39-159 27-120 0-105Z' : 'M-29-118-50-167-21-153 0-233 21-153 50-167 29-118 0-108Z',
+      'M0-189v66m-23-37 12 28m34-28-12 28M-11-120h22'),{y:-72,turn:i%2?-16:16,dy:-68,delay:(i%4)*.07})}</g>`),
+    cineSpokes(12,'<path d="M0-130 14-175 0-245-14-175Z" fill="#ff975d" fill-opacity=".34" stroke="#fff19b" stroke-width="2"/><path d="M0-149v-67m24 64 13-31m-61 31-13-31" stroke="#ffd764" stroke-width="2"/>') + '<circle r="134" stroke="#fff4b5" stroke-width="4"/>',
+  ],
+  () => [ // The outer ribs hinge into the floor before the vertical axis ignites.
+    relicStagePart(relicStageEtch('M-430 224-135 118 0 149 135 118 430 224M-278 225-95 141m373 84L95 141M-164 225-52 155m216 70L52 155M-226 193H226m-334-28h216'),{y:59,dy:91}) +
+    relicStagePair(relicStagePlate('M-254 155-207 97-184-90-105-159-62-131-116-78-136 106-81 147-114 177Z',
+      'M-229 154-181 100-162-79-108-127m-99 228 36 17 26 38m-18-230 29 13m-40 44 29 13m-36 41 27 13'),{x:-149,y:-47,turn:-12,dx:-103,dy:22,delay:.10}) +
+    relicStagePart(relicStagePlate('M0-197 94-123 116 100 0 155-116 100-94-123Z M0-143-53-92-66 74 0 109 66 74 53-92Z',
+      'M0-178 79-113 101 89 0 139-101 89-79-113Z M0-143v252m-66-35-36 15m168-15 36 15'),{y:-83,scale:.72,dy:41,delay:.26}) +
+    relicStagePart(relicStageThread('M0-251v461M-203 95l87 5L0 155l116-55 87-5','#ffe1b0',3),{motion:'hold',delay:.39}),
+    relicLine('M0-266V252','#d8b5ff',25,.28) + relicLine('M0-266V252M-425 226-116 100 0 155 116 100 425 226','#ffe4bb',5) +
+      relicRepeat(3,i=>`<path d="M0-197 94-123 116 100 0 155-116 100-94-123Z" transform="scale(${1.03+i*.29})" stroke="${i%2?'#ffdcaa':'#b5aaff'}" stroke-width="${3-i*.6}" opacity="${.85-i*.21}"/>`),
+  ],
+];
 
 function relicCinematic(m,ultra) {
-  const [ground,edge,foil,angle,face,engraving] = RELIC_FACES[m.relic-1];
+  const [ground,edge,foil,,face,engraving] = RELIC_FACES[m.relic-1];
   const [action,x,y] = RELIC_STAGE_PATHS[m.relic-1], [kind,cue] = RELIC_MOTION[m.relic-1];
   return ['relic-awaken',cue,() => {
-    const insignia = `<path d="${face}" fill-rule="evenodd" fill="var(--cine-ground)" stroke-width="1.45"/><path d="${engraving}" stroke="var(--cine-foil)" stroke-width=".8"/>`;
-    const rails = `<path d="${action}" stroke="var(--cine-edge)" stroke-width="15" opacity=".18"/><path d="${action}" stroke="url(#cine-rail)" stroke-width="${ultra ? 6 : 3.9}"/><path d="${action}" stroke="var(--cine-foil)" stroke-width="1.05"/>`;
-    const wave = `<g transform="rotate(${angle/3})"><ellipse rx="${308 + m.relic*6}" ry="${82 + m.relic*7}" stroke="url(#cine-rail)" stroke-width="${ultra ? 4.6 : 2.8}"/><ellipse rx="${320 + m.relic*6}" ry="${93 + m.relic*7}" stroke-dasharray="22 9 2 9" opacity=".62"/></g>`;
-    return cineLayer('relic-field',cineStars(54,12231+m.relic) + `<path d="${action}" opacity=".27" stroke-dasharray="2 9"/>`)
-      + cineLayer('relic-omen', `<g transform="translate(${x} ${y})"><path d="M-27 0h54M0-27v54" stroke="var(--cine-foil)"/><circle r="11" opacity=".64"/></g><path class="relic-thread" pathLength="100" d="${action}" opacity=".63"/>`)
-      + relicStageMechanism(m,kind,action)
-      + cineLayer('relic-core',`<g transform="scale(1.36)">${insignia}</g><path d="M-89 0H89M0-89v178" stroke="var(--cine-foil)" opacity=".72"/>`)
-      + cineLayer('relic-impact',rails)
-      + (kind === 'split' || kind === 'orbit' ? '' : cineLayer('relic-wave',wave))
-      + cineLayer('relic-seal',`<path d="${action}" opacity=".38"/><g transform="scale(2.9)">${insignia}</g><path d="M-380 58h163l41-41m556-75H217l-41 41" stroke="url(#cine-rail)" stroke-width="2"/>`);
+    const [assembly,release] = RELIC_STAGE_DIRECTORS[m.relic-1](action);
+    return '<defs><linearGradient id="relic-motion-metal" x2=".86" y2="1"><stop stop-color="var(--cine-foil)" stop-opacity=".73"/><stop offset=".32" stop-color="var(--cine-ground)"/><stop offset=".68" stop-color="var(--cine-ground)"/><stop offset="1" stop-color="var(--cine-edge)" stop-opacity=".78"/></linearGradient></defs>'
+      + cineLayer('relic-field',cineStars(37,12231+m.relic) + `<path d="${action}" opacity=".36" stroke-dasharray="2 8"/>`)
+      + cineLayer('relic-omen',`<g transform="translate(${x} ${y})"><path d="M-23 0h46M0-23v46" stroke="${relicStageFoil}"/><circle r="8"/></g>${relicStageThread(action,'currentColor',1.7)}`)
+      + assembly
+      + cineLayer('relic-impact',release + (ultra ? `<path class="relic-ultra-strike" d="${action}" stroke="url(#cine-rail)" stroke-width="5"/>` : ''))
+      + cineLayer('relic-seal',`<path d="${action}" stroke-width="2.2"/><g transform="scale(2.9)"><path d="${face}" fill-rule="evenodd" fill="var(--cine-ground)"/><path d="${engraving}" stroke="${relicStageFoil}" stroke-width=".8"/></g>`);
   },[ground,edge,foil],kind];
 }
 
@@ -5518,9 +5604,8 @@ function playBangSound(scene) {
   bus.connect(actx.destination);
   const t = actx.currentTime;
   if (scene?.relic) {
-    const [kind,cue] = RELIC_MOTION[scene.relic-1], root = 90 * 2 ** ((scene.relic-1)/12), impact = t+cue;
+    const [,cue,steps] = RELIC_MOTION[scene.relic-1], root = 90 * 2 ** ((scene.relic-1)/12), impact = t+cue;
     tone(root*1.5,t,cue-.04,'sine',.065,bus,root*.45);
-    const steps = kind === 'forge' ? [.26,.45,.64,.83] : kind === 'gate' ? [.23,.43,.68,.89] : kind === 'surge' ? [.32,.69] : [.48,.8];
     steps.forEach((s,i) => tone(root*(2.4+i*.26),t+cue*s,.105,'triangle',.019,bus,root*(1.16+i*.15)));
     tone(root*.8,impact,.86,'sine',.15,bus,root*.39);
     [1.5,2,3,4].forEach((ratio,i) => {
@@ -8980,6 +9065,24 @@ const MILESTONE_CRESTS = Object.freeze({
   spire:'<path d="M2.5 13.5h11M4 11l4-9 4 9M5 9h6M6.5 13.5V11h3v2.5M2 7l1.5-1.5M14 7l-1.5-1.5"/>',
   skyRift:'<path d="M4 3 2 8l2 5m8-10 2 5-2 5M9 2 5.5 8.5l3-.5L7 14l4-7-3 .5L9 2Z"/>',
   boundary:'<path d="m8 1.5 6 3.5v5.8l-6 3.7-6-3.7V5Zm0 3 3.5 2V9L8 11.5 4.5 9V6.5ZM8 1.5v3m6 6.3L11.5 9m-7 0L2 10.8"/>',
+  relicEmber:'<path d="m8 1.5 4 4-2.5 2.7H13L6.5 14.5l1-5.1H3.2L8 1.5Z"/>',
+  relicPulse:'<path d="M8 1.6 13.5 5v6L8 14.4 2.5 11V5ZM2.5 8h3l1.4-2.5L9 10.8 10.4 8h3.1"/>',
+  relicCrystal:'<path d="M7 1.7 13 5l-1 6.2-6 3.1-3-6.5Zm0 0 1 5.8L3 7.8m5-.3L13 5m-5 2.5L6 14.3m2-6.8 4 3.7"/>',
+  relicCrown:'<path d="m1.5 5 3.8 2.5L8 2l2.7 5.5L14.5 5l-2 7.5h-9ZM8 6l1.5 2.5L8 11 6.5 8.5Z"/>',
+  relicPrism:'<path d="M6.6 2 11 11.8 1.8 12ZM4.6 7.2l3.1 1.3 5.7-3m-5.7 3 6.8-.4m-6.8.4 6.6 2.1"/>',
+  relicFault:'<path d="M1.5 4h5l2-2h6m-13 5h4l2-2h7m-13 5h6l3-3h4m-13 6h7l3-3h3"/>',
+  relicThrone:'<path d="M4 3 6 1.8h4L12 3v6l2 2v2.5H2V11l2-2ZM6 5h4v4l-2 2-2-2Z"/>',
+  relicTrench:'<path d="m8 1.5 2 2v3.2l2 2.2 2.5 4.1-3.5-1.3L8 8l-3 3.7L1.5 13 4 8.9l2-2.2V3.5ZM8 10.6l1.6 2L8 14.5l-1.6-1.9Z"/>',
+  relicBinary:'<ellipse cx="8" cy="8" rx="7" ry="3.5" transform="rotate(-36 8 8)"/><circle cx="5.3" cy="10" r="1.9"/><circle cx="11" cy="5.9" r="1.4"/>',
+  relicMeridian:'<path d="M10.5 2.7a5.9 5.9 0 1 0 .9 10.1 5.7 5.7 0 0 1-.9-10.1ZM8 4.7v6.6m-1.6-3.3h3.2"/>',
+  relicSun:'<circle cx="8" cy="8" r="4"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3M3 3l2 2m6 6 2 2M3 13l2-2m6-6 2-2M8 6l1.6 2L8 10 6.4 8Z"/>',
+  relicTerminus:'<path d="M8 1.5 12 5l1 8-5 1.5L3 13l1-8Zm0 3.6 1.7 1.7.4 4.2-2.1.7-2.1-.7.4-4.2ZM1.5 12l.8-5m12.2 5-.8-5"/>',
+  causality:'<path d="M2 3h12M2 13h12M4 3v1.4L8 8l4-3.6V3M4 13v-1.4L8 8l4 3.6V13M6.5 12h3"/>',
+  genesis:'<path d="M2 8 8 2l6 6-6 6Zm3 0 3-3 3 3-3 3Z"/><circle cx="8" cy="8" r=".7" fill="currentColor" stroke="none"/>',
+  starTrail:'<path d="m10 2 1.2 3.8L15 7l-3.8 1.2L10 12 8.8 8.2 5 7l3.8-1.2ZM2 13l4-4m-1 5 2.5-2.5M2 10l1.2-1.2"/>',
+  spire:'<path d="M2.5 13.5h11M4 11l4-9 4 9M5 9h6M6.5 13.5V11h3v2.5M2 7l1.5-1.5M14 7l-1.5-1.5"/>',
+  skyRift:'<path d="M4 3 2 8l2 5m8-10 2 5-2 5M9 2 5.5 8.5l3-.5L7 14l4-7-3 .5L9 2Z"/>',
+  boundary:'<path d="m8 1.5 6 3.5v5.8l-6 3.7-6-3.7V5Zm0 3 3.5 2V9L8 11.5 4.5 9V6.5ZM8 1.5v3m6 6.3L11.5 9m-7 0L2 10.8"/>',
   reactorCrown:'<path d="M4 4h8l2 4-2 4H4L2 8Zm0 0L2.8 2M12 4l1.2-2M4 12l-1.2 2m9.2-2 1.2 2M9 5.5 6.5 8h3L7 10.5"/>',
   zenith:'<path d="m2 9 6-6 6 6v4H2Zm3 4V9l3-3 3 3v4M8 9v4"/>',
   sands:'<path d="M4 2.5h8M4 13.5h8M5 2.5V5l3 3-3 3v2.5m6-11V5L8 8l3 3v2.5M6.4 12 8 10.5 9.6 12Z"/><path d="M8 5.2v.1"/>',
@@ -8987,6 +9090,10 @@ const MILESTONE_CRESTS = Object.freeze({
   archiveCapstone:'<path d="m8 2 2 1.5 2.5.5.5 2.5L14.5 8 13 10l-.5 2.5-2.5.5L8 14.5 6 13l-2.5-.5L3 10 1.5 8 3 6.5 3.5 4 6 3.5Zm-2.5 6L7 9.5l3.5-3.5"/>'
 });
 const MILESTONE_BADGES = Object.freeze({
+  '余烬执火者':['relic','relicEmber'], '白金调律师':['relic','relicPulse'], '晶界回声使':['relic','relicCrystal'],
+  '赤冕执政官':['relic','relicCrown'], '万相织镜者':['relic','relicPrism'], '苍穹裂界者':['relic','relicFault'],
+  '逆熵执序者':['relic','relicThrone'], '幽海镇渊者':['relic','relicTrench'], '双星断罪官':['relic','relicBinary'],
+  '昼夜执衡者':['relic','relicMeridian'], '熔日加冕者':['relic','relicSun'], '终末定界者':['relic','relicTerminus'],
   '零点见证者':['eclipse','eclipse',3], '叹号观测者':['signal','signal'], '未知访客':['anomaly','aperture'],
   '因果裁决者':['relay','causality',3], '虚空创世者':['nova','genesis',3],
   '沟级引擎师':['reactor','engine',1], '涧级供能者':['reactor','cell',2], '正级工程师':['reactor','node',3],
