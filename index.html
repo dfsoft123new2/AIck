@@ -2113,7 +2113,7 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
   <form id="bulkCardsForm" class="world-dialog-body">
     <div class="admin-tools">
       <label>每款增加数量<input class="input" name="amount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" required autofocus></label>
-      <label class="admin-check"><input type="checkbox" name="allVariants">原四种变体各加同样数量</label>
+      <label class="admin-check"><input type="checkbox" name="allVariants">五种变体各加同量（含 Ultra）</label>
     </div>
     <p class="note" id="bulkCardsSummary"></p>
     <p class="note notice-status" id="bulkCardsStatus" role="status"></p>
@@ -7099,6 +7099,8 @@ const moderation = { booting: !!WORLD_CONFIG, level: WORLD_CONFIG && lsGet(MODER
 const missingWorldRPC = e => ['PGRST202','42883'].includes(e?.code);
 const verifiedAdmin = id => !!id && moderation.adminId === id;
 const BULK_CARD_LIMIT = 1_000_000_000;
+const BULK_CARD_KIND = 'all_cards_v2';
+const BULK_CARD_MODELS = [...MODELS,...HIDDEN_MODELS];
 const canGrantAllCards = () => moderation.ready && !moderation.level && verifiedAdmin(cloud.uid);
 let moderationRevision = 0;
 
@@ -7146,26 +7148,33 @@ function applyModerationStatus(data) {
   markDirty('world');
 }
 
-function bulkCardInventory(amount, allVariants) {
+function bulkCardInventory(amount, allVariants, legacy = false) {
   if (!Number.isInteger(amount) || amount < 1 || amount > BULK_CARD_LIMIT) return null;
-  const cards = {...S.cards}, count = allVariants ? 4 : 1;
-  for (const m of MODELS) {
-    const copies = VARIANTS.map((_,v) => cards[m.id]?.[v] ?? 0);
+  const cards = {...S.cards}, count = allVariants ? (legacy ? 4 : VARIANTS.length) : 1;
+  let hiddenCard = S.hiddenCard;
+  for (const m of legacy ? MODELS : BULK_CARD_MODELS) {
+    const current = m === HIDDEN_CARD ? hiddenCard?.copies : cards[m.id];
+    const copies = VARIANTS.map((_,v) => current?.[v] ?? 0);
     for (let v = 0; v < count; v++) {
       copies[v] += amount;
       if (!Number.isSafeInteger(copies[v])) return null;
     }
-    cards[m.id] = copies;
+    if (m === HIDDEN_CARD) {
+      const gifted = (hiddenCard?.gifted ?? 0) + amount * count;
+      if (!Number.isSafeInteger(gifted)) return null;
+      hiddenCard = {copies,level:hiddenCard?.level ?? 0,gifted};
+    } else cards[m.id] = copies;
   }
-  return cards;
+  return {cards,hiddenCard};
 }
 
 function storeBulkCardOrder(order) {
   if (S.itemReceipts.includes(order.id)) return true;
   if (typeof order.id !== 'string' || (order.variant !== null && order.variant !== 0)) return false;
-  const cards = bulkCardInventory(Number(order.amount), order.variant === null);
-  if (!cards) return false;
-  const next = {...S, cards, itemReceipts:[...S.itemReceipts,order.id].slice(-200), lastSave:Date.now()};
+  if (order.kind !== 'all_cards' && order.kind !== BULK_CARD_KIND) return false;
+  const inventory = bulkCardInventory(Number(order.amount), order.variant === null, order.kind === 'all_cards');
+  if (!inventory) return false;
+  const next = {...S, ...inventory, itemReceipts:[...S.itemReceipts,order.id].slice(-200), lastSave:Date.now()};
   if (!lsSet(activeSaveKey(), JSON.stringify(next))) return false;
   S = next;
   invalidate(); markDirty(...VIEWS, 'hud'); cloudBump(true);
@@ -7264,13 +7273,18 @@ async function readModerationStatus(b) {
   if (cardIdentity === adminCard) observeAdminCardRole(uid, data.admin_id);
   if (moderation.level) return;
   for (const order of data.orders || []) {
-    if (order.kind === 'all_cards') {
+    if (order.kind === 'all_cards' || order.kind === BULK_CARD_KIND) {
+      if (order.kind === BULK_CARD_KIND && !verifiedAdmin(uid)) continue;
       const isNew = !S.itemReceipts.includes(order.id);
       if (!storeBulkCardOrder(order)) {
         if (isNew) toast('批量加卡未写入', '请检查存储空间或卡片数量上限。');
         break;
       }
-      if (isNew) toast('批量加卡已入库', `每款模型的${order.variant === 0 ? '标准卡' : '原四种变体'}各增加 ${fmt(order.amount)} 张。`);
+      if (isNew) {
+        const scope = order.kind === BULK_CARD_KIND ? '全部模型（含隐藏）' : '普通模型';
+        const variants = order.variant === 0 ? '标准卡' : order.kind === BULK_CARD_KIND ? '五种变体' : '原四种变体';
+        toast('批量加卡已入库', `${scope}的${variants}各增加 ${fmt(order.amount)} 张。`);
+      }
       if (!await beforeAccountAck()) return;
       unwrap(await b.client.rpc('frontier_session', {p_action:'ack',p_order:order.id}));
       continue;
@@ -8022,8 +8036,8 @@ function renderBulkCardAccess() {
 
 function renderBulkCardSummary() {
   const amount = bulkAmount.valueAsNumber, all = bulkAllVariants.checked;
-  const scope = `${fmt(MODELS.length)} 款模型 · ${all ? '原四种变体（不含 Ultra）' : '仅标准卡'}`;
-  $('#bulkCardsSummary').textContent = bulkAmount.validity.valid ? `${scope} · 共增加 ${fmt(MODELS.length * (all ? 4 : 1) * amount)} 张` : scope;
+  const scope = `${fmt(BULK_CARD_MODELS.length)} 款模型（含 ${HIDDEN_MODELS.length} 款隐藏） · ${all ? `${VARIANTS.length} 种变体` : '仅标准卡'}`;
+  $('#bulkCardsSummary').textContent = bulkAmount.validity.valid ? `${scope} · 共增加 ${fmt(BULK_CARD_MODELS.length * (all ? VARIANTS.length : 1) * amount)} 张` : scope;
 }
 
 bulkCardsButton.onclick = () => {
@@ -8044,7 +8058,7 @@ bulkCardsForm.onsubmit = async e => {
   submit.disabled = bulkAmount.disabled = bulkAllVariants.disabled = true;
   bulkCardsStatus.textContent = '正在提交…';
   try {
-    unwrap(await cloud.board.client.rpc('frontier_grant_all_cards',bulkCardsRequest));
+    unwrap(await cloud.board.client.rpc('frontier_grant_all_cards_v2',bulkCardsRequest));
     bulkCardsRequest = null; bulkCardsStatus.textContent = '';
     bulkCardsDialog.close(); toast('批量加卡已提交', '卡片将在同步后入库。');
     moderation.next = 0; boardTick(true);
