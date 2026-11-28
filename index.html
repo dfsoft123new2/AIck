@@ -368,6 +368,44 @@ button.card { transition: transform .12s; }
 .card.t-RELIC .nm { color:#fff8ec; }
 .card.t-RELIC .cd { color:var(--tc); opacity:.89; }
 .card.t-RELIC .tier { color:var(--tc); background:#080a12; box-shadow:inset 0 0 0 1px var(--rim); }
+.card.t-RELIC[data-skin="classic"] { background-color:#080a11; border-radius:8px; }
+.card.t-RELIC[data-skin="classic"].v0 { border-color:color-mix(in srgb,var(--tc) 62%,#151725) color-mix(in srgb,var(--rim) 49%,#151725); }
+.card.t-RELIC[data-skin="classic"]:not(.v4) .body {
+  background:
+    linear-gradient(142deg,transparent 48%,color-mix(in srgb,var(--rim) 49%,#121521) 50% 54%,transparent 57%) right 7px bottom 7px / 11px 11px no-repeat,
+    linear-gradient(108deg,#0b0d16 22%,#11131e 68%,color-mix(in srgb,var(--rim) 14%,#0b0d16));
+  border-top-color:color-mix(in srgb,var(--rim) 59%,#151725);
+  box-shadow:inset 0 1px #ffffff0d;
+}
+.card.t-RELIC[data-skin="classic"] .nm { font-weight:800; }
+.card.t-RELIC[data-skin="classic"] .cd { color:color-mix(in srgb,var(--tc) 82%,#e0e4ed); opacity:1; padding-right:9px; }
+.card.t-RELIC[data-skin="classic"] .tier { border-radius:3px; color:var(--tc); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rim) 70%,#171921); }
+.card.t-RELIC[data-skin="classic"] .cnt { font-variant-numeric:tabular-nums; background:#080b13; box-shadow:inset 0 0 0 1px #ffffff29; }
+.card.t-RELIC[data-skin="modern"] { background:#080b13; border-radius:8px; }
+.card.t-RELIC[data-skin="modern"].v0 {
+  border-color:color-mix(in srgb,var(--tc) 72%,#121623) color-mix(in srgb,var(--rim) 55%,#121623);
+}
+.card.t-RELIC[data-skin="modern"]:not(.v4) .body {
+  background:
+    linear-gradient(135deg,transparent 46%,var(--tc) 48% 52%,transparent 54%) right 9px bottom 8px / 7px 7px no-repeat,
+    linear-gradient(var(--rim),var(--rim)) right 15px bottom 8px / 11px 1px no-repeat,
+    linear-gradient(110deg,#0a0d16 30%,color-mix(in srgb,var(--plate) 58%,#0a0d16));
+  border-top-color:color-mix(in srgb,var(--rim) 62%,#111522);
+  box-shadow:inset 0 1px #ffffff14;
+}
+.card.t-RELIC[data-skin="modern"] .nm { font-weight:800; }
+.card.t-RELIC[data-skin="modern"] .cd { color:color-mix(in srgb,var(--tc) 85%,#e3e7f3); opacity:1; }
+.card.t-RELIC[data-skin="modern"] .tier {
+  border-radius:3px;
+  background:#080b14;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 56%,#141927);
+}
+.card.t-RELIC[data-skin="modern"] .cnt {
+  background:#080b14;
+  border-radius:3px;
+  font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 0 0 1px #ffffff35;
+}
 .card.t-CAUSAL[data-skin="modern"]:not(.v4) { --tc:#c5eee5; --rim:#a77d4b; --plate:#102125; border-color:var(--rim) #478d84 #478d84 var(--rim); }
 .card.t-CAUSAL[data-skin="modern"]:not(.v4) .body { background:linear-gradient(120deg,#0a1418 40%,#163531); border-top-color:#907242; }
 .card.t-LEAK { --tc:#a0e8ad; --rim:#679e74; --plate:#102018; }
@@ -388,13 +426,13 @@ button.card { transition: transform .12s; }
 .detail > .card { align-self:start; }
 
 /* Classic illustrations use the original lab-colour frames and simple nameplates. */
-.card[data-skin="classic"]:not(.t-NULLPOINT,.t-CAUSAL,.v4) {
+.card[data-skin="classic"]:not(.t-NULLPOINT,.t-CAUSAL,.t-RELIC,.v4) {
   border-color:var(--tc); box-shadow:0 6px 18px -12px var(--tc);
 }
-.card[data-skin="classic"]:not(.t-NULLPOINT,.t-CAUSAL,.v4) .body {
+.card[data-skin="classic"]:not(.t-NULLPOINT,.t-CAUSAL,.t-RELIC,.v4) .body {
   background:linear-gradient(180deg,#ffffff08,transparent); border-top-color:#ffffff14;
 }
-.card[data-skin="classic"]:not(.t-NULLPOINT,.t-CAUSAL,.v4) .tier {
+.card[data-skin="classic"]:not(.t-NULLPOINT,.t-CAUSAL,.t-RELIC,.v4) .tier {
   background:var(--tc); color:#0b1412; box-shadow:none;
 }
 .card[data-skin="classic"]:where(:not(.v4)).t-N { --tc:#8c9894; }
@@ -438,6 +476,8 @@ button.card { transition: transform .12s; }
 .card.v3 { border-color:#93fff5 #f39edb #8eb6ff #64e9ff; box-shadow:0 8px 24px -10px #5ad4e9; }
 .card:is(.v1,.v2,.v3) .art { overflow:hidden; isolation:isolate; }
 .card.v3 .art > img { filter:grayscale(.82) sepia(.42) hue-rotate(136deg) saturate(1.9) contrast(1.14); }
+.card.t-RELIC[data-skin="classic"].v3 .art > img { filter:grayscale(.49) sepia(.2) hue-rotate(105deg) saturate(1.24) contrast(1.08); }
+.card.t-RELIC[data-skin="modern"].v3 .art > img { filter:grayscale(.36) sepia(.18) hue-rotate(105deg) saturate(1.16) contrast(1.06); }
 :is(.card:is(.v1,.v2,.v3) .art,.admin-card-reveal[data-variant]:not([data-variant="0"]) .admin-card-cine-face)::before {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
   background:var(--foil-rest); mix-blend-mode:screen;
@@ -449,6 +489,8 @@ button.card { transition: transform .12s; }
   content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
   background:var(--foil-beam); mix-blend-mode:screen; opacity:0;
 }
+.card.t-RELIC[data-skin="classic"]:is(.v2,.v3) .art::before { opacity:.69; }
+.card.t-RELIC[data-skin="modern"]:is(.v2,.v3) .art::before { opacity:.57; }
 html:not([data-static-cards]) :is(.vault-item:not(.offscreen),.modal-back.open) .card:is(.v1,.v2,.v3) .art::after {
   animation:var(--foil-animation) var(--foil-speed) linear infinite;
 }
@@ -4527,7 +4569,7 @@ const relicLine = (d, ink = 'var(--ice)', width = 1, opacity = 1) =>
 const relicPlate = (d, fill = 'url(#metal)', edge = 'var(--ice)', w = .85) =>
   `<path d="${d}" fill="${fill}" stroke="${edge}" stroke-width="${w}" stroke-linejoin="round"/>`;
 const relicTrace = (d,w = 1.5) => relicLine(d,'var(--fire)',w*5,.15) + relicLine(d,'var(--light)',w,.92);
-const relicStar = (x,y,s) => `<path d="M0-10 1-2 12 0 1 2 0 10-1 2-12 0-1-2Z" transform="translate(${x} ${y}) scale(${s})" fill="var(--light)"/>`;
+const relicStar = (x,y,s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="9" fill="url(#plasma)" opacity=".82"/><path d="M0-9 1-1 11 0 1 1 0 9-1 1-11 0-1-1Z" fill="var(--light)"/><circle r="1.45" fill="#fff"/></g>`;
 const relicRepeat = (n, draw) => Array.from({length:n},(_,i) => draw(i)).join('');
 const relicField = (n,seed) => {
   const next = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296);
@@ -4619,24 +4661,353 @@ const RELIC_ILLUSTRATIONS = [
     relicTrace('M80-6v171M40 123l40-36 40 36',1.25) + relicStar(80,87,2.15)],
 ];
 
-function relicCardArt(m,skin) {
-  if (skin === 'classic') return classicRelicCardArt(m);
+const relicEtch = (d, opacity = .68) => relicLine(d,'#03050c',2,opacity) + relicLine(d,'var(--ice)',.54,opacity);
+const relicRing = (x,y,rx,ry,turn,width = .7,opacity = .62) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${turn} ${x} ${y})" fill="none" stroke="url(#etch)" stroke-width="${width}" opacity="${opacity}"/>`;
+
+const RELIC_ENGRAVINGS = [
+  // Ember: a suspended, half-melted die bridging the crack.
+  () => relicEtch('M7 114 35 86l8 4-15 22m-11 16 27-18m65-40 30-17m-14 32 25-6m-36 59 24 10') +
+    relicPlate('M65 77 88 66l12 10-4 16-20 14-14-12Z','url(#bevel)','var(--ice)') +
+    relicPlate('M69 79 87 70l9 7-4 12-15 12-11-8Z','#220c18','var(--fire)',.65) +
+    relicTrace('M68 92 79 80l6 5 9-8',1.25) +
+    relicRepeat(10,i => `<path d="M0 0h${1+i%4}l-1 ${i%3+1}Z" fill="var(--light)" opacity="${.27+(i%4)*.17}" transform="translate(${48+(i*17)%71} ${49+(i*23)%75}) rotate(${i*67})"/>`),
+  // Platinum: blade-cut heat sinks and pin contacts around the carrier.
+  () => relicEtch('M81 25 126 51l-8 3-37-22-37 23-8-4Zm-48 38v43l43 25m53-68v43l-43 25M55 63l26-15 25 15v30l-25 15-26-15Z') +
+    relicRepeat(6,i=>relicEtch(`M${38+i*3} ${63+i*2}v${41-i*3}m${86-i*6} ${-41+i*3}v${41-i*3}`, .66)) +
+    relicRepeat(7,i=>relicLine(`M${56+i*8} ${128+Math.abs(3-i)*-2}v4`,'var(--light)',.77,.54)) +
+    relicPlate('M63 115l18 10 18-10-4 7-14 8-14-8Z','url(#bevel)'),
+  // Crystal: internal growth seams and mirrored reflections.
+  () => relicPlate('M83 18 77 61 110 64 91 44Z','url(#bevel)','var(--ice)',.62) +
+    relicPlate('M76 70 96 121 69 137 83 105Z','url(#bevel)','var(--ice)',.58) +
+    relicEtch('M51 59 46 82l13-8m-3-12 11-22M74 83l-10 20 4 12m19-37 20-4M24 34l17 26-7 3m107-16-10 10m5 59-11 11') +
+    relicLine('M8 118 74 63l60-12M74 63l63 78','var(--light)',.42,.78),
+  // Corona protocol: three lapped crown plates and a buried red-hot key.
+  () => relicEtch('M28 91l9 21 15 13h56l15-13 9-21M38 84l9 18 16 13h34l16-13 9-18M49 80l8 17 13 11m41-28-8 17-13 11') +
+    relicPlate('M80 57 93 84 80 104 67 84Z','url(#bevel)','var(--light)',1.1) +
+    relicPlate('M80 66 88 84 80 95 72 84Z','#2a1021','var(--ice)',.6) + relicStar(80,84,.56) +
+    relicRepeat(9,i=>relicLine(`M${56+i*6} 126v${i%2 ? 3 : 1.7}`,'var(--light)',.72,.77)),
+  // Prism: reflected beams have separate wavelengths and landing angles.
+  () => relicEtch('M73 34 64 69 28 109 50 101M80 34l44 68-14-2-30-31M59 111l16 12 16-8') +
+    relicPlate('M75 83 96 107 76 128 77 105 55 110Z','url(#bevel)','var(--ice)',.72) +
+    [[41,'#91f3e7'],[55,'#b5d6ff'],[76,'#a893ff'],[99,'#f2bcff'],[121,'#f3a6c1']].map(([y,c])=>
+      relicLine(`M80 103 163 ${y}`,c,2.8,.14) + relicLine(`M80 103 163 ${y}`,c,.6,.86)).join('') + relicStar(80,103,.68),
+  // Fault: cracked strata are offset on either side of the shear.
+  () => relicEtch('M0 22h140l-15 10h-29l-21 17H48L26 68 0 61m0-25h104L88 48m-88 5 27 6 13-9m5 88 24-11 23-23h28l17-15 24-3m-112 60 33-16 14-16 28-4 15-12h21m-65 32 39-15 26-5') +
+    relicPlate('M51 88 68 65l11 5-13 17ZM88 100l15-12 9 4-9 13ZM109 70l14-11 8 2-9 15Z','url(#bevel)','var(--ice)',.68) +
+    relicTrace('M3 116 26 93l28 1 20-20 35 2 18-25h26',.78),
+  // Throne: an inlaid register runs backward around the seat.
+  () => relicEtch('M40 57l10-20h58l9 17-8 45-16 18H66l-17-15-5-21M29 132h102m-110 9h119') +
+    relicPlate('M72 63 80 55l8 8v31l-8 7-8-7Z','url(#bevel)','var(--ice)',.86) +
+    relicTrace('M80 58v28l-7-5m7 5 6-5',.85) +
+    relicRepeat(5,i=>relicLine(`M${41+3*i} ${63+5*i}l5 1m${73-6*i} -1-5 1`,'var(--light)',.76,.8)),
+  // Abyss: recessed tower windows taper into a vertical cable trench.
+  () => relicEtch('M19 143 38 107l16-9 9-25 8-3V49m70 94-19-36-16-9-9-25-8-3V49M58 124l22 20 22-20') +
+    relicRepeat(6,i=>`<g fill="var(--light)" opacity="${.46+(i%3)*.16}"><path d="M${38+i*4} ${126-i*9}h2v4h-2Z"/><path d="M${120-i*4} ${126-i*9}h2v4h-2Z"/></g>`) +
+    relicPlate('M73 100l7-10 7 10v16l-7 9-7-9Z','url(#bevel)','var(--ice)',.75) + relicTrace('M80 96v20',.85),
+  // Binary stars: crescents are lit from the shared axis, not from the border.
+  () => relicRing(80,80,69,22,-29,1.2,.9) + relicRing(80,80,76,36,-29,.55,.64) +
+    relicLine('M32 97a18 18 0 0 0 30 13M104 45a17 17 0 0 1 22 19','var(--light)',1.35,.82) +
+    relicEtch('M18 120l36-17m53-42 33-14M37 128l5 2m84-80 5 3') +
+    relicTrace('M22 110Q78 105 130 52',.66),
+  // Eclipse: instrument ticks frame a dark core and a thin tangential slit.
+  () => relicRing(79,75,59,59,0,.86,.83) + relicRing(79,75,64,64,0,.51,.62) +
+    relicEtch('M16 75h13m101 0h12M79 13v8m0 109v11M35 34l7 6m73 73 7 7') +
+    relicPlate('M79 43C60 56 59 90 79 109L88 96 96 75 88 54Z','#070812','var(--ice)',.52) +
+    relicTrace('M81 48 87 58l7 17-6 18-7 12',1.05) + relicStar(94,75,.54),
+  // Solar crown: individual heat channels and different front and rear rings.
+  () => relicRepeat(12,i=>`<g transform="rotate(${30*i} 80 80)">${relicEtch('M80 28v10l5 7',i%3 ? .51 : .81)}</g>`) +
+    relicRing(80,80,55,49,0,.64,.82) + relicRing(80,80,69,15,-30,1.18,1) +
+    relicEtch('M58 70l22 13 22-13M65 91l15 15 15-14M80 54v18') + relicStar(80,81,.65),
+  // Terminus: nested doors, with visible inner edges on alternating planes.
+  () => relicEtch('M80 14 114 44l10 76-44 19-43-19 8-76Zm0 18 22 21 7 61-29 13-30-13 8-61Z') +
+    relicPlate('M80 40 94 57l3 52-17 12 9-17-3-43Z','url(#bevel)','var(--ice)',.59) +
+    relicLine('M80 46 71 59l-4 48 13 10 12-10-4-48Z','var(--ice)',.67,.82) +
+    relicTrace('M80 43v31m0 26v18M16 153l27-19 12-4m89 23-27-19-12-4',.8) + relicStar(80,87,1.3),
+];
+
+const foilEdge = (d, w = 1.4) => relicLine(d, 'url(#foil-ink)', w);
+const foilMetal = (d, w = .9) => relicPlate(d, 'url(#metal)', 'var(--ice)', w);
+const foilInset = (d, w = .75) => relicPlate(d, 'url(#inset)', 'var(--ice)', w);
+const foilGuide = (d, a = .34) => relicLine(d, 'var(--ice)', .66, a);
+const foilHatch = d => `<path d="${d}" fill="url(#hatch)"/>`;
+const foilDisc = (x,y,r,fill,stroke='none',w=1) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+
+// Inlays shared with their corresponding full-face compositions, H/02 through H/08.
+const RELIC_INLAYS = [
+  // Pulse carrier: a milled hexagonal socket with pin contacts.
+  () => foilGuide('M0 66h16l12-13m-28 52h20l13 13m127-57h-13l-14 9m27 32h-17l-14 14M44 125l37 20 35-20') +
+    foilMetal('M80 18 132 49v59l-52 30-52-30V49Z',1.22) + foilInset('M80 28 123 54v49l-43 25-43-25V54Z',1.15) +
+    foilHatch('M80 20 130 50v12l-50-31-50 31V50ZM38 99l42 26 42-26v4l-42 25-42-25Z') +
+    foilEdge('M31 51 80 20l48 29M32 107l48 28 50-29M45 60l35-21 35 21v39l-35 20-35-20Z',1.3) +
+    relicRepeat(7,i => foilGuide(`M${43+i*4} ${61+i*1.5}v${17-i*1.5}m${74-i*8} ${-17+i*1.5}v${17-i*1.5}`,.53)),
+  // The crystal is sliced into offset enamel shards, with one luminous fault.
+  () => foilGuide('M-2 107 69 78l92-25M0 119l70-34 91-24M18 125l24-7 8 10m72-79 10-17 15 7') +
+    foilInset('M16 49l25 7 12 22-20 3Zm109 59 23 2-12 21-21-7ZM125 34l22 9-10 19-18-1Z') +
+    foilMetal('M66 21 124 56l-15 52-52 28-28-52 24-42Z',1.25) +
+    foilInset('M66 21l4 54-41 9 24-42ZM70 75l39 33-52 28Z') +
+    relicPlate('M66 21l58 35-54 19ZM70 75l54-19-15 52Z','url(#metal)','var(--light)',.68) +
+    foilHatch('M34 86l30-7-9 41ZM75 76l43-15-9 35Z') +
+    foilMetal('M83 17l22 13-12 20-12-7Z') + foilMetal('M58 140l20-9 14-15 2 14-13 17Z') +
+    foilEdge('M29 84l41-9 54-19M75 81l33 26m-38-32-4-37',1.7) + relicStar(70,75,1.24),
+  // Crown: three crests and a suspended red seal, framed by carved brackets.
+  () => foilGuide('M9 88v24l18 18h106l18-18V88M32 42l14-9h17m35 0h17l14 9m-61-10 12-15 12 15') +
+    foilMetal('M10 51l31 28 13-12 26-43 27 43 12 12 31-28-15 60-22 21H47l-22-21Z',1.15) +
+    foilInset('M18 64l23 26 20-17 19-31 19 31 20 17 23-26-13 43-19 18H50l-19-18Z') +
+    foilHatch('M11 55l30 30v8L26 110ZM149 55l-30 30v8l15 17ZM50 121h60l-4 7H54Z') +
+    foilEdge('M25 101l17 17h76l17-17M54 67l26-43 27 43m18 9 25-25',1.85) +
+    foilMetal('M80 55l19 32-19 28-19-28Z',1.25) + foilInset('M80 65l12 22-12 17-12-17Z') +
+    relicTrace('M80 73l8 14-8 11-8-11Z',.85) + relicStar(80,87,.75),
+  // One clear prism. Its dispersion spans the card in individually colored rays.
+  () => foilGuide('M-4 64 47 82m69-45 18-10 26 8m-44 83 20 16 25-3M47 40l19-14 21-6') +
+    foilMetal('M66 24 130 108l-43 18-65-13Z',1.35) + foilInset('M66 34 74 87l-44 19Z') +
+    foilInset('M73 43l46 62-39-18Z') + foilHatch('M26 111l49-16 13 27Z') +
+    foilEdge('M33 96l33-72 34 45m30 39-43 18-31-7',1.7),
+  // The slab splits along a long, stepped fault rather than a central emblem.
+  () => foilMetal('M0 29h112l28-13h20v28l-24 14-25 3-15 16H73L51 99H31L0 118Z',1.1) +
+    foilMetal('M0 136l33-26h26l20-22h25l15-20 22-1 19-11v104H0Z',1.1) +
+    foilInset('M0 42h105l-16 11H67L46 75l-27 2L0 89ZM46 131l27-8 14-19 28-1 14-23 31-8v52l-40 20H56Z',.59) +
+    foilHatch('M0 91l24-15 22-1-16 16L0 109ZM90 110h22l22-26 26-8v12l-22 8-22 25H79Z') +
+    foilEdge('M5 107l28-19 21 1 20-21h23l14-15 24-3 22-12m-127 83 13-10h18l19-23h24l16-20 21-1',1.65) +
+    foilGuide('M0 55h44l13-7m-28 17 16 1 20-12h21m-1 75 13-12h18l15-10 29-7m-29 34 6-7 23-10',.75) +
+    foilMetal('M76 75l10-9 10 8-7 9-11 2Z') + relicStar(83,76,.84),
+  // Throne: two heavy armrests and a tapered gold-and-jade seat.
+  () => foilGuide('M18 107h124M20 135h120m-108-7h95M50 32l8-11h44l8 11') +
+    foilMetal('M37 43 55 26h50l18 17v44l16 14v21l-16 9H37l-16-9v-21l16-14Z',1.2) +
+    foilInset('M50 51l12-13h36l12 13v44l-14 20H64L50 95Z',1) +
+    foilHatch('M37 46l9 1v49l-14 10v15h-8v-18l13-12ZM123 46l-9 1v49l14 10v15h8v-18l-13-12Z') +
+    foilEdge('M24 104l16-13V43l15-16h50l13 14m18 77-14 10H39l-13-8',1.8) +
+    foilMetal('M66 68l14-18 14 18v30l-14 12-14-12Z') + foilInset('M73 70l7-10 7 10v24l-7 9-7-9Z') +
+    relicTrace('M80 11v18m0 44v16m-21 30h42',1.05) + relicStar(80,85,.82),
+  // An abyssal antenna with a dark cable trench and long cyan side fins.
+  () => foilGuide('M0 63h48m64 0h48M0 72h37m86 0h37m-109-40h12m34 0h12M11 128l18-13m120 13-18-13') +
+    foilMetal('M80 15l17 14v28l24 17 9 27 19 23-22 7-23-17-9-19H65l-9 19-23 17-22-7 19-23 9-27 24-17V29Z',1.15) +
+    foilInset('M80 35l9 11v23l18 12 10 20 15 15-9 4-16-15-10-19H63l-10 19-16 15-9-4 15-15 10-20 18-12V46Z') +
+    foilHatch('M14 123l20-20 11-25 15-9-19 37-11 21ZM146 123l-20-20-11-25-15-9 19 37 11 21Z') +
+    foilEdge('M40 76l25-19V30l15-15 16 14m-4 44 17 11 11 23 14 13m-90-6 12-14 7-13',1.7) +
+    foilMetal('M80 72l17 23v24l-17 18-17-18V95Z') + foilInset('M80 85l10 13v18l-10 11-10-11V98Z') +
+    relicTrace('M80 6v23m0 66v23',1.15) + relicStar(80,105,.88),
+];
+
+const sceneInk = (d, fill = 'url(#inset)') => `<path d="${d}" fill="${fill}"/>`;
+const sceneGlint = (d, width = 1.15) => relicLine(d, 'var(--light)', width, .88);
+const sceneCurrent = (d, width = 1.8) =>
+  relicLine(d, 'var(--fire)', width*6, .19) + foilEdge(d,width) + sceneGlint(d,.48);
+const sceneOrbits = (x,y,rx,ry,angle,color='var(--ice)',width=.65,opacity=.66) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${x} ${y})" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}"/>`;
+const sceneHorizon = (d, w = 1) => sceneInk(d,'url(#atmosphere)') + foilEdge(d,w);
+const sceneInsignia = (number,x,y,scale) =>
+  `<g transform="translate(${x} ${y}) scale(${scale})">${RELIC_INLAYS[number-2]()}</g>`;
+
+const RELIC_SCENES = [
+  // Zero ember: the breach leaves two distinct plates, and a spray of hot debris.
+  () => sceneInk('M0 59 32 44l32 14 24-28L112 0h48v39l-31 17-9 22-30 1-14 24L35 95 0 123Z','url(#atmosphere)') +
+    sceneInk('M0 136l33-33 41 9 17-28 32 3 14-25 23-12v110H0Z') +
+    foilHatch('M0 127l35-28 38 10-9 13-29-8L0 146ZM103 90l25 3 15-25 17-6v9l-14 8-12 24-40-1Z') +
+    foilGuide('M0 73 34 53l32 15 19-19m-85 35 32-22 24 11m82-45-18 13-12 22M29 127l10-12 24 8m42-22 25 4 15-21 15-9m-39 42 19-13 20-7',.76) +
+    sceneCurrent('M-8 141 34 96l39 10 17-27 32 1 13-26 33-20',3.1) +
+    relicTrace('M65 107l8-24-19-9m70 5 20 14 18-1M98 77l-2-17 12-20',.8) +
+    foilMetal('M87 53l15 12-8 18-18 1-6-16Z',1.1) + foilInset('M87 58l10 8-5 13-13 1-4-11Z',.67) +
+    relicStar(87,69,1.39) +
+    relicRepeat(10,i=>`<path d="M0 0h${2+i%4}l${-1-i%3} ${1+i%3}Z" transform="translate(${56+(i*19)%71} ${38+(i*27)%81}) rotate(${i*41})" fill="${i%3 ? 'var(--ice)' : 'var(--light)'}" opacity="${.34+i%4*.15}"/>`),
+  // Platinum pulse: a hex socket on a signal map with a wide oscilloscope trace.
+  () => sceneInk('M0 56h31l19-25h63l18 25h29v63h-38l-17 18H47l-16-18H0Z','url(#atmosphere)') +
+    foilGuide('M0 45h26l19-24h74l20 24h21M0 123h28l22 21h61l20-21h29M0 73h160M0 99h160',.47) +
+    sceneInsignia(2,23,17,.73) +
+    foilGuide('M5 91h25m105 0h20',.8) + sceneCurrent('M-6 89h36l10-15 10 23h16l15-37 13 52 15-23h57',2) +
+    relicRepeat(9,i => foilGuide(`M${20+i*15} 123v${i%2 ? 4 : 8}`,.57)) + relicStar(81,60,1.04),
+  // Crystal fragments are separated by open space: one rupture, three reflections.
+  () => sceneInk('M0 104 40 74 82 66 120 41 160 38v26l-35 7-34 19-42 8L0 133Z','url(#atmosphere)') +
+    foilGuide('M0 92l47-27 45-4 48-31M0 136l35-24 62-22 63-10M4 64l23-23m105 88 16-21',.53) +
+    foilInset('M24 41l18-10 11 24-17 11-15-11Zm91 31 29-16 7 21-14 14-19-5ZM22 108l16-10 19 6-18 20-16-4ZM112 119l26-18 6 17-22 17Z') +
+    sceneInsignia(3,14,-3,.89) +
+    sceneCurrent('M-8 121 37 95l41-24 38-15 51-30',1.5) +
+    foilGuide('M78 71l64 20m-64-20-31-60m31 60 16 73',.76) + relicStar(78,71,1.27),
+  // The red covenant ignites its crown over curved forge tracks.
+  () => sceneHorizon('M0 124Q40 102 80 112q45-8 80 12v36H0Z') +
+    sceneOrbits(80,122,78,16,-9,'var(--fire)',1.25,.73) + sceneOrbits(80,126,66,13,6) +
+    relicRepeat(6,i=>sceneOrbits(80,93,49+i*5,22+i*4,-20,'var(--fire)',.6,.18+i*.067)) +
+    sceneInsignia(4,8,-2,.9) +
+    sceneGlint('M18 111l21-7m91 4 18 4M80 4v15') + relicStar(80,78,1.18),
+  // Prism: five slabs of spectral color carry the eye all the way to the right edge.
+  () => sceneHorizon('M0 132 22 108l33 13 36-7 46 5 23-8v49H0Z',.68) +
+    foilGuide('M0 44l27 16 11 15m99-52 23-7m-17 120 17-9M12 126l9-10 25 9',.55) +
+    sceneInsignia(5,-1,4,.93) +
+    [[35,55,'#72ffe2'],[58,76,'#63b9ff'],[81,94,'#b48cff'],[102,116,'#ff88cb'],[124,139,'#ffd79a']].map(([top,bottom,ink]) =>
+      `<path d="M69 90 160 ${top}v${bottom-top}Z" fill="${ink}" opacity=".22"/>` + relicLine(`M69 90 160 ${top}`,ink,.92,.83)).join('') +
+    sceneCurrent('M-5 69 69 90',1.65) + relicStar(69,90,1.36),
+  // The fault is cut across the whole field. Ice plates flank a lightning-shaped rift.
+  () => RELIC_INLAYS[4]() +
+    sceneInk('M0 0h160v24l-28 11-20-2L90 46H42L19 58 0 47Z','url(#atmosphere)') +
+    sceneInk('M0 147l34-11 16 3 30-13 24 3 34-18 22-1v50H0Z','#080c17') +
+    foilGuide('M0 14l18 9 32-5 40 3 26-8h44M0 22l16 10 60-2m35 109 20-14 29-3',.76) +
+    sceneCurrent('M-3 128l35-24h22l20-21 28 2 16-23 22-1 25-15',2.45) +
+    relicTrace('M75 82l-7-14-22 1m54 16 7 11 25-6',1.1) + relicStar(79,84,1.22),
+  // A jade throne rises in a terraced hall; reflections are etched horizontally.
+  () => sceneHorizon('M0 133h27l13-13h80l14 13h26v27H0Z',1.24) +
+    sceneInk('M5 128V61l17-21v82ZM155 128V61l-17-21v82Z','url(#atmosphere)') +
+    foilGuide('M9 122V63l13-16m129 75V63l-13-16M25 87V55l17-22m93 54V55l-17-22M19 138h122m-111 6h100',.65) +
+    sceneInsignia(7,10,2,.87) +
+    sceneCurrent('M5 124h25l13-10m74 0 13 10h25',1.1) + relicStar(80,76,.94),
+  // The abyssal structure is surrounded by a broken tide line, not a pedestal.
+  () => sceneHorizon('M0 96l15-11 17 12 14 2 17 12h24l24-10 16 2 17-19 16 7v69H0Z',.86) +
+    foilGuide('M0 52h38m84 0h38M0 71h54m51 0h55M0 107l15-13 16 11 15 1m68 4 16-1 15-16 15 4',.61) +
+    foilInset('M9 90l11-29 4 19 12 13-3 16-17-12ZM142 75l-5 14-10 12 5 9 18-12 9-9Z',.64) +
+    sceneInsignia(8,1,-3,.99) +
+    foilGuide('M6 136l29-13h13m64 0h13l29 13M22 142l27-10m89 10-27-10',.78) + relicStar(80,101,.94),
+  // The two bodies have different scale and color; the large orbit clips the frame.
+  () => sceneOrbits(80,83,99,42,-36,'var(--fire)',12,.21) +
+    sceneOrbits(80,83,104,53,-36,'var(--ice)',.65,.56) + sceneOrbits(80,83,97,38,-36,'var(--ice)',1.2,.73) +
+    sceneInk('M0 129C43 116 77 74 160 44v14C96 86 62 143 0 151Z','url(#atmosphere)') +
+    foilDisc(48,104,31,'url(#metal)','var(--light)',1.35) + foilDisc(46,101,26,'url(#inset)','var(--ice)',.65) +
+    foilDisc(115,48,20,'var(--fire)','var(--ice)',1.3) + foilDisc(113,47,16,'url(#inset)','var(--light)',.64) +
+    sceneCurrent('M-15 139C43 143 106 53 175 36',1.45) +
+    sceneGlint('M21 104a27 27 0 0 1 24-26m56-27a15 15 0 0 1 13-16',1.27) +
+    relicStar(45,101,1.13) + relicStar(114,49,.86),
+  // Day and night are read as a single dark disc on an open, bright skyline.
+  () => sceneInk('M0 60Q80 45 160 61v38Q80 116 0 98Z','url(#atmosphere)') +
+    sceneOrbits(80,76,87,19,-8,'var(--ice)',.85,.54) + sceneOrbits(80,76,75,27,-8,'var(--fire)',1.18,.64) +
+    foilDisc(80,76,56,'url(#metal)','var(--light)',1.25) + foilDisc(87,75,50,'#080a15','var(--ice)',.87) +
+    sceneGlint('M80 20a56 56 0 0 0-55 57m55 55a56 56 0 0 0 53-38',2) +
+    foilEdge('M82 39q26 36 0 75-29-37 0-75Z',1.53) + foilGuide('M0 76h23m113 0h24M80 9v11m0 112v9',.77) +
+    relicStar(29,54,.72) + relicStar(131,97,.86),
+  // The corona bursts out past the orbit; the red center stays singular.
+  () => sceneOrbits(79,79,91,27,-30,'var(--fire)',13,.21) +
+    relicRepeat(12,i=>`<g transform="rotate(${i*30} 79 79)">${sceneInk(i%3===0 ? 'M69 43 79 0l9 42-9-4Z' : 'M74 43l5-22 8 24-8-6Z','url(#metal)')}${foilGuide('M79 17v24',.69)}</g>`) +
+    foilDisc(79,79,45,'url(#inset)','var(--ice)',1.1) + foilDisc(79,79,39,'url(#metal)','var(--fire)',1.22) +
+    foilDisc(79,79,34,'#1f0e18','var(--fire)',.74) +
+    foilMetal('M79 46l26 20-9 33-17 12-20-12-7-33Z',1.29) + foilInset('M79 54l18 15-5 25-13 10-15-10-5-25Z') +
+    sceneOrbits(79,79,77,17,-30,'var(--light)',1.36,.88) + relicStar(79,78,1.24),
+  // The terminus stands in an open horizon, with two towers framing the inner slit.
+  () => sceneHorizon('M0 115l23-10 26 7 30-12 34 12 24-7 23 10v45H0Z',1.04) +
+    sceneInk('M0 114l17-12 5-32 11-12 10 47 16 6-29 20-30-2ZM160 114l-17-12-5-32-11-12-10 47-16 6 29 20 30-2Z','url(#atmosphere)') +
+    foilGuide('M8 136l39-17m105 17-39-17M23 149l41-24m73 24-41-24M23 92l11-20m103 20-11-20',.57) +
+    foilMetal('M80 13l29 25 11 78-40 16-40-16 11-78Z',1.35) +
+    foilInset('M80 26l20 18 9 66-29 13-29-13 9-66Z',1.12) +
+    foilHatch('M40 116l11-6 29 13 29-13 11 6-40 16Z') +
+    foilMetal('M80 40l12 12 6 52-18 10-18-10 6-52Z') + foilInset('M80 46l8 10 5 45-13 7-13-7 5-45Z') +
+    sceneCurrent('M80 4v20m0 35v43m0 22v19',1.04) + relicStar(80,83,1.69),
+];
+
+const assemblyPlate = (d, width = .82) => relicPlate(d,'url(#ceramic)','var(--ice)',width) + foilHatch(d);
+const assemblyRail = (d, width = 1.18) => relicLine(d,'#070a13',width+1.7,.84) + foilEdge(d,width);
+const assemblyPins = (x,y,count,step,turn=0) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn})">${relicRepeat(count,i=>`<path d="M${i*step} 0v${i%4===0?5.5:2.8}" stroke="var(--light)" stroke-width="${i%4===0?.9:.62}" opacity="${i%4===0?.87:.52}"/>`)}</g>`;
+
+// The structures hug the subject's edges, leaving the brightest part of the scene open.
+const RELIC_STRUCTURES = [
+  // Heat shields and staggered fractures converge on the ember.
+  () => assemblyPlate('M8 51 33 37l29 13 9-10 9 5-15 17-31-16-23 13ZM99 111l22 3 21-22 10-1-1 9-25 25-31-4Z') +
+    assemblyRail('M8 87 34 68l15 6 10-11M102 129l27 4 19-17M67 65l6-13 15-8 15 11m5 20-7 14-15 5-14-5',1.37) +
+    sceneGlint('M74 59l-5 9m31 18 5-9M38 102l15 4m67-29 12-23',.81) +
+    assemblyPins(19,65,6,3.4,-31) + assemblyPins(120,119,6,3.4,-44),
+  // Two pinned buses seat the hex socket; the signal crosses in front of them.
+  () => assemblyPlate('M24 42 39 27h15l8-8h38l8 8h15l15 15h-17l-13-9H53L41 42ZM25 110h14l14 13h55l14-13h14l-14 18h-16l-8 9H64l-9-9H40Z') +
+    assemblyRail('M38 56l9-7h14l20-14 20 14h13l10 7M38 97l9 10h12l22 16 22-16h11l10-10',.98) +
+    assemblyPins(62,26,10,4.2) + assemblyPins(98,131,9,4.1,180) +
+    foilGuide('M12 51h20l5-5h9m82 6h13l8 8m-137 55h17m105-1h14',.71),
+  // Broken facet braces and narrow seams follow the same cleavage plane.
+  () => assemblyPlate('M32 36l10-13 19-2 6 8-17 3-11 20-11-6ZM117 99l15-6 9 11-15 19-19 6-5-7Z',.7) +
+    assemblyRail('M46 69 51 53l14-13m28 42 11 9-9 15-22 16m-29-36 7 12-4 8M121 64l13-6 6 7',.86) +
+    foilGuide('M59 61l9-17 9-7m-18 74 8-16m22-39 10 6-15 7m37 48 9-5 6-9',.82) +
+    sceneGlint('M34 46l9-18 13-2m55 94 8-2 11-14M69 56l7 12m18 8 9-4',.84),
+  // Split crown wings rise off an engraved furnace collar.
+  () => assemblyPlate('M9 85l12 10 13 18 17 9h58l17-9 13-18 12-10-6 24-18 19-16 7H49l-16-7-18-19Z') +
+    assemblyPlate('M34 109l17-13 8 5-13 16Zm92 0-17-13-8 5 13 16Z') +
+    assemblyRail('M18 102l11 16 22 14h58l22-14 11-16M48 54l16-17 16-22 16 22 16 17',1.51) +
+    sceneGlint('M44 115l10-6m52 0 10 6M80 49l15 25-15 28-15-28Z',.72) +
+    assemblyPins(57,127,10,5.1,0),
+  // Split optical housing with serrated prism channels and a receiver on the far edge.
+  () => assemblyPlate('M20 116l40-81 7 4-30 61 14 10-24 12ZM96 122l29-14 12 5-29 13Z') +
+    assemblyRail('M36 85l15-32 9-8m25 3 16 20m-26 48 11 3 28-12M149 48l-6 4v74l6 4',1.17) +
+    foilGuide('M43 85l10-5 10 3m14 23 17 5m-15-58 8 9-3 13',.69) +
+    assemblyPins(148,61,13,4.9,90) + sceneGlint('M27 115l19-5m46 13 28-10',.91),
+  // Offset laminates interlock with the fault and retain separate seam profiles.
+  () => assemblyPlate('M9 53h24l15-15h32l9-7h19L92 45H56L38 62H9ZM22 138l21-22h21l18-18h20l-16 14H72l-22 24h-8l-6 6Z') +
+    assemblyPlate('M113 110l18-23 19-3v12l-13 5-13 16Z',.69) +
+    assemblyRail('M9 69h19l21-21h33l15-13h29l12-8M38 143l13-10h11l21-22h15l15-15m14 24 11-11 14-2',1.31) +
+    assemblyPins(54,55,9,3.5,0) + sceneGlint('M70 98l8-8h10m26-19 7-8 11-2',.87),
+  // Armrest armor, inner seat and tiered dais of the throne.
+  () => assemblyPlate('M21 100l15-14V62l11-11v44l-9 9v14H25ZM139 100l-15-14V62l-11-11v44l9 9v14h13Z') +
+    assemblyPlate('M39 121l10-10h62l10 10-12 7H51Z') +
+    assemblyRail('M53 42l10-8h34l10 8M53 52l14-11h26l14 11v37l-13 16H66L53 89Zm10 1 17-12 17 12',1.05) +
+    assemblyPins(47,121,14,5.1) + sceneGlint('M29 105l8-8m94 8-8-8M54 43l9-8m34 0 10 8',1.11),
+  // Cable veins are assembled into fin plates at either side of the trench.
+  () => assemblyPlate('M22 123l14-19 8-26 17-11-8 21-6 19-14 15ZM138 123l-14-19-8-26-17-11 8 21 6 19 14 15Z') +
+    assemblyRail('M15 129h18l20-17 8-20m84 37h-18l-20-17-8-20M66 49v-8l14-16 14 16v8',1.48) +
+    foilGuide('M40 116l15-16m65 16-15-16M68 119l12 13 12-13m-12-64V35',.84) +
+    assemblyPins(41,105,7,3.3,-61) + assemblyPins(119,105,7,3.3,-119),
+  // The two orbital tracks have interruptions, transfer marks, and different banding.
+  () => assemblyRail('M9 113C15 91 36 67 58 53m24-14q26-13 53-13m13 33c-9 23-41 55-67 68m-18 8q-22 8-42 3',1.12) +
+    sceneOrbits(48,104,36,36,0,'var(--ice)',.7,.67) + sceneOrbits(115,48,25,25,0,'var(--ice)',.62,.68) +
+    assemblyPins(18,122,8,3.5,-48) + assemblyPins(121,83,7,3.4,-51) +
+    sceneGlint('M28 77l4 2 1 5-5 2-4-3Zm101 10 5 3-1 5-5 1-3-4ZM13 134l7-7m121-74 9-4',1.04),
+  // Meridian engravings and two ring segments offset the narrow eclipse edge.
+  () => assemblyRail('M18 73a62 62 0 0 1 37-53m46-2a62 62 0 0 1 42 39M141 94a63 63 0 0 1-41 42m-41 1a63 63 0 0 1-39-39',1.23) +
+    relicRepeat(32,i=>`<path d="M80 15v${i%4===0 ? 5.6 : 2.4}" transform="rotate(${i*11.25} 80 76)" stroke="var(--ice)" stroke-width="${i%4===0 ? 1 : .6}" opacity="${i%4===0 ? .92 : .49}"/>`) +
+    foilGuide('M82 48q19 28 0 57-21-29 0-57Zm-4 7v10m4 30v7m-16-26h7m15 0h7',.68) +
+    sceneGlint('M23 46l-5 10m121 44-6 11M87 31v8m0 76v7',.9),
+  // A toothed solar collar and spaced ray braces give the seal a heavy edge.
+  () => relicRepeat(12,i=>`<g transform="rotate(${i*30} 79 79)">${assemblyPlate(i%2 ? 'M74 41l5-7 5 7-2 5h-6Z' : 'M72 40l7-11 7 11-3 4h-8Z',.69)}${sceneGlint('M79 45v6',.83)}</g>`) +
+    assemblyRail('M46 79l8 3 5 17 20 18 21-18 5-17 7-3M60 62l19-16 19 15',1.16) +
+    foilGuide('M63 68l16 12 14-12m-28 25 14 9 13-10M79 51v7',.81),
+  // An outer pair of ribs keys into the floor around the slender inner monolith.
+  () => assemblyPlate('M18 114l7-21 4-40 8-11 9 8-7 51-9 22ZM142 114l-7-21-4-40-8-11-9 8 7 51 9 22Z') +
+    assemblyPlate('M29 125l13-12 12 6 26 13 26-13 12-6 13 12-15 5-36 14-36-14Z') +
+    assemblyRail('M19 107l14-11 6-35m102 46-14-11-6-35M47 52l5-16 28-23 28 23 5 16M45 94l-5 22 40 18 40-18-5-22',1.48) +
+    foilGuide('M60 53l20-19 20 19m-41 49 21 11 21-11m-2-31 4 19m-42-19-4 19',.8) +
+    sceneGlint('M67 61l13-13 12 13m-21 39 9 7 9-7M54 127l10 4m32 0 10-4',1.03),
+];
+
+function relicFoilFrame(serial, outline) {
+  return `<path d="${outline}" fill="none" stroke="url(#etch)" stroke-width=".8"/>
+    <path d="M4 27V14L14 4h29m74 0h29l10 10v13m0 106v13l-10 10h-13M4 132v14l10 10h42" fill="none" stroke="url(#foil-ink)" stroke-width="1.15"/>
+    <path d="M44 7h14l3-3h19m70 21v7l4 4v15M8 121v13m49 19h19l3-3h27l6-6h10" fill="none" stroke="var(--ice)" stroke-opacity=".42" stroke-width=".55"/>
+    <path d="M12 140h28l5 5v7H15l-3-3Z" fill="#080b15" stroke="var(--ice)" stroke-opacity=".7" stroke-width=".65"/>
+    <path d="M45 148h12l4-4h10m33 0h18" fill="none" stroke="var(--ice)" stroke-opacity=".53" stroke-width=".6"/>
+    <path d="M74 142v4m3-4v4m3-4v4" stroke="var(--ice)" opacity=".58" stroke-width=".7"/>
+    <text x="16" y="148.7" fill="var(--light)" font-family="monospace" font-size="7.4" font-weight="600" letter-spacing=".4">H/${serial}</text>`;
+}
+
+function engravedRelicCardArt(m, foilPrint = false) {
   const [ground,edge,foil,angle] = RELIC_FACES[m.relic-1];
   const [fire,x,y,draw] = RELIC_ILLUSTRATIONS[m.relic-1];
-  return `<svg viewBox="0 0 160 160" aria-hidden="true" data-relic="${m.relic}" data-scene-art="true" style="--ice:${edge};--light:${foil};--fire:${fire}">
+  const finish = RELIC_ENGRAVINGS[m.relic-1];
+  const serial = String(m.relic).padStart(2,'0');
+  const outline = 'M2 14 14 2h132l12 12v132l-12 12H14L2 146Z';
+  return `<svg viewBox="0 0 160 160" aria-hidden="true" data-relic="${m.relic}" data-scene-art="true" data-relic-finish="${foilPrint ? 'horizon-assembly' : 'engraved'}" style="--ice:${edge};--light:${foil};--fire:${fire}">
     <defs>
-      <radialGradient id="space" cx="${x}" cy="${y}" r=".68"><stop stop-color="${ground}"/><stop offset="1" stop-color="#050710"/></radialGradient>
+      <radialGradient id="space" cx="${x}" cy="${y}" r=".72"><stop stop-color="${ground}"/><stop offset=".62" stop-color="${ground}" stop-opacity=".56"/><stop offset="1" stop-color="#050710"/></radialGradient>
       <radialGradient id="plasma"><stop stop-color="${foil}" stop-opacity=".76"/><stop offset=".27" stop-color="${fire}" stop-opacity=".74"/><stop offset="1" stop-color="${fire}" stop-opacity="0"/></radialGradient>
-      <linearGradient id="metal" x1=".12" y1=".02" x2=".85" y2=".94"><stop stop-color="${foil}"/><stop offset=".25" stop-color="${edge}"/><stop offset=".48" stop-color="${ground}"/><stop offset=".62" stop-color="#10101c"/><stop offset="1" stop-color="${fire}"/></linearGradient>
-      <linearGradient id="etch"><stop stop-color="${foil}"/><stop offset=".5" stop-color="${edge}" stop-opacity=".1"/><stop offset="1" stop-color="${fire}"/></linearGradient>
+      <linearGradient id="metal" x1=".15" y1=".04" x2=".77" y2=".92">${foilPrint ?
+        `<stop stop-color="${edge}"/><stop offset=".16" stop-color="${foil}"/><stop offset=".33" stop-color="${edge}"/><stop offset=".57" stop-color="${ground}"/><stop offset=".77" stop-color="${fire}"/><stop offset="1" stop-color="${edge}"/>` :
+        `<stop stop-color="${ground}"/><stop offset=".17" stop-color="${edge}"/><stop offset=".24" stop-color="${foil}"/><stop offset=".31" stop-color="${edge}"/><stop offset=".53" stop-color="${ground}"/><stop offset=".71" stop-color="#090c15"/><stop offset=".91" stop-color="${fire}"/><stop offset="1" stop-color="${edge}"/>`}</linearGradient>
+      <linearGradient id="bevel" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="${foil}"/><stop offset=".22" stop-color="${edge}"/><stop offset=".46" stop-color="#11131f"/><stop offset=".78" stop-color="${ground}"/><stop offset="1" stop-color="${fire}"/></linearGradient>
+      <linearGradient id="etch" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${foil}"/><stop offset=".5" stop-color="${edge}" stop-opacity=".12"/><stop offset="1" stop-color="${fire}"/></linearGradient>
+      <linearGradient id="shade" x2="0" y2="1"><stop offset=".68" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b" stop-opacity=".69"/></linearGradient>
+      ${foilPrint ? `<linearGradient id="foil-ink" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="135" y2="152"><stop stop-color="${edge}"/><stop offset=".26" stop-color="${foil}"/><stop offset=".55" stop-color="${edge}" stop-opacity=".58"/><stop offset=".82" stop-color="${foil}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+      <linearGradient id="inset" x1=".16" x2=".8" y2="1"><stop stop-color="${ground}"/><stop offset=".87" stop-color="#0a0c17"/></linearGradient>
+      <linearGradient id="ceramic" x1=".1" x2=".8" y2="1"><stop stop-color="#0a0c17"/><stop offset=".46" stop-color="${ground}"/><stop offset=".6" stop-color="${fire}" stop-opacity=".49"/><stop offset="1" stop-color="#080b15"/></linearGradient>
+      <linearGradient id="atmosphere" x2="0" y2="1"><stop stop-color="${edge}" stop-opacity=".21"/><stop offset=".45" stop-color="${fire}" stop-opacity=".25"/><stop offset="1" stop-color="${ground}" stop-opacity=".39"/></linearGradient>
+      <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M.5 0v3" stroke="${foil}" stroke-opacity=".36" stroke-width=".55"/></pattern>` : ''}
     </defs>
-    <path d="M0 0h160v160H0z" fill="url(#space)"/>
-    <ellipse cx="${x*160}" cy="${y*160}" rx="98" ry="36" transform="rotate(${angle/3} ${x*160} ${y*160})" fill="url(#plasma)" opacity=".4"/>
-    ${relicField(59,1133+m.relic*137)}${draw()}
-    <path d="M4 25V4h22m108 0h22v21m0 110v21h-22m-108 0H4v-21M5 154h8l4-4h36" fill="none" stroke="url(#etch)" stroke-width="1.15"/>
-    <path d="M6 139h34l7 7-7 8H6Z" fill="#080a12" stroke="var(--ice)" stroke-width=".55"/>
-    <text x="10" y="149" fill="var(--light)" font-family="monospace" font-size="7" letter-spacing=".8">H/${String(m.relic).padStart(2,'0')}</text>
+    <path d="M0 0h160v160H0z" fill="#070911"/><path d="M0 0h160v160H0z" fill="url(#space)"/>
+    <ellipse cx="${x*160}" cy="${y*160}" rx="112" ry="41" transform="rotate(${angle/3} ${x*160} ${y*160})" fill="url(#plasma)" opacity=".32"/>
+    ${relicField(foilPrint ? 18 : 42,1133+m.relic*137)}${foilPrint
+      ? RELIC_SCENES[m.relic-1]() + `<g data-relic-structure="${serial}">${RELIC_STRUCTURES[m.relic-1]()}</g>`
+      : draw() + finish()}
+    <path d="M0 0h160v160H0z" fill="url(#shade)"/>
+    ${foilPrint ? relicFoilFrame(serial, outline) : `<path d="${outline}" fill="none" stroke="url(#etch)" stroke-width=".85"/>
+    <path d="m3 31 4-4V14l7-7h19l5-4m112 17v-5l-6-6h-14l-6-6M3 130v14l12 12h32l6-5h27m77-23v17l-10 10h-25" fill="none" stroke="var(--ice)" stroke-opacity=".54" stroke-width=".65"/>
+    <path d="M10 138h25l4 4v9H14l-4-4Z" fill="#070a11" stroke="var(--ice)" stroke-opacity=".58" stroke-width=".5"/>
+    <path d="M41 146h18l4-4h16" fill="none" stroke="var(--ice)" stroke-opacity=".54" stroke-width=".55"/>
+    <text x="14" y="147.5" fill="var(--light)" font-family="monospace" font-size="7.4" font-weight="600" letter-spacing=".4">H/${serial}</text>`}
   </svg>`;
+}
+
+function relicCardArt(m,skin) {
+  return engravedRelicCardArt(m, skin !== 'classic');
 }
 // Each reveal opens along the line of action from its illustration.
 const RELIC_STAGE_PATHS = [
