@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-tXsuz0bitjr0VCOTnPRrXFvwva2WG1dJ30HKCtS1DS0='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-EJcoqO4jua5aS5AZrucSS3QAHlYN2lLCZxyzf9gK2ws='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -545,9 +545,6 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .seg button { border: 0; background: none; padding: 7px 12px; font-size: 13px; color: var(--ink-2); }
 .seg button[aria-pressed="true"] { background: var(--copper); color: var(--copper-ink); font-weight: 700; }
 .auto-mode-row { flex-wrap: wrap; }
-.auto-mode-row .seg button { min-height: 44px; min-width: 52px; }
-.auto-mode-row .seg button:disabled { opacity: .65; cursor: not-allowed; }
-.auto-mode-row .seg button:focus-visible { outline-offset: -3px; outline-color: currentColor; }
 .chipsel { display: flex; flex-wrap: wrap; gap: 6px; }
 .chipsel button { border: 1px solid var(--line); background: var(--bg-3); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
 .chipsel button[aria-pressed="true"] { border-color: var(--copper); color: var(--copper); font-weight: 700; }
@@ -1808,10 +1805,8 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
             <button class="pull-btn" id="pullBtn"><span class="l1">抽卡</span><span class="l2" id="pullCost">0</span></button>
             <div class="toggle-row"><button class="switch" role="switch" aria-checked="false" id="autoSw" aria-label="自动抽卡"></button><span>自动抽卡</span><span class="muted" id="autoInfo"></span></div>
             <div class="toggle-row auto-mode-row">
-              <div class="seg" id="autoMode" role="group" aria-label="自动抽卡模式">
-                <button type="button" id="autoModeNormal" aria-pressed="true">普通</button>
-                <button type="button" id="autoModeOfficial" aria-pressed="false" aria-describedby="autoModeGate" disabled>官方连点</button>
-              </div>
+              <button type="button" class="switch" role="switch" id="autoModeOfficial" aria-label="官方连点" aria-checked="false" aria-describedby="autoModeGate" disabled></button>
+              <span>官方连点</span>
               <span id="autoModeGate">累计 1 亿抽解锁</span>
             </div>
             <div class="pull-meta">
@@ -4170,7 +4165,7 @@ const drawPlayBlocked = () => (typeof debugGuardBlocksPlay === 'function' && deb
   (typeof moderation !== 'undefined' && (moderation.booting || moderation.level === 2));
 
 /* Only the simulation tick earns batches. Continuations spend existing credit. */
-let autoAcc = 0, pullFrame = null, pullShort = false;
+let autoAcc = 0, officialAcc = 0, preferOfficial = true, pullFrame = null, pullShort = false;
 let pullTimer = null;
 let meterSeconds = 0, meterBase = 0, meterBatches = 0, meterCards = 0, pullSample = null;
 const autoNow = performance.now.bind(performance);
@@ -4181,52 +4176,79 @@ const officialDrawTimes = new Float64Array(OFFICIAL_DRAW_RATE).fill(-Infinity);
 let officialDrawSlot = 0, officialRapidPull = false;
 const officialDrawUnlocked = () => S.stats.pulls >= OFFICIAL_DRAW_UNLOCK;
 
-function resetAutoPull() {
+function cancelAutoPullContinuation() {
   if (pullFrame !== null) cancelAnimationFrame(pullFrame);
   if (pullTimer !== null) clearTimeout(pullTimer);
-  pullTimer = null;
-  pullFrame = null; autoAcc = 0; pullShort = false; pullSample = null;
+  pullTimer = pullFrame = null;
+}
+function resetPullMeter() {
+  pullShort = false; pullSample = null;
   meterSeconds = meterBase = meterBatches = meterCards = 0;
 }
+function resetAutoPull() {
+  cancelAutoPullContinuation();
+  autoAcc = officialAcc = 0; preferOfficial = true;
+  resetPullMeter();
+}
+const setNormalAutoPull = enabled => {
+  S.auto = enabled;
+  autoAcc = 0;
+  if (officialAcc < 1) cancelAutoPullContinuation();
+  resetPullMeter();
+};
 const setOfficialRapidPull = enabled => {
   if ((enabled && !officialDrawUnlocked()) || enabled === officialRapidPull) return false;
   officialRapidPull = enabled;
-  resetAutoPull();
+  officialAcc = 0;
+  if (autoAcc < 1) cancelAutoPullContinuation();
+  resetPullMeter();
   return true;
 };
+const autoPullRunning = () => !!S.auto || (officialRapidPull && officialDrawUnlocked());
 function autoPullSpeed(event = activeGameplayEvent()) { return pullTest.speed()*eventMultiplier('speed',event); }
-const autoPullInterval = (event = activeGameplayEvent()) => officialRapidPull ? 1 / OFFICIAL_DRAW_RATE : interval() / autoPullSpeed(event);
+const autoPullInterval = (event = activeGameplayEvent()) => interval() / autoPullSpeed(event);
+const combinedAutoPullInterval = (event = activeGameplayEvent()) => {
+  const normal = autoPullInterval(event);
+  return officialRapidPull && officialDrawUnlocked()
+    ? 1 / (OFFICIAL_DRAW_RATE + (S.auto ? 1 / normal : 0)) : normal;
+};
+const officialDrawWait = at => officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at;
 const drainAutoPull = (background = document.hidden) => {
-  if (!S.auto || drawPlayBlocked() || (officialRapidPull && !officialDrawUnlocked())) {
+  if (officialRapidPull && !officialDrawUnlocked()) setOfficialRapidPull(false);
+  if (!autoPullRunning() || drawPlayBlocked()) {
     resetAutoPull();
     return;
   }
+  if (!S.auto) autoAcc = 0;
   background ||= document.hidden;
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
-  const official = officialRapidPull;
-  const accelerated = official || background || interval() < 0.01 || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
+  const accelerated = officialRapidPull || background || interval() < 0.01 || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
   const deadline = autoNow() + (background ? 10 : 4);
   const before = S.stats.pulls;
-  let wait = 0;
-  while (autoAcc >= 1) {
+  while (autoAcc >= 1 || officialAcc >= 1) {
     if (event !== activeGameplayEvent()) { refreshWorldEvent(); return; }
-    const at = official ? autoNow() : 0;
-    wait = official ? officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at : 0;
-    if (wait > 0) break;
-    if (!doPull(true, null, accelerated,event,background)) { autoAcc = 0; pullShort = true; break; }
+    const at = autoNow(), normalReady = autoAcc >= 1;
+    const officialReady = officialAcc >= 1 && officialDrawWait(at) <= 0;
+    if (!normalReady && !officialReady) break;
+    // Share each work slice; only official batches use the official rate limit.
+    const official = officialReady && (!normalReady || preferOfficial);
+    if (!doPull(true, null, accelerated,event,background)) { autoAcc = officialAcc = 0; pullShort = true; break; }
     if (official) {
       officialDrawTimes[officialDrawSlot] = at;
       officialDrawSlot = (officialDrawSlot + 1) % OFFICIAL_DRAW_RATE;
-    }
-    autoAcc--; meterBatches++; pullShort = false;
+      officialAcc--;
+    } else autoAcc--;
+    preferOfficial = !official;
+    meterBatches++; pullShort = false;
     if (autoNow() >= deadline) break;
   }
   meterCards += S.stats.pulls - before;
-  if (autoAcc >= 1 && pullFrame === null && pullTimer === null) {
+  if ((autoAcc >= 1 || officialAcc >= 1) && pullFrame === null && pullTimer === null) {
     // Slow paints must not gate every 4 ms of bulk work. Yield between slices.
-    if (official || background || (accelerated && multi(event) >= 64)) {
+    if (officialRapidPull || background || (accelerated && multi(event) >= 64)) {
+      const wait = autoAcc >= 1 ? 0 : officialDrawWait(autoNow());
       pullTimer = setTimeout(() => { pullTimer = null; drainAutoPull(background); }, Math.max(Math.ceil(wait),background ? 16 : 1));
     } else pullFrame = requestAnimationFrame(() => { pullFrame = null; drainAutoPull(); });
   }
@@ -4236,17 +4258,20 @@ const advanceAutoPull = (dt, background = document.hidden) => {
   pullTest.refresh();
   const event = activeGameplayEvent();
   if (event) dt = Math.min(dt,Math.max(0,(autoNow()-event.since)/1000));
-  if (!S.auto || !(dt > 0)) return;
+  if (officialRapidPull && !officialDrawUnlocked()) setOfficialRapidPull(false);
+  if (!autoPullRunning() || !(dt > 0)) return;
   const iv = interval();
   const pullSpeed = background ? eventMultiplier('speed',event) : autoPullSpeed(event);
-  const base = dt / iv, rate = officialRapidPull ? OFFICIAL_DRAW_RATE : pullSpeed / iv;
-  const maxPending = officialRapidPull ? OFFICIAL_DRAW_RATE
-    : background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : Math.max(pullSpeed === 1 ? 40 : 2, Math.ceil(rate));
-  // Keep credit already earned in the background when returning to the foreground.
-  autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + dt * rate);
+  if (S.auto) {
+    const rate = pullSpeed / iv;
+    const maxPending = background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : Math.max(pullSpeed === 1 ? 40 : 2, Math.ceil(rate));
+    // Keep credit already earned in the background when returning to the foreground.
+    autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + dt * rate);
+  }
+  if (officialRapidPull) officialAcc = Math.min(OFFICIAL_DRAW_RATE, officialAcc + dt * OFFICIAL_DRAW_RATE);
   drainAutoPull(background);
   if (background) { meterSeconds = meterBase = meterBatches = meterCards = 0; pullSample = null; return; }
-  meterSeconds += dt; meterBase += base;
+  meterSeconds += dt; meterBase += dt / iv;
   if (meterSeconds >= 2) {
     pullSample = { speed: meterBatches / meterBase, batches: meterBatches / meterSeconds, cards: meterCards / meterSeconds, at:autoNow() };
     meterSeconds = meterBase = meterBatches = meterCards = 0;
@@ -6018,13 +6043,13 @@ function renderPull() {
 function renderAutoInfo() {
   if (pureMode) return;
   let text = '';
-  if (S.auto) {
+  if (autoPullRunning()) {
     const status = pullShort ? 'Token 不足' : '';
     const fmtRate = n => n > 0 && n < .05 ? '<0.1' : n.toFixed(1);
     const sample = pullSample && (pullSample.cards || !status)
       ? '实测 ' + (officialRapidPull ? fmtRate(pullSample.batches) + ' 批/秒' : fmtRate(pullSample.speed) + '×') + ' · ' + fmtRate(pullSample.cards) + ' 张/秒'
       : '';
-    const target = officialRapidPull ? `${OFFICIAL_DRAW_RATE} 批/秒` : trim0(autoPullSpeed().toFixed(2)) + '×';
+    const target = officialRapidPull ? fmtRate(1 / combinedAutoPullInterval()) + ' 批/秒' : trim0(autoPullSpeed().toFixed(2)) + '×';
     text = '目标 ' + target + ' · ' + ([sample, status].filter(Boolean).join(' · ') || '测速中');
   }
   textIfChanged($('#autoInfo'), text);
@@ -6038,15 +6063,14 @@ function renderPullBox() {
   if (pureMode) return;
   $('#autoSw').setAttribute('aria-checked', S.auto);
   const unlocked = officialDrawUnlocked();
-  $('#autoModeNormal').setAttribute('aria-pressed', !officialRapidPull);
   const official = $('#autoModeOfficial');
-  official.setAttribute('aria-pressed', officialRapidPull);
+  official.setAttribute('aria-checked', officialRapidPull && unlocked);
   official.disabled = !unlocked;
-  textIfChanged($('#autoModeGate'), unlocked ? `${OFFICIAL_DRAW_RATE} 批/秒` : '累计 1 亿抽解锁');
+  textIfChanged($('#autoModeGate'), unlocked ? `上限 ${OFFICIAL_DRAW_RATE} 批/秒` : '累计 1 亿抽解锁');
   renderAutoInfo();
   $('#metaMulti').textContent = multi() + ' 张';
   $('#metaClone').textContent = '×' + fmt(cloneN());
-  const ms = autoPullInterval() * 1000;
+  const ms = combinedAutoPullInterval() * 1000;
   $('#metaSpeed').textContent = ms < 100 ? ms.toFixed(1) + 'ms' : (ms / 1000).toFixed(3) + 's';
   $('#metaPulls').textContent = fmt(S.stats.pulls);
 }
@@ -8117,10 +8141,11 @@ async function reportDrawStatus(b,pulse) {
   if (SELF_HOST_TEST || Date.now() < (pulse.drawNext || 0)) return;
   pulse.drawNext = Date.now()+30000;
   const event = activeGameplayEvent(), measured = pullSample && performance.now()-pullSample.at < 6000 ? pullSample.cards : null;
+  const auto = autoPullRunning();
   try {
     const {error} = await b.client.rpc('frontier_draw_status',{
-      p_batch:multi(event),p_interval_ms:autoPullInterval(event)*1000,p_auto:!!S.auto,
-      p_measured:S.auto && Number.isFinite(measured) ? measured : null,
+      p_batch:multi(event),p_interval_ms:combinedAutoPullInterval(event)*1000,p_auto:auto,
+      p_measured:auto && Number.isFinite(measured) ? measured : null,
     });
     if (missingWorldRPC(error)) pulse.drawNext = Date.now()+300000;
   } catch { /* A player can continue playing if telemetry is unavailable. */ }
@@ -10492,12 +10517,11 @@ on('#pullBtn', 'click', e => {
 on('#pureModeBtn', 'click', () => setPureMode(!pureMode));
 on('#autoSw', 'click', e => {
   if ((!DEV_BUILD && !e.isTrusted) || debugGuardBlocksPlay()) return;
-  initAudio(); S.auto = !S.auto; resetAutoPull(); renderPullBox();
+  initAudio(); setNormalAutoPull(!S.auto); renderPullBox();
 });
-on('#autoMode', 'click', e => {
+on('#autoModeOfficial', 'click', e => {
   if (!e.isTrusted || drawPlayBlocked()) return;
-  const button = e.target.closest('button');
-  if (button && setOfficialRapidPull(button.id === 'autoModeOfficial')) renderPullBox();
+  if (setOfficialRapidPull(!officialRapidPull)) renderPullBox();
 });
 for (const sel of ['#results', '#vault', '#benchHero', '#dexLabs', '#dexSeries']) on(sel, 'click', e => { const b = e.target.closest('[data-model]'); if (b) openDetail(b.dataset.model, Number(b.dataset.modelVariant)); });
 on('#dexTier', 'change', filterDexTier);
@@ -10669,7 +10693,7 @@ function tick(resuming = false) {
   if (elapsed - lastCloudTick > 1000) { lastCloudTick = elapsed; cloudTick(false); }
   if (document.hidden) return;
   renderHUD();
-  if (now - lastAfford > 250) { lastAfford = now; refreshAfford(); if (currentView === 'pull' && S.auto) renderAutoInfo(); }
+  if (now - lastAfford > 250) { lastAfford = now; refreshAfford(); if (currentView === 'pull' && autoPullRunning()) renderAutoInfo(); }
   renderActive(false);
 }
 
@@ -10690,7 +10714,8 @@ let offlineReport = null;
 function installSave(st) {
   S = st; buffs = []; lastResults = []; lastResultMeta = null;
   pullTest.reset();
-  if (!setOfficialRapidPull(false)) resetAutoPull();
+  setOfficialRapidPull(false);
+  resetAutoPull();
   lastT = Date.now(); lastSimulationTime = simulationClock(); nextAutoBench = 0; lastBench = null; benchCooldown = 0;
   news = null; nextNewsAt = lastT + 40000; offlineReport = null; vaultLab = 'all';
   $('#vaultVariant').value = '';
