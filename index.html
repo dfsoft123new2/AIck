@@ -3257,7 +3257,9 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 function textIfChanged(el, value) { if (el.textContent !== value) el.textContent = value; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const UNITS = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载', '极',
-  '恒河沙', '阿僧祇', '那由他', '不可思议', '无量大数'];
+  '恒河沙', '阿僧祇', '那由他', '不可思议', '无量', '大数', '全仕祥',
+  // Compound labels for 10^80–10^96, followed by the googol at 10^100.
+  '万全仕祥', '亿全仕祥', '兆全仕祥', '京全仕祥', '垓全仕祥', '古戈尔'];
 const UNIT_SCALES = UNITS.map((_, i) => Number(`1e${i * 4}`));
 const SCIENTIFIC_FROM = Number(`1e${UNITS.length * 4}`);
 function trim0(s) { return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; }
@@ -3271,9 +3273,10 @@ function fmt(n) {
   let e = 1;
   while (e + 1 < UNIT_SCALES.length && n >= UNIT_SCALES[e + 1]) e++;
   const v = n / UNIT_SCALES[e];
-  const s = v >= 1000 ? Math.floor(v).toString() : v >= 100 ? v.toFixed(1) : v.toFixed(2);
+  // Division can round to 10000 just below the next unit's boundary.
+  const s = v >= 1000 ? String(Math.min(9999, Math.floor(v))) : v >= 100 ? v.toFixed(1) : v.toFixed(2);
   return trim0(s) + UNITS[e];
-}
+}
 function fmtMul(x) { return x < 1000 ? trim0(x.toFixed(x < 10 ? 2 : 1)) : fmt(x); }
 function fmtProb(p) {
   if (p <= 0) return '0%';
