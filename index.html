@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-O9Q2/eTpkxVggcNn+f5wNemyi8WKa/kVPIBjmUVKBqo='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-bBeKek6c/Gdhih1gYiNgrQNrcFypAvzsdrvDasKkQps='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1689,6 +1689,29 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
 @media (prefers-reduced-motion:reduce) {
   .admin-card-reveal *, .admin-card-reveal *::after { animation:none !important; }
 }
+
+#debugGuard {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; color: #ffede7; background: #190e11; box-sizing: border-box;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  overflow: auto; overscroll-behavior: contain;
+}
+#debugGuard[open] { display: grid; place-items: safe center; }
+#debugGuard::backdrop { background: #190e11; }
+.debug-guard-content { width: min(100%, 44rem); border-block: 1px solid #82484d; padding-block: 30px; }
+#debugGuardTitle { margin: 0 0 12px; color: #ffa591; font-family: var(--font-brand); font-size: 4.75rem; line-height: 1.13; text-wrap: balance; }
+#debugGuard p { margin: 0; font-size: 1rem; line-height: 1.6; }
+.debug-guard-code { display: grid; gap: 4px; margin-block: 24px 16px; color: #ffd3c7; }
+.debug-guard-code code { overflow-wrap: anywhere; user-select: all; }
+.debug-guard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.debug-guard-actions .btn { min-height: 44px; }
+.debug-guard-actions .btn[hidden] { display: none; }
+#debugGuard .debug-guard-actions .btn { color: #190e11; background: #ffa591; border-color: #ffa591; }
+#debugGuard .debug-guard-actions .btn.ghost { color: #ffede7; background: #362025; border-color: #bd7f80; }
+#debugGuard .debug-guard-actions .btn.ghost:hover { background: #47282f; }
+.debug-guard-actions button:focus-visible { outline: 2px solid #ffa591; outline-offset: 3px; }
+@media (max-width: 600px) { #debugGuardTitle { font-size: 2.75rem; } }
 </style>
 </head>
 <body>
@@ -2240,6 +2263,18 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
   </div>
 </dialog>
 
+<dialog id="debugGuard" aria-labelledby="debugGuardTitle" aria-describedby="debugGuardDetail">
+  <div class="debug-guard-content">
+    <h2 id="debugGuardTitle">你是要开挂吗？</h2>
+    <p id="debugGuardDetail">检测到调试暂停，抽卡已锁定。此提示不是封号。</p>
+    <div class="debug-guard-code"><span>解除编号</span><code id="debugGuardCode"></code></div>
+    <div class="debug-guard-actions">
+      <button class="btn ghost" id="debugGuardRefresh" type="button" autofocus>查询解除状态</button>
+      <button class="btn" id="debugGuardRelease" type="button" hidden>永久解除此浏览器</button>
+    </div>
+    <p id="debugGuardStatus" role="status">请将解除编号发给管理员。</p>
+  </div>
+</dialog>
 <script>/* MIT License
 
 Copyright (c) 2020 Supabase
@@ -4104,7 +4139,8 @@ const recordLocalDraw = (manual, at) => {
   }
 };
 
-const drawPlayBlocked = () => (typeof accountPaused === 'function' && accountPaused()) ||
+const drawPlayBlocked = () => (typeof debugGuardLocked === 'function' && debugGuardLocked()) ||
+  (typeof accountPaused === 'function' && accountPaused()) ||
   (typeof moderation !== 'undefined' && (moderation.booting || moderation.level === 2));
 
 /* Only the simulation tick earns batches. Continuations spend existing credit. */
@@ -7636,6 +7672,7 @@ function applyModerationStatus(data) {
   if (before !== level && cloud.board) { cloud.board.feedAt = 0; cloud.board.nextTotals = 0; }
   renderModerationLock(); renderModerationNotice(); renderBulkCardAccess(); renderCommunityNotice(); renderProfileAdminAccess();
   pullTest.refresh();
+  refreshDebugGuardAdmin();
   checkWorldEventContext();
   if (adminDialog.open && !canOpenAdminPanel()) adminDialog.close();
   if (beforeAdmin !== moderation.adminId && $('#labProfile').open && profileOrigin) void loadLabProfile(profileOrigin.id);
@@ -7803,6 +7840,136 @@ async function changeModerationSession(action, order = null) {
   // A status poll started before this reply can still carry the old notice.
   moderationRevision++;
   applyModerationStatus(data);
+}
+
+const DEBUG_GUARD_KEY = 'frontier:debug-guard:v1:' + (WORLD_CONFIG?.url || 'offline');
+const DEBUG_GUARD_CODE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const debugGuardDialog = $('#debugGuard');
+const debugGuardNow = performance.now.bind(performance);
+let debugGuardPending = false;
+const readDebugGuard = () => {
+  const value = lsGet(DEBUG_GUARD_KEY) || '';
+  const [state, code] = value.split(':');
+  return (state === 'locked' || state === 'released') && DEBUG_GUARD_CODE.test(code) ? {state, code} : null;
+};
+let debugGuard = readDebugGuard();
+const debugGuardLocked = () => debugGuard?.state === 'locked';
+const debugGuardCanRelease = () => !!cloud.board?.client && canGrantAllCards();
+
+function refreshDebugGuardAdmin() {
+  $('#debugGuardRelease').hidden = debugGuardPending || !debugGuardCanRelease();
+}
+
+function renderDebugGuard() {
+  if (!debugGuardLocked()) {
+    if (debugGuardDialog.open) debugGuardDialog.close();
+    return;
+  }
+  $('#debugGuardCode').textContent = debugGuard.code;
+  refreshDebugGuardAdmin();
+  if (!debugGuardDialog.open) debugGuardDialog.showModal();
+}
+
+function setDebugGuard(state, code) {
+  debugGuard = {state, code};
+  lsSet(DEBUG_GUARD_KEY, `${state}:${code}`);
+  resetAutoPull();
+  renderDebugGuard();
+}
+
+async function debugGuardRPC(code, release = false) {
+  const client = cloud.board?.client;
+  if (!client) throw Error('not connected');
+  return unwrap(await client.rpc('frontier_debug_guard', {p_code:code, p_release:release}).abortSignal(AbortSignal.timeout(10000)));
+}
+
+async function checkDebugGuardRelease(release = false, notify = false) {
+  if (!debugGuardLocked() || debugGuardPending || (release && !debugGuardCanRelease()) ||
+      (!notify && (!navigator.onLine || !cloud.board?.client))) return;
+  const {code} = debugGuard;
+  const status = $('#debugGuardStatus');
+  debugGuardPending = true;
+  refreshDebugGuardAdmin();
+  if (notify) status.textContent = '正在确认解除状态…';
+  try {
+    if (await debugGuardRPC(code, release) === true) {
+      if (debugGuardLocked() && debugGuard.code === code) setDebugGuard('released', code);
+    } else if (notify) status.textContent = '尚未解除，请将编号发给管理员。';
+  } catch {
+    if (notify) status.textContent = '暂时无法确认解除状态，请检查游戏服务器连接。';
+  } finally {
+    debugGuardPending = false;
+    refreshDebugGuardAdmin();
+  }
+}
+
+function debugGuardAdminHTML() {
+  return `<details class="admin-notice" id="debugGuardAdmin">
+    <summary>解除调试锁</summary>
+    <form class="admin-tools"><label>解除编号<input class="input" name="code" maxlength="36" spellcheck="false" autocomplete="off" required></label>
+      <button class="btn small" type="submit">永久解除</button></form>
+    <p class="note notice-status" role="status"></p>
+  </details>`;
+}
+
+function bindDebugGuardAdmin() {
+  const panel = $('#debugGuardAdmin'), form = panel.querySelector('form'), status = panel.querySelector('[role=status]');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!debugGuardCanRelease()) return;
+    const code = form.elements.code.value.trim().toLowerCase(), button = form.querySelector('button');
+    if (!DEBUG_GUARD_CODE.test(code)) { status.textContent = '解除编号格式不正确。'; return; }
+    if (!window.confirm('永久解除此浏览器的调试锁？')) return;
+    button.disabled = true;
+    status.textContent = '正在解除…';
+    try {
+      if (await debugGuardRPC(code, true) !== true) throw Error('release not confirmed');
+      if (debugGuardLocked() && debugGuard.code === code) setDebugGuard('released', code);
+      status.textContent = '已永久解除。';
+    } catch { status.textContent = '未能解除，请检查连接和管理员权限后重试。'; }
+    finally { button.disabled = false; }
+  };
+}
+
+function probeDebugGuard() {
+  if (debugGuard || document.hidden) return;
+  const before = debugGuardNow();
+  // Measure only the synchronous pause, never the scheduling delay before this task.
+  debugger;
+  if (debugGuardNow() - before < 1500 || document.hidden) return;
+  debugGuard = readDebugGuard();
+  if (debugGuard) { renderDebugGuard(); return; }
+  setDebugGuard('locked', newEventId());
+}
+
+function initDebugGuard() {
+  if (!WORLD_CONFIG || SELF_HOST_TEST) return;
+  debugGuardDialog.addEventListener('cancel', e => e.preventDefault());
+  $('#debugGuardRefresh').onclick = () => checkDebugGuardRelease(false, true);
+  $('#debugGuardRelease').onclick = () => checkDebugGuardRelease(true, true);
+  window.addEventListener('storage', e => {
+    if (e.key !== DEBUG_GUARD_KEY) return;
+    const next = readDebugGuard();
+    if (!next || (debugGuard?.state === next.state && debugGuard?.code === next.code)) return;
+    debugGuard = next;
+    resetAutoPull();
+    renderDebugGuard();
+  });
+  // Keep the warning above account and moderation dialogs opened by a later cloud response.
+  const observer = new MutationObserver(records => {
+    if (!debugGuardLocked()) return;
+    if (records.some(({target}) => target !== debugGuardDialog && target.open && target.tagName === 'DIALOG')) {
+      if (debugGuardDialog.open) debugGuardDialog.close();
+      renderDebugGuard();
+    }
+  });
+  observer.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+  renderDebugGuard();
+  setInterval(() => { if (!debugGuard) probeDebugGuard(); }, 4000);
+  const check = () => { if (!document.hidden) void checkDebugGuardRelease(); };
+  check();
+  setInterval(check, 30000);
+  window.addEventListener('online', check);
 }
 
 function pauseOnlineGPU(b) {
@@ -8287,6 +8454,7 @@ function openAdminPanel(target = null) {
     </form>
     <div class="world-tools"><button class="btn ghost small" id="openWorldNoticeComposer" type="button">发布全服通知</button><button class="btn ghost small" id="openInventory" type="button">全服卡牌库存</button></div>
     ${target ? '' : worldEventAdminHTML(true) + worldEventAdminHTML()}
+    ${target ? '' : debugGuardAdminHTML()}
     <details class="admin-notice" id="adminNotice">
       <summary>发送私密通知或赠礼</summary>
       <form class="admin-tools" id="adminNoticeForm">
@@ -8307,6 +8475,7 @@ function openAdminPanel(target = null) {
   $('#adminFind').onsubmit = e => { e.preventDefault(); adminOffset = 0; loadAdminList(); };
   $('#openWorldNoticeComposer').onclick = () => openCommunityComposer('world');
   $('#openInventory').onclick = openInventoryTotals;
+  if (!target) bindDebugGuardAdmin();
   const noticeForm = $('#adminNoticeForm');
   noticeForm.onsubmit = sendPrivateNotice;
   noticeForm.elements.kind.onchange = () => renderPrivateGiftFields(noticeForm);
@@ -10446,6 +10615,7 @@ function init() {
   setInterval(tick, 100);
   renderModerationLock();
   initCloud();
+  initDebugGuard();
 }
 init();
 
