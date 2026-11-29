@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-bBeKek6c/Gdhih1gYiNgrQNrcFypAvzsdrvDasKkQps='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-BTY27gZgOkFBOhw87LvadAJdG1buI3BSnY7Fu7HZc0g='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1707,6 +1707,7 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
 .debug-guard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .debug-guard-actions .btn { min-height: 44px; }
 .debug-guard-actions .btn[hidden] { display: none; }
+#debugGuardScriptActions { margin-top: 20px; }
 #debugGuard .debug-guard-actions .btn { color: #190e11; background: #ffa591; border-color: #ffa591; }
 #debugGuard .debug-guard-actions .btn.ghost { color: #ffede7; background: #362025; border-color: #bd7f80; }
 #debugGuard .debug-guard-actions .btn.ghost:hover { background: #47282f; }
@@ -2267,12 +2268,18 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
   <div class="debug-guard-content">
     <h2 id="debugGuardTitle">你是要开挂吗？</h2>
     <p id="debugGuardDetail">检测到调试暂停，抽卡已锁定。此提示不是封号。</p>
-    <div class="debug-guard-code"><span>解除编号</span><code id="debugGuardCode"></code></div>
-    <div class="debug-guard-actions">
-      <button class="btn ghost" id="debugGuardRefresh" type="button" autofocus>查询解除状态</button>
-      <button class="btn" id="debugGuardRelease" type="button" hidden>永久解除此浏览器</button>
+    <div id="debugGuardUnlock">
+      <div class="debug-guard-code"><span>解除编号</span><code id="debugGuardCode"></code></div>
+      <div class="debug-guard-actions">
+        <button class="btn ghost" id="debugGuardRefresh" type="button" autofocus>查询解除状态</button>
+        <button class="btn" id="debugGuardRelease" type="button" hidden>永久解除此浏览器</button>
+      </div>
+      <p id="debugGuardStatus" role="status">请将解除编号发给管理员。</p>
     </div>
-    <p id="debugGuardStatus" role="status">请将解除编号发给管理员。</p>
+    <div id="debugGuardScriptActions" hidden>
+      <div class="debug-guard-actions"><button class="btn ghost" id="debugGuardScriptCheck" type="button">重新检测</button></div>
+      <p id="debugGuardScriptStatus" role="status"></p>
+    </div>
   </div>
 </dialog>
 <script>/* MIT License
@@ -4139,7 +4146,7 @@ const recordLocalDraw = (manual, at) => {
   }
 };
 
-const drawPlayBlocked = () => (typeof debugGuardLocked === 'function' && debugGuardLocked()) ||
+const drawPlayBlocked = () => (typeof debugGuardBlocksPlay === 'function' && debugGuardBlocksPlay()) ||
   (typeof accountPaused === 'function' && accountPaused()) ||
   (typeof moderation !== 'undefined' && (moderation.booting || moderation.level === 2));
 
@@ -7847,6 +7854,7 @@ const DEBUG_GUARD_CODE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const debugGuardDialog = $('#debugGuard');
 const debugGuardNow = performance.now.bind(performance);
 let debugGuardPending = false;
+let pageToolBlock = null;
 const readDebugGuard = () => {
   const value = lsGet(DEBUG_GUARD_KEY) || '';
   const [state, code] = value.split(':');
@@ -7854,18 +7862,65 @@ const readDebugGuard = () => {
 };
 let debugGuard = readDebugGuard();
 const debugGuardLocked = () => debugGuard?.state === 'locked';
+const debugGuardBlocksPlay = () => debugGuardLocked() || pageToolBlock !== null;
 const debugGuardCanRelease = () => !!cloud.board?.client && canGrantAllCards();
+
+function tampermonkeyPageSignal() {
+  // Inspect only the metadata a script exposes to the page, without calling getters.
+  const data = (target, key) => {
+    if (!target || (typeof target !== 'object' && typeof target !== 'function')) return;
+    try { return Object.getOwnPropertyDescriptor(target, key)?.value; } catch { return undefined; }
+  };
+  const legacy = data(window, 'GM_info'), current = data(data(window, 'GM'), 'info');
+  return [legacy, current].some(info => {
+    const handler = data(info, 'scriptHandler');
+    return typeof handler === 'string' && handler.trim().toLowerCase() === 'tampermonkey';
+  });
+}
+
+function erudaPanelOpen() {
+  const host = document.getElementById('eruda');
+  // The Mobile DevTools fork puts the ID on the inner container in shadow mode.
+  let legacy = null;
+  if (!host) for (const child of document.documentElement.children) {
+    legacy = child.shadowRoot?.getElementById('eruda');
+    if (legacy) break;
+  }
+  const root = legacy || host;
+  if (!root) return false;
+  const panel = root.matches('#eruda.eruda-container') ? root.querySelector(':scope > .eruda-dev-tools')
+    : (root.shadowRoot || root).querySelector('.eruda-container > .eruda-dev-tools');
+  if (!panel?.querySelector(':scope > .eruda-tab, :scope > .eruda-nav-bar') || !panel.querySelector(':scope > .eruda-tools')) return false;
+  return panel.offsetHeight > 0 && getComputedStyle(panel).visibility === 'visible';
+}
+
+function scanPageTools() {
+  const blocked = erudaPanelOpen() ? 'mobile-devtools' : tampermonkeyPageSignal() ? 'tampermonkey' : null;
+  if (blocked === pageToolBlock) return;
+  pageToolBlock = blocked;
+  resetAutoPull();
+  renderDebugGuard();
+  if (debugGuardDialog.open) $(blocked ? '#debugGuardScriptCheck' : '#debugGuardRefresh').focus();
+}
 
 function refreshDebugGuardAdmin() {
   $('#debugGuardRelease').hidden = debugGuardPending || !debugGuardCanRelease();
 }
 
 function renderDebugGuard() {
-  if (!debugGuardLocked()) {
+  if (!debugGuardBlocksPlay()) {
     if (debugGuardDialog.open) debugGuardDialog.close();
     return;
   }
-  $('#debugGuardCode').textContent = debugGuard.code;
+  $('#debugGuardDetail').textContent = pageToolBlock === 'mobile-devtools'
+    ? '检测到 Mobile DevTools 控制台，抽卡已暂停。请从浏览器拓展中心关闭面板，或停用扩展后刷新。'
+    : pageToolBlock === 'tampermonkey'
+      ? '检测到此页有油猴脚本信号，抽卡已暂停。请停用此站的油猴脚本后刷新。'
+      : '检测到调试暂停，抽卡已锁定。此提示不是封号。';
+  $('#debugGuardScriptActions').hidden = !pageToolBlock;
+  $('#debugGuardUnlock').hidden = !!pageToolBlock;
+  $('#debugGuardScriptStatus').textContent = '';
+  $('#debugGuardCode').textContent = debugGuard?.code || '';
   refreshDebugGuardAdmin();
   if (!debugGuardDialog.open) debugGuardDialog.showModal();
 }
@@ -7947,6 +8002,11 @@ function initDebugGuard() {
   debugGuardDialog.addEventListener('cancel', e => e.preventDefault());
   $('#debugGuardRefresh').onclick = () => checkDebugGuardRelease(false, true);
   $('#debugGuardRelease').onclick = () => checkDebugGuardRelease(true, true);
+  $('#debugGuardScriptCheck').onclick = () => {
+    scanPageTools();
+    if (pageToolBlock) $('#debugGuardScriptStatus').textContent = pageToolBlock === 'mobile-devtools'
+      ? '控制台面板仍处于打开状态。' : '仍检测到油猴脚本信号。';
+  };
   window.addEventListener('storage', e => {
     if (e.key !== DEBUG_GUARD_KEY) return;
     const next = readDebugGuard();
@@ -7957,15 +8017,21 @@ function initDebugGuard() {
   });
   // Keep the warning above account and moderation dialogs opened by a later cloud response.
   const observer = new MutationObserver(records => {
-    if (!debugGuardLocked()) return;
+    if (!debugGuardBlocksPlay()) return;
     if (records.some(({target}) => target !== debugGuardDialog && target.open && target.tagName === 'DIALOG')) {
       if (debugGuardDialog.open) debugGuardDialog.close();
       renderDebugGuard();
     }
   });
   observer.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+  scanPageTools();
   renderDebugGuard();
-  setInterval(() => { if (!debugGuard) probeDebugGuard(); }, 4000);
+  const scanVisible = () => { if (!document.hidden) scanPageTools(); };
+  document.addEventListener('visibilitychange', scanVisible);
+  setInterval(() => {
+    scanVisible();
+    if (!debugGuard && !pageToolBlock) probeDebugGuard();
+  }, 4000);
   const check = () => { if (!document.hidden) void checkDebugGuardRelease(); };
   check();
   setInterval(check, 30000);
@@ -10382,7 +10448,10 @@ on('#pullBtn', 'click', e => {
   if (!pureMode) renderActive(true);
 });
 on('#pureModeBtn', 'click', () => setPureMode(!pureMode));
-on('#autoSw', 'click', () => { initAudio(); S.auto = !S.auto; resetAutoPull(); renderPullBox(); });
+on('#autoSw', 'click', e => {
+  if ((!DEV_BUILD && !e.isTrusted) || debugGuardBlocksPlay()) return;
+  initAudio(); S.auto = !S.auto; resetAutoPull(); renderPullBox();
+});
 for (const sel of ['#results', '#vault', '#benchHero', '#dexLabs', '#dexSeries']) on(sel, 'click', e => { const b = e.target.closest('[data-model]'); if (b) openDetail(b.dataset.model, Number(b.dataset.modelVariant)); });
 on('#dexTier', 'change', filterDexTier);
 on('#jumpDexFilter', 'click', () => {
@@ -10474,7 +10543,10 @@ on('#resetBtn', 'click', () => {
   });
 });
 on('#hudMulBtn', 'click', showMulBreakdown);
-on('#newsPill', 'click', () => { initAudio(); claimNews(); });
+on('#newsPill', 'click', e => {
+  if ((!DEV_BUILD && !e.isTrusted) || debugGuardBlocksPlay()) return;
+  initAudio(); claimNews();
+});
 on('#newsSlot', 'pointerenter', e => { if (e.pointerType === 'mouse') setNewsTip(true); });
 on('#newsSlot', 'pointerleave', e => { if (e.pointerType === 'mouse' && !$('#newsPill').matches(':focus-visible')) setNewsTip(false); });
 on('#newsPill', 'focus', () => setNewsTip(true));
