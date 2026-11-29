@@ -3751,7 +3751,7 @@ function oddsForUpLab(lab, focus) {
   }
   return bulkOdds.odds;
 }
-function settlePull(p, compact = false, event = activeGameplayEvent()) {
+const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
   const n = multi(event), cost = packCost(p,event)*n;
   if (S.tokens < cost) return null;
   S.tokens -= cost; S.stats.spent += cost;
@@ -3832,7 +3832,7 @@ function settlePull(p, compact = false, event = activeGameplayEvent()) {
   }
   if (structural) invalidate();
   return { res, structural, count:n, hits };
-}
+};
 
 /* =================== REBIRTH / UPGRADES / TECH =================== */
 function buyUpgrade(key) {
@@ -4085,6 +4085,7 @@ function checkAch() {
 /* Only the simulation tick earns batches. Continuations spend existing credit. */
 let autoAcc = 0, pullFrame = null, pullShort = false;
 let pullTimer = null;
+let autoAdmitted = 0, autoAdmissionRun = 0, autoAdmissionPending = false, autoAdmissionDraw = null;
 let meterSeconds = 0, meterBase = 0, meterBatches = 0, meterCards = 0, pullSample = null;
 const autoNow = performance.now.bind(performance);
 const BACKGROUND_DRAW_WINDOW = 60;
@@ -4094,10 +4095,25 @@ function resetAutoPull() {
   if (pullTimer !== null) clearTimeout(pullTimer);
   pullTimer = null;
   pullFrame = null; autoAcc = 0; pullShort = false; pullSample = null;
+  autoAdmitted = 0; autoAdmissionDraw = null; autoAdmissionRun++;
   meterSeconds = meterBase = meterBatches = meterCards = 0;
 }
 function autoPullSpeed(event = activeGameplayEvent()) { return pullTest.speed()*eventMultiplier('speed',event); }
-function drainAutoPull(background = document.hidden) {
+const requestAutoAdmission = async () => {
+  if (autoAdmissionPending || manualDrawQueue || drawAdmissionFlight || !drawAdmissionReady() ||
+      performance.now() < Math.max(drawAdmissionRetryAt,drawAdmissionRateAt)) return;
+  const draw = drawAdmissionContext(), run = autoAdmissionRun;
+  const wanted = Math.min(ONLINE_DRAW_LIMIT,Math.floor(autoAcc),Math.floor(S.tokens/pullCost(draw.pack,draw.event)));
+  if (wanted < 1) { autoAcc = 0; pullShort = true; return; }
+  autoAdmissionPending = true;
+  try {
+    const n = await admitDraws(draw,wanted);
+    if (!n || run !== autoAdmissionRun || !S.auto || !sameDrawContext(draw)) return;
+    autoAdmitted = n; autoAdmissionDraw = draw;
+    drainAutoPull();
+  } finally { autoAdmissionPending = false; }
+};
+const drainAutoPull = (background = document.hidden) => {
   if (!S.auto || (typeof accountPaused === 'function' && accountPaused()) ||
       (typeof moderation !== 'undefined' && (moderation.booting || moderation.level === 2))) {
     resetAutoPull();
@@ -4107,24 +4123,29 @@ function drainAutoPull(background = document.hidden) {
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
+  const online = typeof usesDrawAdmission === 'function' && usesDrawAdmission();
+  if (online && autoAdmitted && !sameDrawContext(autoAdmissionDraw)) { autoAdmitted = 0; autoAdmissionDraw = null; }
+  if (online && autoAcc >= 1 && autoAdmitted === 0) { void requestAutoAdmission(); return; }
   const accelerated = background || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
   const deadline = autoNow() + (background ? 10 : 4);
   const before = S.stats.pulls;
   for (let batches = 0; autoAcc >= 1 && batches < (background ? 240 : Infinity); batches++) {
+    if (online && autoAdmitted === 0) break;
     if (event !== activeGameplayEvent()) { refreshWorldEvent(); return; }
-    if (!doPull(true, null, accelerated,event,background)) { autoAcc = 0; pullShort = true; break; }
+    if (!doPull(true, null, accelerated,event,background,online)) { autoAcc = 0; autoAdmitted = 0; pullShort = true; break; }
+    if (online && --autoAdmitted === 0) autoAdmissionDraw = null;
     autoAcc--; meterBatches++; pullShort = false;
     if (autoNow() >= deadline) break;
   }
   meterCards += S.stats.pulls - before;
-  if (autoAcc >= 1 && pullFrame === null && pullTimer === null) {
+  if (autoAcc >= 1 && (!online || autoAdmitted > 0) && pullFrame === null && pullTimer === null) {
     // Slow paints must not gate every 4 ms of bulk work. Yield between slices.
     if (background || (accelerated && multi(event) >= 64)) {
       pullTimer = setTimeout(() => { pullTimer = null; drainAutoPull(background); }, background ? 16 : 1);
     } else pullFrame = requestAnimationFrame(() => { pullFrame = null; drainAutoPull(); });
   }
-}
-function advanceAutoPull(dt, background = document.hidden) {
+};
+const advanceAutoPull = (dt, background = document.hidden) => {
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
@@ -4143,7 +4164,7 @@ function advanceAutoPull(dt, background = document.hidden) {
     pullSample = { speed: meterBatches / meterBase, cards: meterCards / meterSeconds, at:autoNow() };
     meterSeconds = meterBase = meterBatches = meterCards = 0;
   }
-}
+};
 
 /* =================== SAVE =================== */
 function saveLocal(requireStorage = false) {
@@ -5660,28 +5681,30 @@ let nextFastNotice = 0;
 const manualPullTimes = new Float64Array(100).fill(-Infinity);
 let manualPullSlot = 0, nextManualLimitNotice = 0;
 function isBroadcastHit(p) { return Number.isFinite(p) && p > 0 && p <= 1e-5; }
-function doPull(auto, originEl, paced = false, event = activeGameplayEvent(), background = false) {
-  const at = auto ? 0 : performance.now();
-  if (!auto && at - manualPullTimes[manualPullSlot] < 1000) {
+const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), background = false, admitted = false) => {
+  if (!admitted && typeof usesDrawAdmission === 'function' && usesDrawAdmission()) return !auto && queueManualDraw(originEl);
+  const localManual = !auto && !admitted;
+  const at = localManual ? performance.now() : 0;
+  if (localManual && at - manualPullTimes[manualPullSlot] < 1000) {
     if (at >= nextManualLimitNotice) {
       nextManualLimitNotice = at + 1000;
       toast('手动抽卡过快', '每秒最多手动抽卡 100 次。');
     }
     return false;
   }
-  const p = curPack(), draw = settlePull(p, auto && paced && multi(event) >= 64,event);
+  const p = curPack(), draw = settlePull(p, (auto || admitted) && paced && multi(event) >= 64,event);
   if (!draw) {
     if (!auto) toast('Token 不足', `这次抽卡需要 ${fmt(pullCost(p))} Token`);
     return false;
   }
-  if (!auto) {
+  if (localManual) {
     manualPullTimes[manualPullSlot] = at;
     manualPullSlot = (manualPullSlot+1)%manualPullTimes.length;
   }
   if (draw.structural) markDirty('dex');
   afterPull(draw.res, auto, p, originEl, paced, draw.hits, draw.count, background);
   return true;
-}
+};
 function isExclamationResult(r) { return !r.leak && TIERS[r.t]?.id === '!'; }
 function isHorizonResult(r) { return !r.leak && r.t >= EXCLAMATION_TIER; }
 function resultScore(r) { return isHorizonResult(r) ? 2e9 + r.t * VARIANTS.length + r.v : r.leak ? 1e9 : r.t * 10 + r.v * 3 + (r.isNew ? 1 : 0); }
@@ -7177,7 +7200,7 @@ const activeSaveKey = () => account.uid ? `${ACCOUNT_KEY}:${account.uid}` : SAVE
 const accountClient = () => cloud.board?.client;
 const accountCall = async (p_action, args = {}, client = accountClient()) => unwrap(await client.rpc('frontier_account',{p_action,...args}));
 const accountStale = error => ['FRONTIER_ACCOUNT_REPLACED','FRONTIER_ACCOUNT_RELOGIN','FRONTIER_ACCOUNT_SESSION'].includes(error?.message);
-const invalidCloudProgress = error => ['FRONTIER_INVALID_PROGRESS','FRONTIER_UNVERIFIED_INVENTORY'].includes(error?.message);
+const invalidCloudProgress = error => ['FRONTIER_INVALID_PROGRESS','FRONTIER_UNVERIFIED_INVENTORY','FRONTIER_DRAW_NOT_ADMITTED'].includes(error?.message);
 const authSessionLost = error => error?.name === 'AuthSessionMissingError' ||
   ['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used'].includes(error?.code);
 const accountClock = performance.now.bind(performance);
@@ -7197,6 +7220,10 @@ function accountFault(error) {
   else if (['FRONTIER_AUTO_BAN','FRONTIER_TIER3_BAN','FRONTIER_SAVE_REPLACED'].includes(error?.message) && cloud.board) {
     moderation.next = 0;
     void boardTick(true);
+  }
+  else if (error?.message === 'FRONTIER_DRAW_NOT_ADMITTED' && account.uid) {
+    lsDel(`${activeSaveKey()}:checkpoint`);
+    accountLock('本机有未通过服务器确认的抽卡。重新载入会恢复上一份已同步的云档。',true);
   }
   else if (invalidCloudProgress(error) && !account.rejectedProgress) {
     account.rejectedProgress = true;
@@ -7551,6 +7578,100 @@ async function leaveAccount() {
     if (!account.uid && !account.blocked) saveLocal();
   }
 }
+
+const ONLINE_DRAW_LIMIT = 200;
+let drawAdmissionFlight = null, manualDrawQueue = null, manualDrawTimer = null;
+let drawAdmissionRetryAt = 0, drawAdmissionRateAt = 0, drawAdmissionNoticeAt = 0;
+
+const usesDrawAdmission = () => !!account.uid;
+const drawAdmissionReady = () => {
+  return usesDrawAdmission() && !accountPaused() && !moderation.booting && moderation.level !== 2 && navigator.onLine !== false;
+};
+const drawAdmissionContext = () => {
+  const event = activeGameplayEvent();
+  return { uid:account.uid, session:account.session, state:S, pack:curPack(), event, size:multi(event) };
+};
+const sameDrawContext = draw => {
+  return drawAdmissionReady() && draw.uid === account.uid && draw.session === account.session && draw.state === S &&
+    draw.pack === curPack() && draw.event?.id === activeGameplayEvent()?.id && draw.size === multi();
+};
+const drawAdmissionNotice = (title, text) => {
+  const now = performance.now();
+  if (now >= drawAdmissionNoticeAt) { drawAdmissionNoticeAt = now + 1500; toast(title,text); }
+};
+const admitDraws = async (draw, batches) => {
+  if (!sameDrawContext(draw) || drawAdmissionFlight || performance.now() < Math.max(drawAdmissionRetryAt,drawAdmissionRateAt)) return 0;
+  const client = accountClient();
+  if (!client) return 0;
+  const args = {p_request:newEventId(), p_batches:batches, p_size:draw.size};
+  const ask = async () => unwrap(await client.rpc('frontier_admit_draws',args));
+  const task = (async () => {
+    try {
+      let reply;
+      try { reply = await ask(); }
+      catch (error) {
+        if (!['FRONTIER_DRAW_NEEDS_SAVE','FRONTIER_DRAW_BATCH_CONFIG'].includes(error?.message) ||
+            !sameDrawContext(draw) || !await syncAccount(true) || !sameDrawContext(draw)) throw error;
+        reply = await ask();
+      }
+      if (!sameDrawContext(draw)) return 0;
+      const n = reply?.accepted;
+      if (!Number.isSafeInteger(n) || n < 0 || n > batches) throw Error('Invalid draw admission reply');
+      if (!n && Number.isFinite(reply.retry_ms)) {
+        drawAdmissionRateAt = performance.now() + Math.min(1000,Math.max(1,reply.retry_ms));
+      }
+      return n;
+    } catch (error) {
+      if (account.uid !== draw.uid || account.session !== draw.session) return 0;
+      accountFault(error);
+      drawAdmissionRetryAt = performance.now() + 1000;
+      drawAdmissionNotice('抽卡暂未确认', '未扣 Token。请稍后重试。');
+      return 0;
+    }
+  })();
+  drawAdmissionFlight = task;
+  try { return await task; }
+  finally { if (drawAdmissionFlight === task) drawAdmissionFlight = null; }
+};
+
+const queueManualDraw = origin => {
+  if (!drawAdmissionReady()) {
+    drawAdmissionNotice('暂时无法抽卡', '等待账号连接服务器后再试。');
+    return false;
+  }
+  if (!manualDrawQueue || !sameDrawContext(manualDrawQueue)) manualDrawQueue = {...drawAdmissionContext(), batches:0, origin};
+  manualDrawQueue.batches = Math.min(ONLINE_DRAW_LIMIT,manualDrawQueue.batches + 1);
+  if (manualDrawTimer === null) manualDrawTimer = setTimeout(flushManualDraws,30);
+  return true;
+};
+const flushManualDraws = async () => {
+  manualDrawTimer = null;
+  if (!manualDrawQueue) return;
+  if (drawAdmissionFlight) {
+    manualDrawTimer = setTimeout(flushManualDraws,30);
+    return;
+  }
+  const draw = manualDrawQueue;
+  manualDrawQueue = null;
+  if (!sameDrawContext(draw)) return;
+  const wanted = Math.min(draw.batches,Math.floor(S.tokens/pullCost(draw.pack,draw.event)));
+  if (wanted < 1) { toast('Token 不足', `这次抽卡需要 ${fmt(pullCost(draw.pack,draw.event))} Token`); return; }
+  const confirmed = await admitDraws(draw,wanted);
+  if (!sameDrawContext(draw)) return;
+  if (confirmed < wanted && performance.now() >= drawAdmissionRetryAt) {
+    drawAdmissionNotice('已达抽卡上限', '手动与自动合计每秒最多 200 次。');
+  }
+  let deadline = performance.now() + 8;
+  for (let i = 0; i < confirmed; i++) {
+    if (!sameDrawContext(draw)) break;
+    if (!doPull(false,i === confirmed-1 ? draw.origin : null,i !== confirmed-1,draw.event,i !== confirmed-1,true)) break;
+    if (i+1 < confirmed && performance.now() >= deadline) {
+      await new Promise(resolve => setTimeout(resolve,0));
+      deadline = performance.now() + 8;
+    }
+  }
+  if (confirmed) renderActive(false);
+};
 
 const MODERATION_KEY = 'frontier:play-lock:' + (WORLD_CONFIG?.url || 'offline');
 const moderation = { booting: !!WORLD_CONFIG, level: WORLD_CONFIG && lsGet(MODERATION_KEY) === '2' ? 2 : 0,
