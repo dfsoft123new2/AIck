@@ -4089,6 +4089,7 @@ let autoAdmitted = 0, autoAdmissionRun = 0, autoAdmissionPending = false, autoAd
 let meterSeconds = 0, meterBase = 0, meterBatches = 0, meterCards = 0, pullSample = null;
 const autoNow = performance.now.bind(performance);
 const BACKGROUND_DRAW_WINDOW = 60;
+const ONLINE_DRAW_WINDOW = 4;
 
 function resetAutoPull() {
   if (pullFrame !== null) cancelAnimationFrame(pullFrame);
@@ -4154,7 +4155,10 @@ const advanceAutoPull = (dt, background = document.hidden) => {
   const iv = interval();
   const pullSpeed = background ? eventMultiplier('speed',event) : autoPullSpeed(event);
   const base = dt / iv, rate = pullSpeed / iv;
-  const maxPending = background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : pullSpeed === 1 ? 40 : Math.max(2, Math.ceil(rate));
+  const online = typeof usesDrawAdmission === 'function' && usesDrawAdmission();
+  const maxPending = background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : online
+    ? Math.min(ONLINE_DRAW_LIMIT, Math.max(2, Math.ceil(rate * ONLINE_DRAW_WINDOW)))
+    : pullSpeed === 1 ? 40 : Math.max(2, Math.ceil(rate));
   // Keep credit already earned in the background when returning to the foreground.
   autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + base * pullSpeed);
   drainAutoPull(background);
@@ -5939,7 +5943,15 @@ function renderAutoInfo() {
   let text = '';
   if (S.auto) {
     const sample = pullSample ? '实测 ' + pullSample.speed.toFixed(1) + '× · ' + pullSample.cards.toFixed(1) + ' 张/秒' : '测速中';
-    text = '目标 ' + trim0(pullSpeed.toFixed(2)) + '× · ' + sample + (pullShort ? ' · Token 不足' : '');
+    let status = pullShort ? 'Token 不足' : '';
+    if (usesDrawAdmission()) {
+      const now = performance.now();
+      if (navigator.onLine === false) status = '网络已断开';
+      else if (now < drawAdmissionRetryAt) status = '抽卡确认失败，正在重试';
+      else if (now < drawAdmissionRateAt) status = '等待抽卡额度恢复';
+      else if (drawAdmissionFlight && !pullSample?.cards) status = '等待服务器确认';
+    }
+    text = '目标 ' + trim0(pullSpeed.toFixed(2)) + '× · ' + sample + (status ? ' · ' + status : '');
   }
   textIfChanged($('#autoInfo'), text);
 }
@@ -7580,6 +7592,7 @@ async function leaveAccount() {
 }
 
 const ONLINE_DRAW_LIMIT = 200;
+const DRAW_ADMISSION_TIMEOUT_MS = 6000;
 let drawAdmissionFlight = null, manualDrawQueue = null, manualDrawTimer = null;
 let drawAdmissionRetryAt = 0, drawAdmissionRateAt = 0, drawAdmissionNoticeAt = 0;
 
@@ -7604,7 +7617,8 @@ const admitDraws = async (draw, batches) => {
   const client = accountClient();
   if (!client) return 0;
   const args = {p_request:newEventId(), p_batches:batches, p_size:draw.size};
-  const ask = async () => unwrap(await client.rpc('frontier_admit_draws',args));
+  const ask = async () => unwrap(await client.rpc('frontier_admit_draws',args)
+    .abortSignal(AbortSignal.timeout(DRAW_ADMISSION_TIMEOUT_MS)));
   const task = (async () => {
     try {
       let reply;
