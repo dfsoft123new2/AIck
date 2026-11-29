@@ -5942,7 +5942,6 @@ function renderAutoInfo() {
   const pullSpeed = autoPullSpeed();
   let text = '';
   if (S.auto) {
-    const sample = pullSample ? '实测 ' + pullSample.speed.toFixed(1) + '× · ' + pullSample.cards.toFixed(1) + ' 张/秒' : '测速中';
     let status = pullShort ? 'Token 不足' : '';
     if (usesDrawAdmission()) {
       const now = performance.now();
@@ -5951,7 +5950,11 @@ function renderAutoInfo() {
       else if (now < drawAdmissionRateAt) status = '等待抽卡额度恢复';
       else if (drawAdmissionFlight && !pullSample?.cards) status = '等待服务器确认';
     }
-    text = '目标 ' + trim0(pullSpeed.toFixed(2)) + '× · ' + sample + (status ? ' · ' + status : '');
+    const fmtRate = n => n > 0 && n < .05 ? '<0.1' : n.toFixed(1);
+    const sample = pullSample && (pullSample.cards || !status)
+      ? '实测 ' + fmtRate(pullSample.speed) + '× · ' + fmtRate(pullSample.cards) + ' 张/秒'
+      : '';
+    text = '目标 ' + trim0(pullSpeed.toFixed(2)) + '× · ' + ([sample, status].filter(Boolean).join(' · ') || '测速中');
   }
   textIfChanged($('#autoInfo'), text);
 }
@@ -7592,7 +7595,8 @@ async function leaveAccount() {
 }
 
 const ONLINE_DRAW_LIMIT = 200;
-const DRAW_ADMISSION_TIMEOUT_MS = 6000;
+// Gateway selection can take up to 8 seconds before the RPC is sent.
+const DRAW_ADMISSION_TIMEOUT_MS = 15000;
 let drawAdmissionFlight = null, manualDrawQueue = null, manualDrawTimer = null;
 let drawAdmissionRetryAt = 0, drawAdmissionRateAt = 0, drawAdmissionNoticeAt = 0;
 
