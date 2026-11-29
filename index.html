@@ -10298,7 +10298,11 @@ on('#upLab', 'change', e => {
   if (news?.def.type === 'uplab') renderNews();
   saveLocal();
 });
-on('#pullBtn', 'click', e => { initAudio(); doPull(false, e.currentTarget); renderActive(true); });
+on('#pullBtn', 'click', e => {
+  if (!pureMode) initAudio();
+  doPull(false, e.currentTarget);
+  if (!pureMode) renderActive(true);
+});
 on('#pureModeBtn', 'click', () => setPureMode(!pureMode));
 on('#autoSw', 'click', () => { initAudio(); S.auto = !S.auto; resetAutoPull(); renderPullBox(); });
 for (const sel of ['#results', '#vault', '#benchHero', '#dexLabs', '#dexSeries']) on(sel, 'click', e => { const b = e.target.closest('[data-model]'); if (b) openDetail(b.dataset.model, Number(b.dataset.modelVariant)); });
@@ -10410,7 +10414,9 @@ document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
   if (typing) return;
   if ((e.key === ' ' || e.code === 'Space') && currentView === 'pull' && !accountPaused() && !$('#modalBack').classList.contains('open') && document.activeElement === document.body) {
-    e.preventDefault(); initAudio(); if (cineOpen) closeCine(); else doPull(false, $('#pullBtn')); renderActive(true);
+    e.preventDefault();
+    if (pureMode) { doPull(false, $('#pullBtn')); return; }
+    initAudio(); if (cineOpen) closeCine(); else doPull(false, $('#pullBtn')); renderActive(true);
   }
 });
 
