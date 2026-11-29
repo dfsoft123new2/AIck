@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-BTY27gZgOkFBOhw87LvadAJdG1buI3BSnY7Fu7HZc0g='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-Us8RBJYD/7tkRkBX0iyVUA/g/2J2bVeAzPGozSlLDcE='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -544,6 +544,10 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; background: var(--bg-3); }
 .seg button { border: 0; background: none; padding: 7px 12px; font-size: 13px; color: var(--ink-2); }
 .seg button[aria-pressed="true"] { background: var(--copper); color: var(--copper-ink); font-weight: 700; }
+.auto-mode-row { flex-wrap: wrap; }
+.auto-mode-row .seg button { min-height: 44px; min-width: 52px; }
+.auto-mode-row .seg button:disabled { opacity: .65; cursor: not-allowed; }
+.auto-mode-row .seg button:focus-visible { outline-offset: -3px; outline-color: currentColor; }
 .chipsel { display: flex; flex-wrap: wrap; gap: 6px; }
 .chipsel button { border: 1px solid var(--line); background: var(--bg-3); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
 .chipsel button[aria-pressed="true"] { border-color: var(--copper); color: var(--copper); font-weight: 700; }
@@ -1803,6 +1807,13 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
           <div class="panel pull-box">
             <button class="pull-btn" id="pullBtn"><span class="l1">抽卡</span><span class="l2" id="pullCost">0</span></button>
             <div class="toggle-row"><button class="switch" role="switch" aria-checked="false" id="autoSw" aria-label="自动抽卡"></button><span>自动抽卡</span><span class="muted" id="autoInfo"></span></div>
+            <div class="toggle-row auto-mode-row">
+              <div class="seg" id="autoMode" role="group" aria-label="自动抽卡模式">
+                <button type="button" id="autoModeNormal" aria-pressed="true">普通</button>
+                <button type="button" id="autoModeOfficial" aria-pressed="false" aria-describedby="autoModeGate" disabled>官方连点</button>
+              </div>
+              <span id="autoModeGate">累计 1 亿抽解锁</span>
+            </div>
             <div class="pull-meta">
               <div class="meta-cell"><div class="k">每次抽出</div><div class="v" id="metaMulti">1 张</div></div>
               <div class="meta-cell"><div class="k">每张数量</div><div class="v" id="metaClone">×1</div></div>
@@ -2986,6 +2997,7 @@ const TECH = [
   { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 4, cost: lv => 10000 * (lv >= 3 ? 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
   { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 4, cost: lv => 12000 * (lv >= 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
   { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
+  { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 20000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
   { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5，云档同步后生效。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力翻倍，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${1 + lv}` }
 ];
@@ -3364,7 +3376,7 @@ const LEGACY_PULL_MUTES = ['newCard', 'rareCard', 'autoBench'];
 const DEFAULT_UP_LAB = 'anthropic';
 const UP_SWITCH_COOLDOWN = 10 * 60_000;
 const DOUBLE_TECH_KEYS = ['doubleDraw', 'doubleCopies', 'doubleOdds', 'doubleSpeed', 'doubleNews'];
-const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower']
+const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower', 'autoNews']
   .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)]));
 function normalizeCardSkin(skin) { return skin === 'classic' ? 'classic' : 'modern'; }
 function validPacketDebitCost(kind, cost) {
@@ -3902,6 +3914,7 @@ function buyTech(key) {
   toast('科技已研发', `${t.name} → ${t.eff(S.tech[key])}`);
   markDirty('research', 'pull', 'bench', 'hud');
   if (key === 'doublePower') cloudBump(false);
+  if (key === 'autoNews') saveLocal();
 }
 const researchBulk = gpu => gpu
   ? {items:TECH.filter(t => canResearchTech(t.key)), key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
@@ -4046,6 +4059,16 @@ function spawnNews(render = true) {
   news = { def, lab, expires: Date.now() + 20000 * eventDurationMul() };
   if (render) renderNews();
 }
+function advanceNews(now, visible) {
+  if (news && now >= news.expires) {
+    news = null; scheduleNews();
+    if (visible) renderNews();
+    return;
+  }
+  const automatic = S.tech.autoNews === 1 && !drawPlayBlocked();
+  if (!news && now >= nextNewsAt) spawnNews(visible && !automatic);
+  if (news && automatic) claimNews(visible);
+}
 function newsText(s, lab) { return s.replace(/\{lab\}/g, LABS[lab].name); }
 function newsCash() { return Math.max(1000, lastYield * 180) * techDouble('doubleNews'); }
 function newsBuffMul(def) {
@@ -4072,10 +4095,11 @@ function newsEffect({ def, lab }) {
   return effect;
 }
 function newsTiming(def) { return def.dur ? `领取后持续 ${Math.round(buffSeconds(def.dur,true))} 秒` : '领取后立即生效'; }
-function claimNews() {
-  if (!news) return;
+function claimNews(visible = true) {
+  if (!news || Date.now() >= news.expires) return;
   const { def, lab } = news;
-  const title = newsText(def.title, lab), desc = newsEffect(news) + (def.dur ? ' · ' + newsTiming(def) : '');
+  const title = newsText(def.title, lab);
+  const desc = visible ? newsEffect(news) + (def.dur ? ' · ' + newsTiming(def) : '') : '';
   if (def.type === 'cash') addTokens(newsCash());
   else if (def.type === 'gpu') S.gpu += techDouble('doubleNews');
   else if (def.type === 'pity') { const p = curPack(); S.pity[p.id] = newsPity(p); }
@@ -4084,9 +4108,12 @@ function claimNews() {
     addBuff({ type: targetLab ? 'lab' : def.type, mul, dur: def.dur, event: true, lab: targetLab, label: targetLab ? LABS[targetLab].name + ' ×' + mul : title });
   }
   S.stats.news++;
-  news = null; scheduleNews(); renderNews();
-  toast(title, desc, 'news');
-  playRare(false);
+  news = null; scheduleNews();
+  if (visible) {
+    renderNews();
+    toast(title, desc, 'news');
+    playRare(false);
+  }
   markDirty('hud', 'pull');
 }
 
@@ -4126,24 +4153,16 @@ function checkAch() {
   if (got) { playRare(false); markDirty('feats', 'research', 'hud'); }
 }
 
-const LOCAL_DRAW_LIMIT = 200;
 const LOCAL_MANUAL_DRAW_LIMIT = 100;
 const DRAW_WINDOW_MS = 1000;
-const localDrawTimes = new Float64Array(LOCAL_DRAW_LIMIT).fill(-Infinity);
 const localManualDrawTimes = new Float64Array(LOCAL_MANUAL_DRAW_LIMIT).fill(-Infinity);
-let localDrawSlot = 0, localManualDrawSlot = 0;
+let localManualDrawSlot = 0;
 
-const localDrawWait = (manual, at = performance.now()) => Math.max(0,
-  DRAW_WINDOW_MS + localDrawTimes[localDrawSlot] - at,
-  manual ? DRAW_WINDOW_MS + localManualDrawTimes[localManualDrawSlot] - at : 0);
+const localDrawWait = (at = performance.now()) => Math.max(0, DRAW_WINDOW_MS + localManualDrawTimes[localManualDrawSlot] - at);
 
-const recordLocalDraw = (manual, at) => {
-  localDrawTimes[localDrawSlot] = at;
-  localDrawSlot = (localDrawSlot + 1) % LOCAL_DRAW_LIMIT;
-  if (manual) {
-    localManualDrawTimes[localManualDrawSlot] = at;
-    localManualDrawSlot = (localManualDrawSlot + 1) % LOCAL_MANUAL_DRAW_LIMIT;
-  }
+const recordLocalDraw = at => {
+  localManualDrawTimes[localManualDrawSlot] = at;
+  localManualDrawSlot = (localManualDrawSlot + 1) % LOCAL_MANUAL_DRAW_LIMIT;
 };
 
 const drawPlayBlocked = () => (typeof debugGuardBlocksPlay === 'function' && debugGuardBlocksPlay()) ||
@@ -4151,22 +4170,34 @@ const drawPlayBlocked = () => (typeof debugGuardBlocksPlay === 'function' && deb
   (typeof moderation !== 'undefined' && (moderation.booting || moderation.level === 2));
 
 /* Only the simulation tick earns batches. Continuations spend existing credit. */
-let autoAcc = 0, pullFrame = null, pullShort = false, pullThrottled = false;
+let autoAcc = 0, pullFrame = null, pullShort = false;
 let pullTimer = null;
 let meterSeconds = 0, meterBase = 0, meterBatches = 0, meterCards = 0, pullSample = null;
 const autoNow = performance.now.bind(performance);
 const BACKGROUND_DRAW_WINDOW = 60;
+const OFFICIAL_DRAW_RATE = 100;
+const OFFICIAL_DRAW_UNLOCK = 100_000_000;
+const officialDrawTimes = new Float64Array(OFFICIAL_DRAW_RATE).fill(-Infinity);
+let officialDrawSlot = 0, officialRapidPull = false;
+const officialDrawUnlocked = () => S.stats.pulls >= OFFICIAL_DRAW_UNLOCK;
 
 function resetAutoPull() {
   if (pullFrame !== null) cancelAnimationFrame(pullFrame);
   if (pullTimer !== null) clearTimeout(pullTimer);
   pullTimer = null;
-  pullFrame = null; autoAcc = 0; pullShort = false; pullThrottled = false; pullSample = null;
+  pullFrame = null; autoAcc = 0; pullShort = false; pullSample = null;
   meterSeconds = meterBase = meterBatches = meterCards = 0;
 }
+const setOfficialRapidPull = enabled => {
+  if ((enabled && !officialDrawUnlocked()) || enabled === officialRapidPull) return false;
+  officialRapidPull = enabled;
+  resetAutoPull();
+  return true;
+};
 function autoPullSpeed(event = activeGameplayEvent()) { return pullTest.speed()*eventMultiplier('speed',event); }
+const autoPullInterval = (event = activeGameplayEvent()) => officialRapidPull ? 1 / OFFICIAL_DRAW_RATE : interval() / autoPullSpeed(event);
 const drainAutoPull = (background = document.hidden) => {
-  if (!S.auto || drawPlayBlocked()) {
+  if (!S.auto || drawPlayBlocked() || (officialRapidPull && !officialDrawUnlocked())) {
     resetAutoPull();
     return;
   }
@@ -4174,23 +4205,28 @@ const drainAutoPull = (background = document.hidden) => {
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
-  pullThrottled = false;
-  const accelerated = background || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
+  const official = officialRapidPull;
+  const accelerated = official || background || interval() < 0.01 || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
   const deadline = autoNow() + (background ? 10 : 4);
   const before = S.stats.pulls;
   let wait = 0;
   while (autoAcc >= 1) {
     if (event !== activeGameplayEvent()) { refreshWorldEvent(); return; }
-    wait = localDrawWait(false);
-    if (wait > 0) { pullThrottled = true; break; }
+    const at = official ? autoNow() : 0;
+    wait = official ? officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at : 0;
+    if (wait > 0) break;
     if (!doPull(true, null, accelerated,event,background)) { autoAcc = 0; pullShort = true; break; }
+    if (official) {
+      officialDrawTimes[officialDrawSlot] = at;
+      officialDrawSlot = (officialDrawSlot + 1) % OFFICIAL_DRAW_RATE;
+    }
     autoAcc--; meterBatches++; pullShort = false;
     if (autoNow() >= deadline) break;
   }
   meterCards += S.stats.pulls - before;
   if (autoAcc >= 1 && pullFrame === null && pullTimer === null) {
     // Slow paints must not gate every 4 ms of bulk work. Yield between slices.
-    if (wait > 0 || background || (accelerated && multi(event) >= 64)) {
+    if (official || background || (accelerated && multi(event) >= 64)) {
       pullTimer = setTimeout(() => { pullTimer = null; drainAutoPull(background); }, Math.max(Math.ceil(wait),background ? 16 : 1));
     } else pullFrame = requestAnimationFrame(() => { pullFrame = null; drainAutoPull(); });
   }
@@ -4203,15 +4239,16 @@ const advanceAutoPull = (dt, background = document.hidden) => {
   if (!S.auto || !(dt > 0)) return;
   const iv = interval();
   const pullSpeed = background ? eventMultiplier('speed',event) : autoPullSpeed(event);
-  const base = dt / iv, rate = Math.min(LOCAL_DRAW_LIMIT,pullSpeed / iv);
-  const maxPending = background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : Math.max(pullSpeed === 1 ? 40 : 2, Math.ceil(rate));
+  const base = dt / iv, rate = officialRapidPull ? OFFICIAL_DRAW_RATE : pullSpeed / iv;
+  const maxPending = officialRapidPull ? OFFICIAL_DRAW_RATE
+    : background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : Math.max(pullSpeed === 1 ? 40 : 2, Math.ceil(rate));
   // Keep credit already earned in the background when returning to the foreground.
   autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + dt * rate);
   drainAutoPull(background);
   if (background) { meterSeconds = meterBase = meterBatches = meterCards = 0; pullSample = null; return; }
   meterSeconds += dt; meterBase += base;
   if (meterSeconds >= 2) {
-    pullSample = { speed: meterBatches / meterBase, cards: meterCards / meterSeconds, at:autoNow() };
+    pullSample = { speed: meterBatches / meterBase, batches: meterBatches / meterSeconds, cards: meterCards / meterSeconds, at:autoNow() };
     meterSeconds = meterBase = meterBatches = meterCards = 0;
   }
 };
@@ -5732,12 +5769,11 @@ let nextManualLimitNotice = 0;
 function isBroadcastHit(p) { return Number.isFinite(p) && p > 0 && p <= 1e-5; }
 const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), background = false) => {
   if (drawPlayBlocked()) return false;
-  const at = performance.now();
-  if (localDrawWait(!auto,at) > 0) {
-    if (!auto && at >= nextManualLimitNotice) {
+  const at = auto ? 0 : performance.now();
+  if (!auto && localDrawWait(at) > 0) {
+    if (at >= nextManualLimitNotice) {
       nextManualLimitNotice = at + 1000;
-      toast('抽卡已达速限', localDrawWait(false,at) > 0
-        ? '手动与自动每秒合计最多 200 批。' : '手动抽卡每秒最多 100 批。');
+      toast('抽卡已达速限', '手动抽卡每秒最多 100 批。');
     }
     return false;
   }
@@ -5746,7 +5782,7 @@ const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), ba
     if (!auto) toast('Token 不足', `这次抽卡需要 ${fmt(pullCost(p))} Token`);
     return false;
   }
-  recordLocalDraw(!auto,at);
+  if (!auto) recordLocalDraw(at);
   if (draw.structural) markDirty('dex');
   afterPull(draw.res, auto, p, originEl, paced, draw.hits, draw.count, background);
   return true;
@@ -5981,15 +6017,15 @@ function renderPull() {
 }
 function renderAutoInfo() {
   if (pureMode) return;
-  const pullSpeed = autoPullSpeed();
   let text = '';
   if (S.auto) {
-    const status = pullThrottled ? '已达本地速限' : pullShort ? 'Token 不足' : '';
+    const status = pullShort ? 'Token 不足' : '';
     const fmtRate = n => n > 0 && n < .05 ? '<0.1' : n.toFixed(1);
     const sample = pullSample && (pullSample.cards || !status)
-      ? '实测 ' + fmtRate(pullSample.speed) + '× · ' + fmtRate(pullSample.cards) + ' 张/秒'
+      ? '实测 ' + (officialRapidPull ? fmtRate(pullSample.batches) + ' 批/秒' : fmtRate(pullSample.speed) + '×') + ' · ' + fmtRate(pullSample.cards) + ' 张/秒'
       : '';
-    text = '目标 ' + trim0(pullSpeed.toFixed(2)) + '× · ' + ([sample, status].filter(Boolean).join(' · ') || '测速中');
+    const target = officialRapidPull ? `${OFFICIAL_DRAW_RATE} 批/秒` : trim0(autoPullSpeed().toFixed(2)) + '×';
+    text = '目标 ' + target + ' · ' + ([sample, status].filter(Boolean).join(' · ') || '测速中');
   }
   textIfChanged($('#autoInfo'), text);
 }
@@ -6001,10 +6037,16 @@ function renderPullBox() {
   $('#pullCost').textContent = `${multi()} 张 · ${fmt(cost)} Token`;
   if (pureMode) return;
   $('#autoSw').setAttribute('aria-checked', S.auto);
+  const unlocked = officialDrawUnlocked();
+  $('#autoModeNormal').setAttribute('aria-pressed', !officialRapidPull);
+  const official = $('#autoModeOfficial');
+  official.setAttribute('aria-pressed', officialRapidPull);
+  official.disabled = !unlocked;
+  textIfChanged($('#autoModeGate'), unlocked ? `${OFFICIAL_DRAW_RATE} 批/秒` : '累计 1 亿抽解锁');
   renderAutoInfo();
   $('#metaMulti').textContent = multi() + ' 张';
   $('#metaClone').textContent = '×' + fmt(cloneN());
-  const ms = interval() * 1000 / autoPullSpeed();
+  const ms = autoPullInterval() * 1000;
   $('#metaSpeed').textContent = ms < 100 ? ms.toFixed(1) + 'ms' : (ms / 1000).toFixed(3) + 's';
   $('#metaPulls').textContent = fmt(S.stats.pulls);
 }
@@ -6012,7 +6054,7 @@ let resultNodes = new Map();
 const pullPanels = new Map();
 let pullObserver;
 function deferBulkPanel(el, render) {
-  if (!lastResultMeta?.auto || lastResultMeta.count < 64 || (autoPullSpeed() <= 1 && !activePersonalHotspot()?.effects.batch) || typeof IntersectionObserver !== 'function') return false;
+  if (!lastResultMeta?.auto || lastResultMeta.count < 64 || (!officialRapidPull && autoPullSpeed() <= 1 && !activePersonalHotspot()?.effects.batch) || typeof IntersectionObserver !== 'function') return false;
   if (!pullPanels.has(el)) {
     pullPanels.set(el, {visible:false, pending:false, render});
     pullObserver ??= new IntersectionObserver(entries => {
@@ -8077,7 +8119,7 @@ async function reportDrawStatus(b,pulse) {
   const event = activeGameplayEvent(), measured = pullSample && performance.now()-pullSample.at < 6000 ? pullSample.cards : null;
   try {
     const {error} = await b.client.rpc('frontier_draw_status',{
-      p_batch:multi(event),p_interval_ms:interval()*1000/autoPullSpeed(event),p_auto:!!S.auto,
+      p_batch:multi(event),p_interval_ms:autoPullInterval(event)*1000,p_auto:!!S.auto,
       p_measured:S.auto && Number.isFinite(measured) ? measured : null,
     });
     if (missingWorldRPC(error)) pulse.drawNext = Date.now()+300000;
@@ -10452,6 +10494,11 @@ on('#autoSw', 'click', e => {
   if ((!DEV_BUILD && !e.isTrusted) || debugGuardBlocksPlay()) return;
   initAudio(); S.auto = !S.auto; resetAutoPull(); renderPullBox();
 });
+on('#autoMode', 'click', e => {
+  if (!e.isTrusted || drawPlayBlocked()) return;
+  const button = e.target.closest('button');
+  if (button && setOfficialRapidPull(button.id === 'autoModeOfficial')) renderPullBox();
+});
 for (const sel of ['#results', '#vault', '#benchHero', '#dexLabs', '#dexSeries']) on(sel, 'click', e => { const b = e.target.closest('[data-model]'); if (b) openDetail(b.dataset.model, Number(b.dataset.modelVariant)); });
 on('#dexTier', 'change', filterDexTier);
 on('#jumpDexFilter', 'click', () => {
@@ -10601,8 +10648,7 @@ function advanceSimulation(now, dt, elapsed, background, frozen) {
   advanceAutoPull(dt,background);
   if (S.autoReb && S.tech.autoReb && S.tokens >= rebirthCost()) doRebirth(true);
   if (S.autoBench && S.tech.autoBench && now >= nextAutoBench) { nextAutoBench = now + 8000; runBench(true); }
-  if (!news && now >= nextNewsAt) spawnNews(!document.hidden);
-  if (news && now > news.expires) { news = null; scheduleNews(); if (!document.hidden) renderNews(); }
+  advanceNews(now, !document.hidden);
   if (now - lastAch > 1000) { lastAch = now; checkAch(); if (!document.hidden) { renderNews(); updateTimers(); } }
 }
 function tick(resuming = false) {
@@ -10644,7 +10690,8 @@ let offlineReport = null;
 function installSave(st) {
   S = st; buffs = []; lastResults = []; lastResultMeta = null;
   pullTest.reset();
-  resetAutoPull(); lastT = Date.now(); lastSimulationTime = simulationClock(); nextAutoBench = 0; lastBench = null; benchCooldown = 0;
+  if (!setOfficialRapidPull(false)) resetAutoPull();
+  lastT = Date.now(); lastSimulationTime = simulationClock(); nextAutoBench = 0; lastBench = null; benchCooldown = 0;
   news = null; nextNewsAt = lastT + 40000; offlineReport = null; vaultLab = 'all';
   $('#vaultVariant').value = '';
   invalidate(); lastYield = computeYield(); applyTheme(); applyCardSkin(); renderNews();
