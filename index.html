@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-rL+kGEuwAKiKXO4mexRxpJiabUipTnNp9tLUYg1+SZs='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-Wkkb6XOj0wcWvyMmuByWkw18ysygo04gV8Ab0USvCV4='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2431,7 +2431,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 const SELF_HOST_TEST = false;
 const DEV_BUILD = false;
 const LOCAL_SAVE_SOURCE_URL = "";
-const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://tests-satisfied-gulf-mandate.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://individuals-reads-stamp-examinations.trycloudflare.com","https://desktop-srb9skv.tail232143.ts.net"]};
+const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://packages-honey-cooler-incl.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://blacks-employ-donors-ambient.trycloudflare.com","https://grants-offset-civil-jonathan.trycloudflare.com"]};
 const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, reset() {}, refresh() {} });
 /* =================== DATA =================== */
 // Rarity N–LR comes from a three-part score (see TIER_CUTS below). MR, Ω and ℵ are categories.
@@ -3105,6 +3105,7 @@ const TECH = [
   { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 4, cost: lv => 10000 * (lv >= 3 ? 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
   { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 4, cost: lv => 12000 * (lv >= 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
   { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
+  { key: 'hotspotFrequency', name: '热点追踪', desc: '热点出现间隔缩短，下一次排期按新频率重新计算。', max: 1, cost: () => 40000, eff: lv => lv ? '热点出现频率 ×1.5' : '未解锁' },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
   { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力翻倍，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${1 + lv}` },
@@ -3486,7 +3487,7 @@ const LEGACY_PULL_MUTES = ['newCard', 'rareCard', 'autoBench'];
 const DEFAULT_UP_LAB = 'anthropic';
 const UP_SWITCH_COOLDOWN = 10 * 60_000;
 const DOUBLE_TECH_KEYS = ['doubleDraw', 'doubleCopies', 'doubleOdds', 'doubleSpeed', 'doubleNews'];
-const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower', 'autoNews', 'officialRush']
+const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower', 'autoNews', 'officialRush', 'hotspotFrequency']
   .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)]));
 function normalizeCardSkin(skin) { return skin === 'classic' ? 'classic' : 'modern'; }
 function validPacketDebitCost(kind, cost) {
@@ -3610,10 +3611,19 @@ const WORLD_EVENT_EFFECTS = Object.freeze({
 });
 const EVENT_LEAK_CAP = .1;
 const PERSONAL_HOTSPOT_EFFECTS = Object.freeze({
+  income:{label:'全局产出',min:.1,max:100,step:.01,example:7},
+  labIncome:{label:'模型基础产出',min:.1,max:100,step:.01,example:15},
+  training:{label:'微调费用',min:.01,max:20,step:.01,example:.4},
+  leakOdds:{label:'权重泄露概率',min:.1,max:100,step:.01,example:5},
   speed:{...WORLD_EVENT_EFFECTS.speed,max:100},
   batch:{label:'每批固定张数',min:1,max:1000,step:1,example:10,unit:'张'},
   price:WORLD_EVENT_EFFECTS.price, tokens:{...WORLD_EVENT_EFFECTS.tokens,max:100},
-  power:{...WORLD_EVENT_EFFECTS.power,max:100}, odds:WORLD_EVENT_EFFECTS.odds
+  power:{...WORLD_EVENT_EFFECTS.power,max:100}, odds:WORLD_EVENT_EFFECTS.odds,
+  variantOdds:{label:'变体概率',min:.1,max:100,step:.01,example:5}
+});
+const NEWS_HOTSPOT_EFFECTS = Object.freeze({
+  frenzy:'income', lab:'labIncome', sale:'price', rush:'speed', luck:'variantOdds',
+  uplab:'labIncome', bench:'power', train:'training', leak:'leakOdds'
 });
 const PERSONAL_HOTSPOT_MINUTES = 1440;
 const worldEventClock = performance.now.bind(performance);
@@ -3660,6 +3670,7 @@ function refreshWorldEvent() {
   const id = activeGameplayEvent()?.id ?? null;
   if (id === displayedWorldEventId) return;
   displayedWorldEventId = id;
+  invalidateProduction();
   // Don't spend queued accelerated batches under a different price or count.
   resetAutoPull();
   markDirty('pull','models','research','bench','world','hud');
@@ -3712,11 +3723,12 @@ function pityN(p) { return p.pn ? Math.max(10, Math.round(p.pn * (1 - 0.1 * S.te
 function pityProgress(p, goal = pityN(p)) { return Math.min(goal, S.pity[p.id] || 0); }
 function leakChance(p = curPack(), event = activeGameplayEvent()) {
   const odds = eventMultiplier('odds',event);
+  const leakOdds = eventMultiplier('leakOdds',event);
   const available = drawTables.get(p).normalCutoff;
   return Math.min(event?.effects.odds == null ? available : EVENT_LEAK_CAP, available,
-    1e-4 * Math.pow(2, S.tech.leak) * techDouble('doubleOdds') * buffMul('leak') * odds);
+    1e-4 * Math.pow(2, S.tech.leak) * techDouble('doubleOdds') * buffMul('leak') * odds * leakOdds);
 }
-function varLuck(event = activeGameplayEvent()) { return (1 + 0.25 * S.tech.luck) * techDouble('doubleOdds') * buffMul('luck') * eventMultiplier('odds',event); }
+function varLuck(event = activeGameplayEvent()) { return (1 + 0.25 * S.tech.luck) * techDouble('doubleOdds') * buffMul('luck') * eventMultiplier('odds',event) * eventMultiplier('variantOdds',event); }
 const VARIANT_CAPS = Object.freeze({thinking:0.5, fullPower:0.3, holo:0.1});
 function variantProbs(event = activeGameplayEvent()) {
   const L = varLuck(event);
@@ -3829,7 +3841,7 @@ function trainLv(id) {
   return Math.max(S.hiddenCard?.level || 0, granted);
 }
 function trainMul(id) { return 1 + 0.3 * trainLv(id); }
-function trainCost(m, level = trainLv(m.id)) { return modelBase(m) * 1e4 * Math.pow(3, level) * (1 - 0.08 * S.tech.distill) * buffMul('train'); }
+function trainCost(m, level = trainLv(m.id)) { return modelBase(m) * 1e4 * Math.pow(3, level) * (1 - 0.08 * S.tech.distill) * buffMul('train') * eventMultiplier('training'); }
 function trainQuote(m, limit = Infinity) {
   if (!m) return {levels:0,cost:0,remaining:S.tokens};
   const start = trainLv(m.id);
@@ -3861,10 +3873,10 @@ function mulParts() {
   ];
 }
 function globalMul() {
-  return rebirthMul() * dexInfo().mul * seriesMul() * benchMul() * priceMul() * compoundMul() * worldMul() * buffMul('frenzy') *
+  return rebirthMul() * dexInfo().mul * seriesMul() * benchMul() * priceMul() * compoundMul() * worldMul() * buffMul('frenzy') * eventMultiplier('income') *
     2 ** hiddenModelCount();
 }
-function perCard(m) { return modelBase(m) * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab); }
+function perCard(m) { return modelBase(m) * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab) * eventMultiplier('labIncome'); }
 function rawUnits(c) { let n = 0; for (let v = 0; v < VARIANTS.length; v++) n += (c[v] ?? 0) * VARIANTS[v].mul; return n; }
 function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] > 0) return v; return 0; }
 // Inventory, training and lab buffs affect the subtotal. Global multipliers
@@ -4044,6 +4056,7 @@ function buyTech(key) {
   const c = t.cost(lv);
   if (S.gpu < c) return;
   S.gpu -= c; S.tech[key]++;
+  if (key === 'hotspotFrequency') scheduleNews();
   invalidate();
   playTick();
   toast('科技已研发', `${t.name} → ${t.eff(S.tech[key])}`);
@@ -4184,7 +4197,7 @@ function runBench(auto) {
 /* =================== NEWS =================== */
 let news = null;
 let nextNewsAt = Date.now() + 40e3;
-function scheduleNews() { nextNewsAt = Date.now() + (90 + Math.random() * 110) * 1000 * (1 - 0.12 * S.tech.news); }
+function scheduleNews() { nextNewsAt = Date.now() + (90 + Math.random() * 110) * 1000 * (1 - 0.12 * S.tech.news) / (S.tech.hotspotFrequency ? 1.5 : 1); }
 function spawnNews(render = true) {
   const tot = NEWS.reduce((a, n) => a + n.w, 0);
   let r = Math.random() * tot, def = NEWS[0];
@@ -10766,6 +10779,7 @@ function worldEventAdminHTML(personal = false, targeted = false) {
       ${targeted ? '<button class="btn ghost small" type="button" data-event-refresh>刷新热点</button>' : ''}
     </div>
     <form class="admin-tools event-form">
+      ${targeted ? `<label>热点预设<select class="input" name="preset"><option value="">自定义热点</option>${NEWS.filter(def => def.dur && NEWS_HOTSPOT_EFFECTS[def.type]).map(def => `<option value="${esc(def.type)}">${esc(def.title.replace('{lab}','指定实验室'))}</option>`).join('')}</select></label>` : ''}
       <label>${personal ? '热点名称' : '活动名称'}<input class="input" name="title" maxlength="40" ${personal ? 'value="个人热点"' : ''} required></label>
       <label>持续时间（分钟）<input class="input" name="minutes" type="number" min="1" max="${personal ? PERSONAL_HOTSPOT_MINUTES : 10080}" step="1" value="${personal ? 15 : 30}" required></label>
       <fieldset class="event-options"><legend>${targeted ? '仅此玩家生效' : personal ? '仅自己生效' : '活动效果'}</legend>
@@ -10811,6 +10825,7 @@ function renderWorldEventAdmin(panel,event,personal = false,target = null) {
   if (refresh) refresh.disabled = offline || !!mutation;
   const disabled = !ready || !!mutation || !!event;
   form.elements.title.disabled = form.elements.minutes.disabled = form.querySelector('[type=submit]').disabled = disabled;
+  if (form.elements.preset) form.elements.preset.disabled = disabled;
   for (const toggle of form.querySelectorAll('[data-effect]')) {
     toggle.disabled = disabled;
     form.elements[toggle.dataset.effect].disabled = disabled || !toggle.checked;
@@ -10887,6 +10902,21 @@ function bindWorldEventAdmin(personal = false, target = null) {
     void pending.then(paint);
   };
   form.oninput = () => { status.textContent = ''; paint(); };
+  if (target) form.elements.preset.onchange = () => {
+    const preset = NEWS.find(def => def.type === form.elements.preset.value);
+    if (!preset) return;
+    form.elements.title.value = preset.title.replace('{lab}','精选实验室');
+    form.elements.minutes.value = Math.max(1,Math.ceil((preset.dur || 60)/60));
+    const selected = NEWS_HOTSPOT_EFFECTS[preset.type], multiplier = preset.mul;
+    for (const toggle of form.querySelectorAll('[data-effect]')) {
+      const key = toggle.dataset.effect, enabled = key === selected;
+      toggle.checked = enabled;
+      form.elements[key].disabled = !enabled;
+      if (enabled) form.elements[key].value = multiplier;
+    }
+    status.textContent = '已载入原版热点效果；原版持续时间以秒计，专属热点最短为 1 分钟，可按需调整。';
+    paint();
+  };
   async function submit(action,args) {
     if (!current()) return false;
     const pending = target ? requestTarget(action,args) : personal ? requestPersonalHotspot(action,args) : changeWorldEvent(action,args);
