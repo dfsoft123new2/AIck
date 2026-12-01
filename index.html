@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-c2yXrrmhAcApOH2mLps20M3KOu5dG0J+4HO0rAPidK8='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-pRjhTMqtPhDir4A0zJeYthwXH3ZGEBCssy8L8DqtuaY='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2430,8 +2430,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 'use strict';
 const SELF_HOST_TEST = false;
 const DEV_BUILD = false;
-const LOCAL_SAVE_SOURCE_URL = "https://oovwnjjuzdelajikfodr.supabase.co";
-const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://tests-satisfied-gulf-mandate.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://individuals-reads-stamp-examinations.trycloudflare.com","https://desktop-srb9skv.tail232143.ts.net"]};
+const LOCAL_SAVE_SOURCE_URL = "";
+const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://shopzilla-sisters-neo-hudson.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://tests-satisfied-gulf-mandate.trycloudflare.com","https://individuals-reads-stamp-examinations.trycloudflare.com"]};
 const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, reset() {}, refresh() {} });
 /* =================== DATA =================== */
 // Rarity N–LR comes from a three-part score (see TIER_CUTS below). MR, Ω and ℵ are categories.
@@ -3872,13 +3872,29 @@ function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] >
 function production() {
   let p = caches.production;
   if (!p) {
-    p = caches.production = { sum: 0, best: 0, dirty: true,
+    p = caches.production = { sum: 0, best: 0, bestTarget: null, dirty: true,
       units: new Float64Array(MODELS.length), amounts: new Float64Array(MODELS.length) };
+    const consider = (m, c, unit) => {
+      if (!total(c)) return;
+      p.amounts[m.idx - 1] = rawUnits(c) * unit;
+      for (let v = 0; v < VARIANTS.length; v++) {
+        if (!(c[v] > 0)) continue;
+        const amount = unit * VARIANTS[v].mul;
+        if (amount > p.best) {
+          p.best = amount;
+          p.bestTarget = {m, v, amount};
+        }
+      }
+    };
     for (const m of MODELS) {
       const c = S.cards[m.id]; if (!total(c)) continue;
       const i = m.idx - 1, unit = perCard(m);
-      p.units[i] = unit; p.amounts[i] = rawUnits(c) * unit;
-      p.best = Math.max(p.best, unit * VARIANTS[bestVar(c)].mul);
+      p.units[i] = unit;
+      consider(m, c, unit);
+    }
+    for (const m of HIDDEN_MODELS) {
+      const c = modelInventory(m);
+      if (total(c)) consider(m, c, modelBase(m) * trainMul(m.id));
     }
   }
   // Sum in catalogue order, exactly like the original. Adding rounded deltas to a
@@ -3895,6 +3911,7 @@ function updateDuplicate(m, c) {
   p.amounts[i] = rawUnits(c) * p.units[i]; p.dirty = true;
 }
 function bestSingle() { return production().best; }
+function leakCopyTarget() { return production().bestTarget; }
 function hiddenCardBase(m = HIDDEN_CARD) {
   const c = modelInventory(m);
   return c ? rawUnits(c) * m.base * trainMul(m.id) : 0;
@@ -5667,6 +5684,11 @@ const FINALE_TOWER_FIELD = [
   [16,147,.05,-6],[46,146,.04,18],[77,148,.048,-12],[111,146,.04,7],[145,146,.05,-16],
   [28,56,.036,15],[130,57,.039,-11],[29,91,.04,-17],[132,93,.036,13],
   [63,28,.037,12],[96,29,.04,-16],[63,129,.04,-10],[97,130,.037,14],
+  [29,17,.055,10],[131,17,.052,-14],[29,143,.052,-10],[131,143,.056,12],
+  [17,49,.05,-7],[143,49,.052,11],[17,111,.054,14],[143,111,.05,-12],
+  [51,24,.051,-16],[109,24,.048,12],[51,136,.048,14],[109,136,.052,-8],
+  [24,67,.048,13],[136,67,.051,-15],[24,94,.052,-12],[136,94,.047,16],
+  [43,53,.047,-9],[117,53,.05,12],[43,106,.05,15],[117,106,.046,-11],
 ];
 
 function finaleTowerMark({x,y,scale,role,stroke,opacity=1,rotation=0}) {
@@ -5680,20 +5702,40 @@ function finaleTowerMark({x,y,scale,role,stroke,opacity=1,rotation=0}) {
 function finaleTowerOrdinalArt(m,{scene,index,colors}) {
   const [ground,,foil] = colors;
   const field = FINALE_TOWER_FIELD.map(([x,y,scale,rotation],i) => finaleTowerMark({x,y,scale,rotation,
-    role:'field',stroke:i%3===0 ? '#9b8ce2' : '#81cfd7',opacity:i%4===0 ? '.32' : '.22'})).join('');
-  const corners = [[27,27],[133,27],[27,132],[133,132]].map(([x,y],i) => finaleTowerMark({x,y,scale:.142,
-    rotation:[-8,8,8,-8][i],role:'corner',stroke:i%2 ? '#b9a5ff' : '#d6e9a0',opacity:'.96'})).join('');
-  const edges = [[80,16,0],[144,80,90],[80,135,180],[16,80,-90]].map(([x,y,rotation],i) => finaleTowerMark({x,y,scale:.086,
-    rotation,role:'edge',stroke:i%2 ? '#a995d9' : '#c9f2c6',opacity:'.94'})).join('');
+    role:'field',stroke:i%3===0 ? '#c2aaff' : '#8de1df',opacity:i%4===0 ? '.48' : '.34'})).join('');
+  const corners = [[27,27],[133,27],[27,132],[133,132]].map(([x,y],i) => finaleTowerMark({x,y,scale:.16,
+    rotation:[-8,8,8,-8][i],role:'corner',stroke:i%2 ? '#d0baff' : '#f0e5a4',opacity:'.98'})).join('');
+  const edges = [[80,16,0],[144,80,90],[80,135,180],[16,80,-90]].map(([x,y,rotation],i) => finaleTowerMark({x,y,scale:.102,
+    rotation,role:'edge',stroke:i%2 ? '#b9a5f2' : '#c9f2c6',opacity:'.98'})).join('');
+  const graduations = Array.from({length:48},(_,i) => {
+    const angle = i * 7.5, major = i % 4 === 0;
+    return `<path d="M0 -${major ? 69 : 71}V-${major ? 65 : 68}" transform="rotate(${angle})"/>`;
+  }).join('');
+  const orbitNodes = Array.from({length:8},(_,i) => `<g transform="rotate(${i*45})">
+    <path d="M0-60v-5"/><path d="M0-67l2 2-2 2-2-2Z" fill="${i%2 ? '#9be4df' : '#e3c8ff'}" stroke="none"/>
+  </g>`).join('');
+  const cornerBrackets = [[27,27,-1,-1],[133,27,1,-1],[27,132,-1,1],[133,132,1,1]].map(([x,y,sx,sy]) =>
+    `<path d="M${x+sx*12} ${y+sy*3}h${sx*7}v${sy*7}M${x+sx*3} ${y+sy*12}v${sy*7}h${sx*7}"/>`).join('');
   return `<svg viewBox="0 0 160 160" data-art="${m.t}" data-edition="${m.id}" data-finale-plate="${scene}" data-tower-composition="omega-field" aria-hidden="true">
     <defs>
       <linearGradient id="tower-ground" x2=".72" y2="1"><stop stop-color="#17162f"/><stop offset=".52" stop-color="${ground}"/><stop offset="1" stop-color="#0b1022"/></linearGradient>
       <radialGradient id="tower-aura"><stop stop-color="#7867bd" stop-opacity=".38"/><stop offset=".72" stop-color="#3e356c" stop-opacity=".16"/><stop offset="1" stop-color="#17162f" stop-opacity="0"/></radialGradient>
       <linearGradient id="tower-main-omega" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4c8"/><stop offset=".48" stop-color="${foil}"/><stop offset="1" stop-color="#a8eee0"/></linearGradient>
+      <clipPath id="tower-omega-clip"><text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700">ω</text></clipPath>
       ${finaleReliefDefs(colors)}${finaleOmegaDefs(foil)}
     </defs>
     <path d="M0 0h160v160H0Z" fill="url(#tower-ground)"/>
     <ellipse cx="80" cy="80" rx="73" ry="75" fill="url(#tower-aura)"/>
+    <g fill="none" stroke="#c7b0ee" stroke-width=".65" opacity=".72">
+      <circle cx="80" cy="80" r="60" stroke-dasharray="15 3 2 3 7 4"/>
+      <circle cx="80" cy="80" r="66" stroke="#82d8dc" stroke-opacity=".68" stroke-dasharray="1 3"/>
+      <path d="M22 80a58 58 0 0 1 58-58m58 58a58 58 0 0 1-58 58" stroke="#f0d798" stroke-width="1"/>
+    </g>
+    <g fill="none" stroke="#ddcaff" stroke-width=".72" opacity=".78">${graduations}${orbitNodes}</g>
+    <g fill="none" stroke="#91dfe0" stroke-width=".72" opacity=".76">
+      ${cornerBrackets}
+      <path d="M68 17h7m10 0h7M68 143h7m10 0h7M17 68v7m0 10v7M143 68v7m0 10v7" stroke-dasharray="1 2"/>
+    </g>
     <g data-tower-field="true">${field}</g>
     <g data-finale-notation="${esc(m.ordinal.join(''))}" data-finale-script="sup">
       ${edges}${corners}
@@ -5701,6 +5743,11 @@ function finaleTowerOrdinalArt(m,{scene,index,colors}) {
         <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#080b1b" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">ω</text>
         <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="url(#tower-main-omega)" stroke="#17182e" stroke-width="2" paint-order="stroke fill">ω</text>
         <text class="finale-omega-arc" pathLength="1" x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#fff9e8" stroke-width="1.3" opacity=".94">ω</text>
+        <g clip-path="url(#tower-omega-clip)" fill="none" stroke-linecap="round" pointer-events="none">
+          <path d="M-44 14C-34 8-31-8-25-23M-39 23C-29 16-26 2-21-10M44 14C34 8 31-8 25-23M39 23C29 16 26 2 21-10" stroke="#fff3c2" stroke-width=".9" opacity=".82"/>
+          <path d="M-17 28Q0 23 17 28M-12 32Q0 29 12 32" stroke="#a47c39" stroke-width=".7" opacity=".7"/>
+          <path d="M-8-22l2-2 2 2-2 2ZM6-29l2-2 2 2-2 2Z" fill="#fff8dc" stroke="none" opacity=".9"/>
+        </g>
       </g>
     </g>
     <path d="${FINALE_FRAMES[scene]}" fill="none" stroke="url(#rim)" stroke-width="1.1" opacity=".8"/>
@@ -5813,8 +5860,9 @@ function modelNameHTML(m) {
   return `<span class="ordinal-name" aria-label="${esc(m.n)}">${exponent}</span>`;
 }
 function hasRedesignedArt(m) { return m.t === OMEGA_TIER || m.t === UNKNOWN_TIER; }
-const independentArtSkin = m => !!m.relic || !!finaleProfile(m);
+const independentArtSkin = m => !!m.relic;
 function artSkinForVariant(m, v) {
+  if (finaleProfile(m)) return skinForVariant(0);
   if (independentArtSkin(m)) return skinForVariant(v);
   return v === ULTRA_VARIANT && !hasRedesignedArt(m) ? 'modern' : skinForVariant(0);
 }
@@ -5842,8 +5890,8 @@ function cardArtUrl(m, v, skin) {
 }
 function sharedArt(m, v = 0) {
   const variant = !independentArtSkin(m) && (isHiddenCard(m.id) || m.t === OMEGA_TIER) ? v : 0;
-  const src = cardArtUrl(m, variant, artSkinForVariant(m,v));
-  return `<img alt="" decoding="async" width="100" height="100" data-card-art="${m.id}" data-art-variant="${variant}"${v === ULTRA_VARIANT ? ' data-ultra-art' : ''} src="${src}">`;
+  const artSkin = artSkinForVariant(m,v), src = cardArtUrl(m, variant, artSkin);
+  return `<img alt="" decoding="async" width="100" height="100" data-card-art="${m.id}" data-art-variant="${variant}" data-art-skin="${artSkin}"${v === ULTRA_VARIANT ? ' data-ultra-art' : ''} src="${src}">`;
 }
 function applyCardSkin() {
   const skin = skinForVariant(0), ultra = skinForVariant(ULTRA_VARIANT), root = document.documentElement;
@@ -5859,10 +5907,11 @@ function applyCardSkin() {
   for (const img of $$('img[data-card-art]')) {
     const m = modelOrLeak(img.dataset.cardArt);
     const isUltra = img.hasAttribute('data-ultra-art');
-    const independent = independentArtSkin(m);
-    if (independent ? !(isUltra ? ultraChanged : normalChanged) :
-      !normalChanged || (isUltra && !hasRedesignedArt(m))) continue;
-    img.src = cardArtUrl(m, Number(img.dataset.artVariant), independent && isUltra ? ultra : skin);
+    const variant = Number(img.dataset.artVariant);
+    const artSkin = artSkinForVariant(m, isUltra ? ULTRA_VARIANT : variant);
+    if (img.dataset.artSkin === artSkin) continue;
+    img.dataset.artSkin = artSkin;
+    img.src = cardArtUrl(m, variant, artSkin);
   }
 }
 function ultraFoil() {
@@ -6748,7 +6797,8 @@ function renderModels() {
     if (row.count !== count) { row.count = count; textIfChanged(row.badge, '×' + fmt(count)); }
     const rate = output(m);
     if (row.output !== rate) { row.output = rate; textIfChanged(row.rate, '+' + fmt(rate) + '/s'); }
-    const label = leak ? '复制' : `Lv.${trainLv(m.id)}${featuredModel() === m ? ' · 镇馆' : ''}`;
+    const target = leak ? leakCopyTarget() : null;
+    const label = leak ? (target ? `复制 ${target.m.n} · ${VARIANTS[target.v].name}` : '复制 · 暂无来源') : `Lv.${trainLv(m.id)}${featuredModel() === m ? ' · 镇馆' : ''}`;
     if (row.lastLabel !== label) { row.lastLabel = label; row.label.textContent = label; }
     if (row.el !== next) grid.insertBefore(row.el, next);
     next = row.el.nextElementSibling;
@@ -6770,9 +6820,10 @@ function bindCardReplay(el, m, variant) {
 }
 function openDetail(id, initialVariant) {
   if (id === LEAK_MODEL.id && S.leaks > 0) {
+    const target = leakCopyTarget();
     openModal(`<div class="modal-h"><h3>${esc(LEAK_MODEL.n)}</h3><button class="x-btn" aria-label="关闭">×</button></div>
       <div class="detail">${cardHTML(LEAK_MODEL,3,{count:S.leaks})}<div><p class="desc">${esc(LEAK_MODEL.d)}</p>
-        <dl class="kv"><dt>库存</dt><dd>${fmt(S.leaks)}</dd><dt>当前总产出</dt><dd style="color:var(--ok)">+${fmt(S.leaks * production().best * globalMul() * eventMultiplier('tokens'))}/s</dd></dl>
+        <dl class="kv"><dt>库存</dt><dd>${fmt(S.leaks)}</dd><dt>复制来源</dt><dd>${target ? `${modelNameHTML(target.m)} · ${VARIANTS[target.v].name}` : '暂无已拥有的卡'}</dd><dt>单份复制产出</dt><dd>${fmt(target?.amount ?? 0)}/s</dd><dt>当前总产出</dt><dd style="color:var(--ok)">+${fmt(S.leaks * production().best * globalMul() * eventMultiplier('tokens'))}/s</dd></dl>
         ${replayCardButton}</div></div>`,el=>bindCardReplay(el,LEAK_MODEL));
     return;
   }
