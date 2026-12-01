@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-EJcoqO4jua5aS5AZrucSS3QAHlYN2lLCZxyzf9gK2ws='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-aQaf5Ev6ZUsyYtGiIhPdZ9Z273HrGX/e2LCRTshTP9U='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2993,7 +2993,7 @@ const TECH = [
   { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 4, cost: lv => 12000 * (lv >= 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
   { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
-  { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5，云档同步后生效。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
+  { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力翻倍，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${1 + lv}` }
 ];
 
@@ -3383,7 +3383,7 @@ function defaultCinePrefs() { return { custom: false, tiers: [...TIERS.slice(6).
 function defaultState() {
   return {
     v: 1, created: Date.now(), lastSave: Date.now(),
-    tokens: 1000, lifetime: 0, gpu: 0,
+    tokens: 1000, lifetime: 0, gpu: 0, localGpuMs: 0, localGpuCredit: 0,
     cards: { [STARTER.id]: [1, ...emptyCopies().slice(1)] }, train: {}, leaks: 0,
     up: { multi: 0, speed: 0, clone: 0, price: 0 },
     tech: { luck: 0, offline: 0, pity: 0, discount: 0, news: 0, eventDuration: 0, leak: 0, autoBench: 0, autoReb: 0, curate: 0, bond: 0, upfocus: 0, distill: 0, redteam: 0, compound: 0,
@@ -3434,6 +3434,10 @@ function sanitizeState(st) {
   }
   st.cards = clean;
   for (const k of ['tokens', 'lifetime', 'gpu', 'leaks', 'rebirths', 'stage']) st[k] = Math.max(0, Number(st[k]) || 0);
+  if (!Number.isFinite(st.localGpuMs) || st.localGpuMs < 0 || st.localGpuMs >= 60000 ||
+      !Number.isFinite(st.localGpuCredit) || st.localGpuCredit < 0 || st.localGpuCredit >= 1500) {
+    st.localGpuMs = st.localGpuCredit = 0;
+  }
   if (!PACKS.some(p => p.id === st.pack)) st.pack = 1;
   if (!UP_LABS.includes(st.upLab)) st.upLab = DEFAULT_UP_LAB;
   st.upSwitchAt = Number.isFinite(st.upSwitchAt) ? Math.max(0, Math.min(st.upSwitchAt, Date.now() + UP_SWITCH_COOLDOWN)) : 0;
@@ -8104,6 +8108,44 @@ function initDebugGuard() {
   window.addEventListener('online', check);
 }
 
+const GPU_MINUTE_MS = 60000;
+
+function onlineGpuBase(tps, hidden) {
+  let tier = tps >= 10 ? Math.min(300, Math.floor(Math.log10(tps))) : 0;
+  if (tier > 0 && tps < Number(`1e${tier}`)) tier--;
+  else if (tier < 300 && tps >= Number(`1e${tier + 1}`)) tier++;
+  return (1 + tier / 10 + hidden * 0.5) * (S.tech.onlineGpu === 1 ? 1.5 : 1);
+}
+
+function onlineGpuEvent() {
+  return navigator.onLine && eventConnection === 'ready' && cloud.status !== 'retrying' && cloud.status !== 'warn' ? worldEvent : null;
+}
+
+function advanceOnlineGPU(tps, dt, now) {
+  const base = onlineGpuBase(tps, hiddenModelCount()), event = onlineGpuEvent();
+  const ms = dt * 1000, from = now - ms;
+  const credit = (start, end) => {
+    const overlap = event?.effects.gpu ? Math.max(0, Math.min(end, event.until) - Math.max(start, event.since)) : 0;
+    return base * (end - start + overlap * ((event?.effects.gpu ?? 1) - 1)) / GPU_MINUTE_MS;
+  };
+  const total = S.localGpuMs + ms;
+  if (total + 1e-6 < GPU_MINUTE_MS) {
+    S.localGpuMs = total;
+    S.localGpuCredit += credit(from, now);
+    return;
+  }
+  const rest = Math.max(0, total - Math.floor((total + 1e-6) / GPU_MINUTE_MS) * GPU_MINUTE_MS);
+  const split = now - rest;
+  const due = S.localGpuCredit + credit(from, split);
+  const gpu = Math.floor(due + 1e-8);
+  S.localGpuMs = rest;
+  S.localGpuCredit = Math.max(0, due - gpu) + credit(split, now);
+  if (gpu > 0) {
+    S.gpu += gpu;
+    markDirty('hud','research');
+  }
+}
+
 function pauseOnlineGPU(b) {
   const pulse = b.onlineGPU;
   if (!pulse) return;
@@ -8121,11 +8163,11 @@ async function pulseOnlineGPU(b) {
   pulse.next = Date.now()+9000; pulse.busy = true;
   reportDrawStatus(b,pulse);
   try {
-    const data = unwrap(await b.client.rpc('frontier_online_gpu',{p_tab:pulse.tab,p_resume:pulse.resume}));
+    // Never ask an unmigrated server to award additional GPU.
+    const data = unwrap(await b.client.rpc('frontier_online_gpu',{p_tab:pulse.tab,p_resume:pulse.resume || !pulse.localRewards}));
     if (!current()) return;
-    pulse.resume = false; pulse.data = data;
-    markDirty('world');
-    if (data.gift && storeCommunityGift(data.gift,false) && await beforeAccountAck() && current()) {
+    pulse.resume = false; pulse.localRewards = data?.local_rewards === true;
+    if (data?.gift && storeCommunityGift(data.gift,false) && await beforeAccountAck() && current()) {
       // A lost acknowledgement retries the same persisted receipt, not a new credit.
       await b.client.rpc('frontier_online_gpu',{p_ack:data.gift.id});
     }
@@ -8152,15 +8194,16 @@ async function reportDrawStatus(b,pulse) {
 }
 
 function renderOnlineGPU() {
-  const line = $('#onlineGpuInfo'), pulse = cloud.board?.onlineGPU;
-  const data = pulse?.uid === cloud.uid ? pulse?.data : null;
-  line.hidden = !data;
-  if (!data) return;
-  const rateTenths = data.base_rate_tenths == null ? data.rate_tenths : data.base_rate_tenths*eventMultiplier('gpu');
-  const formatRate = tenths => (tenths / 10).toLocaleString('zh-CN',{maximumFractionDigits:3});
-  const hidden = data.hidden_bonus_tenths > 0 ? `（隐藏持有 +${formatRate(data.hidden_bonus_tenths)} 基础）` : '';
-  const time = navigator.onLine && !pulse.resume ? `${data.seconds}／60 秒` : '已暂停';
-  textIfChanged(line,`在线奖励：${formatRate(rateTenths)} GPU／分钟${hidden} · ${time}`);
+  const line = $('#onlineGpuInfo');
+  line.hidden = false;
+  const hidden = hiddenModelCount(), event = onlineGpuEvent();
+  const bonus = event && worldEventClock() < event.until ? event.effects.gpu ?? 1 : 1;
+  const rate = onlineGpuBase(lastYield,hidden) * bonus;
+  const formatRate = n => n.toLocaleString('zh-CN',{maximumFractionDigits:4});
+  const hiddenText = hidden ? `（隐藏持有 +${formatRate(hidden * 0.5)} 基础）` : '';
+  const eventText = bonus > 1 ? ` · 活动 ×${formatRate(bonus)}` : '';
+  const time = accountPaused() || moderation.level === 2 ? '已暂停' : `${Math.floor(S.localGpuMs / 1000)}／60 秒`;
+  textIfChanged(line,`在线奖励（本地）：${formatRate(rate)} GPU／分钟${hiddenText} · ${time}${eventText}`);
 }
 
 let eventRetry = 0, eventPoll = null, eventMutation = null, eventRevision = 0, eventOwner = null, eventConnection = 'idle';
@@ -10656,6 +10699,7 @@ function updateTimers() {
 }
 function advanceSimulation(now, dt, elapsed, background, frozen) {
   if (typeof moderation !== 'undefined' && moderation.level === 2) return;
+  const liveGPU = !frozen && dt <= (background ? 90 : 60);
   if (dt > (background && !frozen ? 90 : 60)) {
     resetAutoPull();
     const off = applyOffline(now - dt * 1000);
@@ -10669,6 +10713,7 @@ function advanceSimulation(now, dt, elapsed, background, frozen) {
   const displayedYield = lastYield * eventMultiplier('tokens');
   if (Number.isFinite(displayedYield) && displayedYield > S.titlePeakTps) S.titlePeakTps = Math.min(displayedYield, 1e300);
   addTokens(eventTokenCredit(lastYield,dt,elapsed));
+  if (liveGPU) advanceOnlineGPU(lastYield,dt,elapsed);
   advanceAutoPull(dt,background);
   if (S.autoReb && S.tech.autoReb && S.tokens >= rebirthCost()) doRebirth(true);
   if (S.autoBench && S.tech.autoBench && now >= nextAutoBench) { nextAutoBench = now + 8000; runBench(true); }
@@ -10693,7 +10738,11 @@ function tick(resuming = false) {
   if (elapsed - lastCloudTick > 1000) { lastCloudTick = elapsed; cloudTick(false); }
   if (document.hidden) return;
   renderHUD();
-  if (now - lastAfford > 250) { lastAfford = now; refreshAfford(); if (currentView === 'pull' && autoPullRunning()) renderAutoInfo(); }
+  if (now - lastAfford > 250) {
+    lastAfford = now; refreshAfford();
+    if (currentView === 'pull' && autoPullRunning()) renderAutoInfo();
+    if (currentView === 'world') renderOnlineGPU();
+  }
   renderActive(false);
 }
 
