@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-aQaf5Ev6ZUsyYtGiIhPdZ9Z273HrGX/e2LCRTshTP9U='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-6UqbsDn0uULXUTyearnOVCFQIWASIxdpNXxRrbq99Ck='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6866,8 +6866,9 @@ function createBoardGateway(config) {
   try { memory = JSON.parse(lsGet(memoryKey) || 'null'); } catch {}
   if (!origins.includes(memory?.host) || !Number.isFinite(memory?.at) ||
       memory.at > Date.now() || Date.now() - memory.at >= BOARD_GATEWAY_MEMORY_MS) memory = null;
-  let active = memory?.host || origin, pending = null, checkedAt = -Infinity, suspect = false;
-  function select() {
+  let active = memory?.host || origin, pending = null, suspect = false;
+  const retriedAt = new Map();
+  function select(exclude = null) {
     if (pending || navigator.onLine === false) return pending;
     const stop = new AbortController();
     const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(BOARD_GATEWAY_PROBE_MS)]);
@@ -6877,8 +6878,8 @@ function createBoardGateway(config) {
       if (!res.ok || (await res.json()).name !== 'GoTrue') throw Error('Gateway health check failed');
       return host;
     }
-    pending = Promise.any(origins.map(probe)).then(host => { active = host; }, () => {})
-      .finally(() => { stop.abort(); checkedAt = Date.now(); suspect = false; pending = null; });
+    pending = Promise.any(origins.filter(host => host !== exclude).map(probe)).then(host => { active = host; }, () => {})
+      .finally(() => { stop.abort(); suspect = false; pending = null; });
     return pending;
   }
   function moveURL(url, host) {
@@ -6896,11 +6897,17 @@ function createBoardGateway(config) {
   async function routedFetch(input, init = {}) {
     const url = new URL(input instanceof Request ? input.url : input);
     if (url.origin !== origin) return fetch(input, init);
-    if (suspect && Date.now() - checkedAt >= BOARD_GATEWAY_RECHECK_MS) select();
+    const signal = init.signal ?? (input instanceof Request ? input.signal : undefined);
+    signal?.throwIfAborted();
+    const now = Date.now();
+    if (!pending && suspect && navigator.onLine !== false && now - (retriedAt.get(active) ?? -Infinity) >= BOARD_GATEWAY_RECHECK_MS) {
+      // A healthy auth probe must not immediately return traffic to a failing route.
+      retriedAt.set(active, now);
+      select(active);
+    }
     if (pending) await pending;
     const host = active;
     const target = moveURL(url, host);
-    const signal = init.signal ?? (input instanceof Request ? input.signal : undefined);
     signal?.throwIfAborted();
     try {
       const response = await fetch(input instanceof Request ? new Request(target,input) : target,
@@ -6961,7 +6968,7 @@ function initLeaderboard(config) {
       global: {fetch:request}, ...(realtime ? {realtime} : {})
     });
   } catch { finishModerationBoot(); setCloudStatus('warn'); return; }
-  if (gateway) window.addEventListener('online', gateway.select);
+  if (gateway) window.addEventListener('online', () => void gateway.select());
   cloud.board.client.auth.onAuthStateChange((_event, session) => bindAdminCardIdentity(session?.user?.id));
   cloud.board.presence = setupPresence(cloud.board.client, () => !gateway?.pending());
   startAccount(cloud.board);
