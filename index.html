@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-e9Nmb2iFKvdE+e+O9dXPVG5raWqmI/VJXGux3EjF1kI='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-rL+kGEuwAKiKXO4mexRxpJiabUipTnNp9tLUYg1+SZs='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2431,7 +2431,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 const SELF_HOST_TEST = false;
 const DEV_BUILD = false;
 const LOCAL_SAVE_SOURCE_URL = "";
-const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://grants-offset-civil-jonathan.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://blacks-employ-donors-ambient.trycloudflare.com","https://shopzilla-sisters-neo-hudson.trycloudflare.com"]};
+const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://tests-satisfied-gulf-mandate.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://individuals-reads-stamp-examinations.trycloudflare.com","https://desktop-srb9skv.tail232143.ts.net"]};
 const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, reset() {}, refresh() {} });
 /* =================== DATA =================== */
 // Rarity N–LR comes from a three-part score (see TIER_CUTS below). MR, Ω and ℵ are categories.
@@ -3617,7 +3617,7 @@ const PERSONAL_HOTSPOT_EFFECTS = Object.freeze({
 });
 const PERSONAL_HOTSPOT_MINUTES = 1440;
 const worldEventClock = performance.now.bind(performance);
-const WORLD_EVENT_POLL_MS = 8000, WORLD_EVENT_LEASE_MS = 25000;
+const WORLD_EVENT_POLL_MS = 8000, WORLD_EVENT_LEASE_MS = 60000;
 let worldEvent = null, personalHotspot = null, displayedWorldEventId = null;
 let gameplayWorld = null, gameplayPersonal = null, gameplayCombined = null;
 
@@ -5701,11 +5701,11 @@ function finaleTowerMark({x,y,scale,role,stroke,opacity=1,rotation=0}) {
 
 function finaleTowerOrdinalArt(m,{scene,index,colors}) {
   const [ground,,foil] = colors;
-  const field = FINALE_TOWER_FIELD.map(([x,y,scale,rotation],i) => finaleTowerMark({x,y,scale,rotation,
-    role:'field',stroke:i%3===0 ? '#c2aaff' : '#8de1df',opacity:i%4===0 ? '.48' : '.34'})).join('');
+  const field = FINALE_TOWER_FIELD.filter(([x,y]) => Math.hypot(x-80,y-80) > 47).map(([x,y,scale,rotation],i) => finaleTowerMark({x,y,scale,rotation,
+    role:'field',stroke:i%4===0 ? '#c2aaff' : '#8de1df',opacity:i%5===0 ? '.34' : '.22'})).join('');
   const corners = [[27,27],[133,27],[27,132],[133,132]].map(([x,y],i) => finaleTowerMark({x,y,scale:.16,
     rotation:[-8,8,8,-8][i],role:'corner',stroke:i%2 ? '#d0baff' : '#f0e5a4',opacity:'.98'})).join('');
-  const edges = [[80,16,0],[144,80,90],[80,135,180],[16,80,-90]].map(([x,y,rotation],i) => finaleTowerMark({x,y,scale:.102,
+  const edges = [[80,16,0],[144,80,0],[80,135,0],[16,80,0]].map(([x,y,rotation],i) => finaleTowerMark({x,y,scale:.102,
     rotation,role:'edge',stroke:i%2 ? '#b9a5f2' : '#c9f2c6',opacity:'.98'})).join('');
   const graduations = Array.from({length:48},(_,i) => {
     const angle = i * 7.5, major = i % 4 === 0;
@@ -5714,6 +5714,10 @@ function finaleTowerOrdinalArt(m,{scene,index,colors}) {
   const orbitNodes = Array.from({length:8},(_,i) => `<g transform="rotate(${i*45})">
     <path d="M0-60v-5"/><path d="M0-67l2 2-2 2-2-2Z" fill="${i%2 ? '#9be4df' : '#e3c8ff'}" stroke="none"/>
   </g>`).join('');
+  const ladder = Array.from({length:7},(_,i) => {
+    const y = 46 + i*4, half = 18 - i*1.65, color = i%2 ? '#9be4df' : '#f0d798';
+    return `<path d="M${80-half} ${y}h${half*2}" stroke="${color}" stroke-width=".7" opacity="${.52-i*.045}"/>`;
+  }).join('');
   const cornerBrackets = [[27,27,-1,-1],[133,27,1,-1],[27,132,-1,1],[133,132,1,1]].map(([x,y,sx,sy]) =>
     `<path d="M${x+sx*12} ${y+sy*3}h${sx*7}v${sy*7}M${x+sx*3} ${y+sy*12}v${sy*7}h${sx*7}"/>`).join('');
   return `<svg viewBox="0 0 160 160" data-art="${m.t}" data-edition="${m.id}" data-finale-plate="${scene}" data-tower-composition="omega-field" aria-hidden="true">
@@ -5721,6 +5725,7 @@ function finaleTowerOrdinalArt(m,{scene,index,colors}) {
       <linearGradient id="tower-ground" x2=".72" y2="1"><stop stop-color="#17162f"/><stop offset=".52" stop-color="${ground}"/><stop offset="1" stop-color="#0b1022"/></linearGradient>
       <radialGradient id="tower-aura"><stop stop-color="#7867bd" stop-opacity=".38"/><stop offset=".72" stop-color="#3e356c" stop-opacity=".16"/><stop offset="1" stop-color="#17162f" stop-opacity="0"/></radialGradient>
       <linearGradient id="tower-main-omega" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4c8"/><stop offset=".48" stop-color="${foil}"/><stop offset="1" stop-color="#a8eee0"/></linearGradient>
+      <linearGradient id="tower-bezel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bb"/><stop offset=".32" stop-color="#bf9dff"/><stop offset=".68" stop-color="#70d9d5"/><stop offset="1" stop-color="#e7d6a3"/></linearGradient>
       <clipPath id="tower-omega-clip"><text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700">ω</text></clipPath>
       ${finaleReliefDefs(colors)}${finaleOmegaDefs(foil)}
     </defs>
@@ -5732,6 +5737,11 @@ function finaleTowerOrdinalArt(m,{scene,index,colors}) {
       <path d="M22 80a58 58 0 0 1 58-58m58 58a58 58 0 0 1-58 58" stroke="#f0d798" stroke-width="1"/>
     </g>
     <g fill="none" stroke="#ddcaff" stroke-width=".72" opacity=".78">${graduations}${orbitNodes}</g>
+    <g fill="none" stroke="url(#tower-bezel)" stroke-width=".8" opacity=".72">
+      <path d="M51 80a29 29 0 0 1 29-29m29 29a29 29 0 0 1-29 29" stroke-dasharray="17 3 2 3"/>
+      <path d="M57 80a23 23 0 0 0 23 23m23-23A23 23 0 0 0 80 57" stroke-dasharray="1 3"/>
+    </g>
+    <g fill="none">${ladder}</g>
     <g fill="none" stroke="#91dfe0" stroke-width=".72" opacity=".76">
       ${cornerBrackets}
       <path d="M68 17h7m10 0h7M68 143h7m10 0h7M17 68v7m0 10v7M143 68v7m0 10v7" stroke-dasharray="1 2"/>
@@ -5741,7 +5751,8 @@ function finaleTowerOrdinalArt(m,{scene,index,colors}) {
       ${edges}${corners}
       <g transform="translate(80 80) scale(.82)" data-finale-omega="tower">
         <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#080b1b" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">ω</text>
-        <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="url(#tower-main-omega)" stroke="#17182e" stroke-width="2" paint-order="stroke fill">ω</text>
+        <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="url(#tower-bezel)" stroke-width="5.2" stroke-linejoin="round" paint-order="stroke fill" opacity=".94">&#969;</text>
+        <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="url(#tower-main-omega)" stroke="#17182e" stroke-width="2" paint-order="stroke fill">&#969;</text>
         <text class="finale-omega-arc" pathLength="1" x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#fff9e8" stroke-width="1.3" opacity=".94">ω</text>
         <g clip-path="url(#tower-omega-clip)" fill="none" stroke-linecap="round" pointer-events="none">
           <path d="M-44 14C-34 8-31-8-25-23M-39 23C-29 16-26 2-21-10M44 14C34 8 31-8 25-23M39 23C29 16 26 2 21-10" stroke="#fff3c2" stroke-width=".9" opacity=".82"/>
@@ -8693,7 +8704,7 @@ function onlineGpuBase(tps, hidden) {
 }
 
 function onlineGpuEvent() {
-  return navigator.onLine && eventConnection === 'ready' && cloud.status !== 'retrying' && cloud.status !== 'warn' ? worldEvent : null;
+  return navigator.onLine ? activeWorldEvent() : null;
 }
 
 function advanceOnlineGPU(tps, dt, now) {
