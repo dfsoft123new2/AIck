@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-6UqbsDn0uULXUTyearnOVCFQIWASIxdpNXxRrbq99Ck='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-c2yXrrmhAcApOH2mLps20M3KOu5dG0J+4HO0rAPidK8='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -319,6 +319,10 @@ html[data-pure-mode] #pullBtn { min-height:64px; }
 .rate-row { display: grid; grid-template-columns: 46px 1fr 70px; align-items: center; gap: 10px; font-size: 13px; }
 .rate-row .bar { height: 6px; }
 .rate-row .p { font-family: var(--font-num); text-align: right; color: var(--ink-2); }
+.rate-row.rate-ordinal { grid-template-columns: minmax(64px, max-content) 1fr 70px; }
+.ordinal-name { display: inline-block; white-space: nowrap; }
+.ordinal-name sup { font-size: .77em; line-height: 0; vertical-align: baseline; position: relative; top: -.32em; }
+.ordinal-name sub { font-size: .77em; line-height: 0; vertical-align: baseline; position: relative; top: .23em; }
 .pity { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 13px; }
 .pity-top { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--ink-2); }
 
@@ -1586,6 +1590,105 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
 .cine[data-static][data-feature] :is(.sc-causal-branch,.sc-causal-iris,.sc-causal-lock,.sc-causal-release,
   .sc-relic-omen,.sc-relic-motion,.sc-relic-impact) { display:none; }
 
+.card[data-finale][data-skin="modern"]:not(.v4) {
+  --plate:var(--finale-plate); --rim:var(--finale-rim); --tc:var(--finale-tc);
+  border-color:color-mix(in srgb,var(--rim) 60%,var(--plate));
+}
+.card[data-finale][data-skin="modern"]:not(.v4) .body {
+  background:linear-gradient(120deg,#0c131c 44%,var(--plate));
+  border-top-color:color-mix(in srgb,var(--rim) 48%,var(--plate));
+}
+.cine[data-finale] {
+  --cine-stage:min(1360px,max(141vw,590px),158dvh);
+  --cine-entry:finale-seat; --cine-entry-time:.44s;
+  background:radial-gradient(ellipse at 50% 44%,var(--cine-ground),#0c1119 52%,#05070a 87%);
+}
+.cine[data-finale] .tier-scene { mask-image:radial-gradient(ellipse,#000 20%,#000 52%,transparent 98%); }
+.cine[data-finale="branch"] { --travel-x:94px; --travel-y:0px; --entry-x:-12px; --entry-y:0px; }
+.cine[data-finale="lift"] { --travel-x:43px; --travel-y:72px; --entry-y:16px; }
+.cine[data-finale="feedback"] { --travel-x:64px; --travel-y:48px; --travel-angle:50deg; --entry-angle:-5deg; }
+.cine[data-finale="tower"] { --travel-x:58px; --travel-y:121px; --entry-y:12px; }
+.cine[data-finale="occult"] { --cine-entry:finale-occult-seat; }
+.cine[data-finale="lift"] { --plate-entry:translate(-48px,72px) scale(.82); }
+.cine[data-finale="feedback"] { --plate-entry:rotate(-43deg) scale(.81); }
+.cine[data-finale="tower"] { --plate-entry:translateY(94px) scale(.72); }
+.cine[data-finale="occult"] .sc-finale-core { animation-name:finale-occult; }
+.cine[data-finale="occult"] .finale-eclipse-half {
+  animation: eclipse-half var(--cine-cue) var(--cine-ease) both;
+}
+.cine[data-finale="occult"] .eclipse-upper { --eclipse-closed:translate(2px,7px); --eclipse-open:translate(-2px,-2px); }
+.cine[data-finale="occult"] .eclipse-lower { --eclipse-closed:translate(3px,9px); --eclipse-open:translate(-3px,-2px); }
+.cine[data-finale="occult"] .finale-eclipse-scar { animation:eclipse-scar var(--cine-cue) ease-out both; }
+.sc-silence-survey { opacity:.27; animation:eclipse-survey calc(var(--cine-cue) + .36s) ease-out both; }
+.sc-silence-infall { opacity:0; animation:eclipse-infall var(--cine-cue) ease-in both; }
+.sc-silence-fragments { opacity:0; animation:eclipse-fragments var(--cine-cue) ease-out both; }
+.sc-silence-tear { opacity:0; animation:eclipse-tear var(--cine-cue) ease-out both; }
+.cine[data-finale-ultra] .sc-finale-strike { color:var(--cine-foil); }
+.sc-finale-field { opacity:.43; animation:cine-caption .38s ease-out both; }
+.sc-finale-scenery { opacity:.24; animation:finale-relief calc(var(--cine-cue) + .6s) var(--cine-ease) both; }
+.sc-finale-trace { opacity:0; animation:finale-trace var(--cine-cue) ease-out both; }
+.sc-finale-trace path { stroke-dasharray:1; animation:finale-wire var(--cine-cue) ease-out both; }
+.finale-signal {
+  opacity:0;
+  animation:finale-signal calc(var(--cine-cue) - var(--arrival)) var(--arrival) var(--cine-ease) both;
+}
+.sc-finale-core { opacity:0; animation:finale-core var(--cine-cue) ease-in-out both; }
+.sc-finale-core .finale-omega-arc { stroke-dasharray:1; animation:finale-wire calc(var(--cine-cue) * .41) calc(var(--cine-cue) * .24) var(--cine-ease) both; }
+.sc-finale-core .finale-ordinal-echo { animation:finale-echo calc(var(--cine-cue) * .25) calc(var(--cine-cue) * .40) var(--cine-ease) both; }
+.sc-finale-strike { opacity:0; animation:finale-strike .68s var(--cine-cue) var(--cine-ease) both; }
+.sc-finale-seal { opacity:.62; animation:creation-field .49s calc(var(--cine-cue) + .08s) ease-out both; }
+@keyframes finale-relief {
+  from { opacity:0; transform:var(--plate-entry,scale(.6,1.12)); }
+  34% { opacity:.79; }
+  65% { opacity:.69; transform:none; }
+  to { opacity:.24; transform:scale(1.09); }
+}
+@keyframes finale-wire { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes finale-echo { from { opacity:0; transform:translate(-7px,5px); } to { opacity:1; transform:none; } }
+@keyframes finale-trace { 0%,100% { opacity:0; } 46%,83% { opacity:.94; } }
+@keyframes finale-signal {
+  from { opacity:0; transform:translate(calc(var(--side)*var(--travel-x)),calc(var(--side)*var(--travel-y))) rotate(var(--travel-angle,0deg)) scale(.66); }
+  24%,63% { opacity:.93; }
+  79% { transform:none; }
+  to { opacity:0; transform:translateX(calc(var(--side)*-38px)) scale(.82); }
+}
+@keyframes finale-core {
+  0%,31% { opacity:0; transform:scale(.56); }
+  62%,83% { opacity:1; transform:scale(1); }
+  to { opacity:0; transform:scale(.87); }
+}
+@keyframes finale-occult {
+  0%,18% { opacity:0; transform:scale(.64); }
+  37% { opacity:.9; transform:scale(.96); }
+  57%,82% { opacity:1; transform:scale(1); }
+  to { opacity:0; transform:scale(.87); }
+}
+@keyframes eclipse-half {
+  0%,54% { transform:var(--eclipse-closed); }
+  64% { transform:var(--eclipse-open); }
+  76%,100% { transform:none; }
+}
+@keyframes eclipse-scar { 0%,54% { opacity:0; } 65%,100% { opacity:1; } }
+@keyframes eclipse-survey { 0% { opacity:.13; transform:scale(1.3); } 36% { opacity:.65; transform:scale(1); } 52%,100% { opacity:.22; } }
+@keyframes eclipse-infall { 0% { opacity:0; transform:scale(1.38); } 24%,40% { opacity:.78; } 56%,100% { opacity:0; transform:scale(.42); } }
+@keyframes eclipse-fragments { 0%,54% { opacity:0; transform:scale(.7); } 69%,81% { opacity:.91; } 100% { opacity:0; transform:scale(1.1); } }
+@keyframes eclipse-tear { 0%,55% { opacity:0; transform:scale(.49); } 62% { opacity:.9; transform:scale(1); } 100% { opacity:0; transform:scale(1.12); } }
+@keyframes finale-strike {
+  from { opacity:0; transform:scale(.58,.66); }
+  18% { opacity:1; }
+  to { opacity:0; transform:scale(1.25,1.15); }
+}
+@keyframes finale-seat {
+  from { opacity:0; transform:translate(var(--entry-x,0px),var(--entry-y,0px)) rotate(var(--entry-angle,0deg)) scale(.88); clip-path:inset(18% 18%); }
+  55% { opacity:1; clip-path:inset(-4%); }
+  to { transform:none; clip-path:inset(-12%); }
+}
+@keyframes finale-occult-seat {
+  from { opacity:0; transform:scale(.91); clip-path:polygon(-12% 91%,112% 9%,112% 10%,-12% 92%); }
+  59% { opacity:1; }
+  to { opacity:1; transform:none; clip-path:polygon(-12% -12%,112% -12%,112% 112%,-12% 112%); }
+}
+
 #adminCardSlot[hidden], .admin-card-error:empty { display:none; }
 .admin-card-error { display:block; margin-top:4px; font-size:13px; }
 .card.t-NULLPOINT { --tc:#ff9b60; --np-foil:#91f3ee; border-color:var(--tc); background:#05070a; box-shadow:0 8px 22px -11px var(--tc); }
@@ -2328,7 +2431,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 const SELF_HOST_TEST = false;
 const DEV_BUILD = false;
 const LOCAL_SAVE_SOURCE_URL = "https://oovwnjjuzdelajikfodr.supabase.co";
-const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://tests-satisfied-gulf-mandate.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://individuals-reads-stamp-examinations.trycloudflare.com","https://desktop-srb9skv.tail232143.ts.net"],"apiLoopback":true};
+const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://tests-satisfied-gulf-mandate.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://individuals-reads-stamp-examinations.trycloudflare.com","https://desktop-srb9skv.tail232143.ts.net"]};
 const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, reset() {}, refresh() {} });
 /* =================== DATA =================== */
 // Rarity N–LR comes from a three-part score (see TIER_CUTS below). MR, Ω and ℵ are categories.
@@ -2338,6 +2441,8 @@ const HIDDEN_CARD = Object.freeze({id:'admin-nullpoint', n:'??!!', c:'零点奇�
   base:1e20, lab:'horizon', s:'all', d:'事件视界闭合后留下的最后一道回波。'});
 const VOID_CARD = Object.freeze({id:'void-genesis', n:'Ω', c:'虚空创世', t:OMEGA_TIER + 2,
   base:1e22, lab:'horizon', s:'all', d:'星图坍缩成一点。第一颗新星亮起时，旧宇宙已没有坐标。'});
+const FINALE_HIDDEN = Object.freeze({id:'finale-silence', n:'万法归寂', c:'末序零律', t:OMEGA_TIER + 2,
+  base:1e24, lab:'horizon', s:'all', d:'当最后一条定律也熄灭，只有它仍在执行。'});
 const HORIZON_RELICS = [
   ['零号余烬','电弧种子',1e6,1e7,'第一道电弧烧穿晶圆，在断电后仍然发光。'],
   ['白金脉冲','封存信号',5e6,1e8,'只出现一次的白色脉冲，把八个节点的时钟锁在同一刻。'],
@@ -2353,7 +2458,7 @@ const HORIZON_RELICS = [
   ['终末界碑','边界原点',5e8,1e18,'穿过最后一道视界后，所有坐标同时归零，只剩这座界碑。'],
 ].map(([n,c,odds,base,d],i) => Object.freeze({id:`horizon-relic-${String(i+1).padStart(2,'0')}`,
   n,c,base,d,odds,relic:i+1,t:OMEGA_TIER+1,lab:'horizon',s:'all'}));
-const HIDDEN_MODELS = [...HORIZON_RELICS,HIDDEN_CARD, VOID_CARD];
+const HIDDEN_MODELS = [...HORIZON_RELICS,HIDDEN_CARD, VOID_CARD, FINALE_HIDDEN];
 const HIDDEN_BY_ID = new Map(HIDDEN_MODELS.map(m => [m.id,m]));
 const PULLED_HIDDEN_CARD_ID = 'hidden-nullpoint';
 const HIDDEN_CARD_LABEL = '隐藏';
@@ -2378,7 +2483,7 @@ const TIER_RULE = {
   8: '超限卡描绘的是远在奇点之后的设想，不按评分定级。',
   9: '?',
   [EXCLAMATION_TIER]: '黑洞计算机单抽一亿分之一；终极计算机未触发泄露和保底时为五百万分之一；造物引擎单抽十万分之一。均含所有变体。',
-  [OMEGA_TIER]: '仅在造物引擎出现，单抽两千万分之一，含所有变体。'
+  [OMEGA_TIER]: '因果主宰在造物引擎与终焉序列掉落，其余序数模型仅在终焉序列掉落。'
 };
 
 const VARIANTS = [
@@ -2880,7 +2985,11 @@ const MODELS = [
   { id: 'flant5', n: 'Flan-T5', c: '指令微调', lab: 'google', a: [3, 8, 7], s: 'rs', d: 'Google 在 T5 架构上进行多任务指令微调，让同一模型能按自然语言指令处理更多任务。' },
   { id: 'exclamation', n: '!', c: '视界回波', lab: 'horizon', t: EXCLAMATION_TIER, s: 'all', g: '!', k: '事件视界 · 异常回波', d: '游戏虚构卡。黑洞计算机停止回答，视界外只留下一个符号。' },
   { id: 'causal-omega', n: 'ω', c: '因果主宰', lab: 'horizon', t: OMEGA_TIER, s: 'all', g: 'ω', k: '事件视界 · 因果折叠', d: '两条时间线在同一刻闭合。它先选定结果，再让原因发生。' },
-  { id: 'claudesaga6', n: 'ClaudeSaga6', c: '网传 2294 分', lab: 'anthropic', s: 'rs', st: 'rumor', d: '2026 年 11 月 21 日流传的榜单截图把 Claude Saga 6 列为第一，标注 2294 分。Contra Labs 公开榜单未收录该名称，Anthropic 也未确认。截图分数不是官方跑分。' }
+  { id: 'claudesaga6', n: 'ClaudeSaga6', c: '网传 2294 分', lab: 'anthropic', s: 'rs', st: 'rumor', d: '2026 年 11 月 21 日流传的榜单截图把 Claude Saga 6 列为第一，标注 2294 分。Contra Labs 公开榜单未收录该名称，Anthropic 也未确认。截图分数不是官方跑分。' },
+  { id:'omega-product', n:'ωN', ordinal:['ω','N'], ordinalSubscript:true, c:'序列增殖', base:1e20, lab:'horizon', t:OMEGA_TIER, s:'all', d:'第一条因果链裂成 N 束，并行通向同一个终点。' },
+  { id:'omega-finite-power', n:'ωᴺ', ordinal:['ω','N'], c:'维度跃迁', base:1e21, lab:'horizon', t:OMEGA_TIER, s:'all', d:'它把下一级宇宙折叠进一条指令。' },
+  { id:'omega-self-power', n:'ω（ω 次方）', ordinal:['ω','ω'], c:'因果自举', base:1e22, lab:'horizon', t:OMEGA_TIER, s:'all', d:'因果不再从初始条件开始，而是从自身开始。' },
+  { id:'omega-limit-tower', n:'ω（无限指数塔）', ordinal:['ω','ω','ω','ω','…'], c:'无尽阶梯', base:1e23, lab:'horizon', t:OMEGA_TIER, s:'all', d:'每抵达一层，下一层便在同一刻形成。阶梯没有最后一级。' }
 ];
 // Rarity = 能力 + 影响力 + 调用量 (each 1–10). TIER_CUTS[t] is the lowest total for tier t.
 const TIER_CUTS = [0, 13, 16, 19, 21, 23];
@@ -2961,7 +3070,11 @@ const PACKS = [
   { id: 13, name: '终极计算机', hw: '终局算力', cost: 5e29, r: [[7,0.8],[8,0.1998998],[9,1e-4],[EXCLAMATION_TIER,2e-7]], hiddenChance: 1e-9,
     pt: 9, pn: 50000, noPityNews: true },
   { id: 14, name: '造物引擎', hw: '事件视界', cost: 5e37, r: [[8,.99],[9,.01]], pt: 9, pn: 500, noPityNews: true,
-    rare: [[EXCLAMATION_TIER,1e-5],[OMEGA_TIER,5e-8]], hiddenChance: 5e-10, hiddenModel: VOID_CARD }
+    rare: [[EXCLAMATION_TIER,1e-5],[OMEGA_TIER,5e-8]], hiddenChance: 5e-10, hiddenModel: VOID_CARD },
+  { id: 15, name: '终焉序列', hw: '事件视界', cost: 5e53, r: [[9,.995],[EXCLAMATION_TIER,.005]], pt: EXCLAMATION_TIER, pn: 10000, noPityNews: true,
+    rare: [[OMEGA_TIER,1/50000,'causal-omega'],[OMEGA_TIER,1/500000,'omega-product'],
+      [OMEGA_TIER,1/5000000,'omega-finite-power'],[OMEGA_TIER,1/50000000,'omega-self-power'],
+      [OMEGA_TIER,1/500000000,'omega-limit-tower']], hiddenChance:1/5000000000, hiddenModel:FINALE_HIDDEN }
 ].map((p,i) => i < HORIZON_RELICS.length ? {...p,hiddenModel:HORIZON_RELICS[i],hiddenChance:1/HORIZON_RELICS[i].odds} : p);
 
 const UPGRADES = [
@@ -2994,7 +3107,8 @@ const TECH = [
   { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
   { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
-  { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力翻倍，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${1 + lv}` }
+  { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力翻倍，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${1 + lv}` },
+  { key: 'officialRush', name: '连点超频', desc: '官方连点也享受自动抽卡速度热点。', max: 1, cost: () => 30000, eff: lv => lv ? '热点加速已启用' : '未解锁' }
 ];
 
 const BENCHES = [
@@ -3054,6 +3168,7 @@ const ACH = [
   { id: 'tBang', n: '视界回波', d: '获得「！」模型的任意变体', r: 10000, ok: () => ownedId('exclamation') },
   { id: 'tCausalOmega', n: '改写因果', d: '获得「ω · 因果主宰」的任意变体', r: 10000, ok: () => ownedId('causal-omega') },
   { id: 'tVoidGenesis', n: '无中生界', d: '获得「Ω · 虚空创世」的任意变体', r: 10000, secret: true, ok: () => owned(VOID_CARD) },
+  { id: 'tFinaleSilence', n: '万法归寂', d: '获得「万法归寂」的任意变体', r: 10000, secret: true, ok: () => owned(FINALE_HIDDEN) },
   { id: 'legends', n: '传奇收藏家', d: '集齐全部 LR 模型', r: 10, ok: () => MODELS_BY_TIER[5].every(owned) },
   { id: 'mr20', n: '解封进行时', d: '集齐 20 张 MR 封印卡', r: 10, ok: () => MODELS_BY_TIER[6].filter(owned).length >= 20 },
   { id: 'mrAll', n: '封印全解', d: '集齐全部 MR 封印卡', r: 25, ok: () => MODELS_BY_TIER[6].every(owned) },
@@ -3371,7 +3486,7 @@ const LEGACY_PULL_MUTES = ['newCard', 'rareCard', 'autoBench'];
 const DEFAULT_UP_LAB = 'anthropic';
 const UP_SWITCH_COOLDOWN = 10 * 60_000;
 const DOUBLE_TECH_KEYS = ['doubleDraw', 'doubleCopies', 'doubleOdds', 'doubleSpeed', 'doubleNews'];
-const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower', 'autoNews']
+const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower', 'autoNews', 'officialRush']
   .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)]));
 function normalizeCardSkin(skin) { return skin === 'classic' ? 'classic' : 'modern'; }
 function validPacketDebitCost(kind, cost) {
@@ -3410,6 +3525,7 @@ function sanitizeState(st) {
   delete st.variantSchema; // Transport metadata is regenerated on upload.
   delete st.gpuResearchSchema;
   delete st.horizonSchema;
+  delete st.finaleSchema;
   st.titlePeakTps = Number.isFinite(st.titlePeakTps) && st.titlePeakTps > 0 ? Math.min(st.titlePeakTps, 1e300) : 0;
   if (!st.tech || typeof st.tech !== 'object' || Array.isArray(st.tech)) st.tech = defaultState().tech;
   st.tech.eventDuration = Math.max(0, Math.min(5, Math.floor(Number(st.tech.eventDuration) || 0)));
@@ -3592,7 +3708,7 @@ function basePullInterval(lv = S.up.speed) { return Math.max(0.05, Math.pow(0.95
 function interval() { return basePullInterval() / buffMul('rush'); }
 function packCost(p,event = activeGameplayEvent()) { return p.cost * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event); }
 function pullCost(p,event = activeGameplayEvent()) { return packCost(p,event) * multi(event); }
-function pityN(p) { return Math.max(10, Math.round(p.pn * (1 - 0.1 * S.tech.pity))); }
+function pityN(p) { return p.pn ? Math.max(10, Math.round(p.pn * (1 - 0.1 * S.tech.pity))) : 0; }
 function pityProgress(p, goal = pityN(p)) { return Math.min(goal, S.pity[p.id] || 0); }
 function leakChance(p = curPack(), event = activeGameplayEvent()) {
   const odds = eventMultiplier('odds',event);
@@ -3624,9 +3740,9 @@ const drawTables = new Map(PACKS.map(p => {
   const rates = Array(TIERS.length).fill(0), limits = [], tiers = [];
   for (const [t, pr] of p.r) { rates[t] = pr; limits.push(sum += pr); tiers.push(t); }
   let normalCutoff = 1 - (p.hiddenChance ?? 0);
-  const rare = (p.rare ?? (p.special ? [[p.special.t,p.special.chance]] : [])).slice().reverse().map(([t,chance]) => {
+  const rare = (p.rare ?? (p.special ? [[p.special.t,p.special.chance]] : [])).slice().reverse().map(([t,chance,id]) => {
     normalCutoff -= chance;
-    return {t,chance,cutoff:normalCutoff};
+    return {t,chance,model:id ? MODEL_BY_ID[id] : null,cutoff:normalCutoff};
   });
   return [p, { rates, limits, tiers, rare, normalCutoff }];
 }));
@@ -3645,14 +3761,16 @@ function chooseUpLab(lab, now = Date.now()) {
   S.upSwitchAt = now + UP_SWITCH_COOLDOWN;
   return true;
 }
-const upPools = MODELS_BY_TIER.map(pool => Object.fromEntries(UP_LABS.map(lab => [lab, pool.filter(m => m.lab === lab)])));
+const drawPools = MODELS_BY_TIER.map(pool => pool.filter(m => !m.ordinal));
+const upPools = drawPools.map(pool => Object.fromEntries(UP_LABS.map(lab => [lab, pool.filter(m => m.lab === lab)])));
 function modelChance(m, up, focus) {
-  const size = MODELS_BY_TIER[m.t].length, featured = upPools[m.t][up].length;
+  if (m.ordinal) return 0; // These models have their own fixed tickets.
+  const size = drawPools[m.t].length, featured = upPools[m.t][up].length;
   if (!featured || featured === size) return 1 / size;
   return (1 - focus) / size + (m.lab === up ? focus / featured : 0);
 }
 function pickModel(t, up = S.upLab, focus = upChance()) {
-  const pool = MODELS_BY_TIER[t];
+  const pool = drawPools[t];
   const upPool = upPools[t][up];
   if (upPool.length && upPool.length < pool.length && Math.random() < focus) return pick(upPool);
   return pick(pool);
@@ -3746,7 +3864,7 @@ function globalMul() {
   return rebirthMul() * dexInfo().mul * seriesMul() * benchMul() * priceMul() * compoundMul() * worldMul() * buffMul('frenzy') *
     2 ** hiddenModelCount();
 }
-function perCard(m) { return TIERS[m.t].base * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab); }
+function perCard(m) { return modelBase(m) * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab); }
 function rawUnits(c) { let n = 0; for (let v = 0; v < VARIANTS.length; v++) n += (c[v] ?? 0) * VARIANTS[v].mul; return n; }
 function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] > 0) return v; return 0; }
 // Inventory, training and lab buffs affect the subtotal. Global multipliers
@@ -3854,12 +3972,13 @@ const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
     const specialHit = ticket >= table.normalCutoff ? table.rare.find(entry => ticket >= entry.cutoff) : null;
     let t, viaPity = false;
     if (specialHit) t = specialHit.t;
+    else if (!pity) t = rollTier(p, table);
     else {
       const pc = (S.pity[p.id] || 0) + 1;
       if (pc >= pity) { t = p.pt; viaPity = true; } else t = rollTier(p, table);
       S.pity[p.id] = t >= p.pt ? 0 : pc;
     }
-    const m = pickModel(t, up, focus), v = rollVariant(variants);
+    const m = specialHit?.model ?? pickModel(t, up, focus), v = rollVariant(variants);
     const prob = (specialHit ? specialHit.chance : table.rates[t]) * variants[v];
     const hitProb = specialHit ? prob : normalChance * (viaPity ? 1 : table.rates[t]) * (odds ? odds[m.idx] : modelChance(m, up, focus)) * variants[v];
     let c = cards[m.id];
@@ -3913,7 +4032,7 @@ function buyTech(key) {
   toast('科技已研发', `${t.name} → ${t.eff(S.tech[key])}`);
   markDirty('research', 'pull', 'bench', 'hud');
   if (key === 'doublePower') cloudBump(false);
-  if (key === 'autoNews') saveLocal();
+  if (key === 'autoNews' || key === 'officialRush') saveLocal();
 }
 const researchBulk = gpu => gpu
   ? {items:TECH.filter(t => canResearchTech(t.key)), key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
@@ -4178,6 +4297,7 @@ const OFFICIAL_DRAW_RATE = 100;
 const OFFICIAL_DRAW_UNLOCK = 100_000_000;
 const officialDrawTimes = new Float64Array(OFFICIAL_DRAW_RATE).fill(-Infinity);
 let officialDrawSlot = 0, officialRapidPull = false;
+let officialCreditRate = OFFICIAL_DRAW_RATE;
 const officialDrawUnlocked = () => S.stats.pulls >= OFFICIAL_DRAW_UNLOCK;
 
 function cancelAutoPullContinuation() {
@@ -4211,10 +4331,20 @@ const setOfficialRapidPull = enabled => {
 const autoPullRunning = () => !!S.auto || (officialRapidPull && officialDrawUnlocked());
 function autoPullSpeed(event = activeGameplayEvent()) { return pullTest.speed()*eventMultiplier('speed',event); }
 const autoPullInterval = (event = activeGameplayEvent()) => interval() / autoPullSpeed(event);
+function officialPullRate(event) {
+  if (S.tech?.officialRush !== 1) return OFFICIAL_DRAW_RATE;
+  const now = Date.now();
+  let boost = eventMultiplier('speed', event);
+  for (const b of buffs) if (b.type === 'rush' && b.until > now) boost *= b.mul;
+  return OFFICIAL_DRAW_RATE * Math.max(1, boost);
+}
+function refreshOfficialCredit(rate) {
+  if (officialCreditRate !== rate) { officialAcc = 0; officialCreditRate = rate; }
+}
 const combinedAutoPullInterval = (event = activeGameplayEvent()) => {
   const normal = autoPullInterval(event);
   return officialRapidPull && officialDrawUnlocked()
-    ? 1 / (OFFICIAL_DRAW_RATE + (S.auto ? 1 / normal : 0)) : normal;
+    ? 1 / (officialPullRate(event) + (S.auto ? 1 / normal : 0)) : normal;
 };
 const officialDrawWait = at => officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at;
 const drainAutoPull = (background = document.hidden) => {
@@ -4228,13 +4358,15 @@ const drainAutoPull = (background = document.hidden) => {
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
+  const officialRate = officialRapidPull ? officialPullRate(event) : OFFICIAL_DRAW_RATE;
+  refreshOfficialCredit(officialRate);
   const accelerated = officialRapidPull || background || interval() < 0.01 || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
   const deadline = autoNow() + (background ? 10 : 4);
   const before = S.stats.pulls;
   while (autoAcc >= 1 || officialAcc >= 1) {
     if (event !== activeGameplayEvent()) { refreshWorldEvent(); return; }
     const at = autoNow(), normalReady = autoAcc >= 1;
-    const officialReady = officialAcc >= 1 && officialDrawWait(at) <= 0;
+    const officialReady = officialAcc >= 1 && (officialRate > OFFICIAL_DRAW_RATE || officialDrawWait(at) <= 0);
     if (!normalReady && !officialReady) break;
     // Share each work slice; only official batches use the official rate limit.
     const official = officialReady && (!normalReady || preferOfficial);
@@ -4252,7 +4384,7 @@ const drainAutoPull = (background = document.hidden) => {
   if ((autoAcc >= 1 || officialAcc >= 1) && pullFrame === null && pullTimer === null) {
     // Slow paints must not gate every 4 ms of bulk work. Yield between slices.
     if (officialRapidPull || background || (accelerated && multi(event) >= 64)) {
-      const wait = autoAcc >= 1 ? 0 : officialDrawWait(autoNow());
+      const wait = autoAcc >= 1 || officialRate > OFFICIAL_DRAW_RATE ? 0 : officialDrawWait(autoNow());
       pullTimer = setTimeout(() => { pullTimer = null; drainAutoPull(background); }, Math.max(Math.ceil(wait),background ? 16 : 1));
     } else pullFrame = requestAnimationFrame(() => { pullFrame = null; drainAutoPull(); });
   }
@@ -4272,7 +4404,12 @@ const advanceAutoPull = (dt, background = document.hidden) => {
     // Keep credit already earned in the background when returning to the foreground.
     autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + dt * rate);
   }
-  if (officialRapidPull) officialAcc = Math.min(OFFICIAL_DRAW_RATE, officialAcc + dt * OFFICIAL_DRAW_RATE);
+  if (officialRapidPull) {
+    const rate = officialPullRate(event);
+    refreshOfficialCredit(rate);
+    // A throttled tab can earn at most one second of official click credit.
+    officialAcc = Math.min(rate, officialAcc + dt * rate);
+  }
   drainAutoPull(background);
   if (background) { meterSeconds = meterBase = meterBatches = meterCards = 0; pullSample = null; return; }
   meterSeconds += dt; meterBase += dt / iv;
@@ -4306,7 +4443,7 @@ function cloudSaveSnapshot(state, stamp = Date.now()) {
     cards[id] = counts.slice(0,length);
   }
   const expandedGpu = Object.entries(EXTRA_GPU_TECH_CAPS).some(([key,max]) => state.tech[key] === max);
-  return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,...(expandedGpu ? {gpuResearchSchema:1} : {})});
+  return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,finaleSchema:1,...(expandedGpu ? {gpuResearchSchema:1} : {})});
 }
 
 function continueLocalSaveAfterCutover() {
@@ -4460,18 +4597,29 @@ const CARD_INSTRUMENTS = [
     <path d="m17 104 17-18-7 16Zm110-47 21-15-11 13Zm-93-2 16-6-10 8Zm78 69 14-8-10 9Z" fill="#ffbc88"/>`
 ];
 
-function omegaCardArt(v) {
+const CAUSAL_OMEGA_CREST = 'M55 41 62 49 48 64 43 80 46 93 54 98 64 96 72 85 73 66 80 59 87 66 88 85 96 96 106 98 114 93 117 80 112 64 98 49 105 41 124 56 132 76 131 96 121 110 106 116 91 113 80 104 69 113 54 116 39 110 29 96 28 76 36 56Z';
+
+function causalOmegaMetal(v) {
   const [ion, metal, shade] = [['#63e8cf','#f4c979','#59412e'],['#ffa666','#ffe09d','#753c34'],['#70e6fc','#e9c9ff','#44375f'],['#7dffe0','#e2baff','#3f456f']][v] || ['#63e8cf','#f4c979','#59412e'];
-  const crest = 'M55 41 62 49 48 64 43 80 46 93 54 98 64 96 72 85 73 66 80 59 87 66 88 85 96 96 106 98 114 93 117 80 112 64 98 49 105 41 124 56 132 76 131 96 121 110 106 116 91 113 80 104 69 113 54 116 39 110 29 96 28 76 36 56Z';
+  const crest = CAUSAL_OMEGA_CREST;
   const facet = `<path d="M55 41 62 49 48 64 43 80 46 93 54 98 64 96 53 106 40 100 35 84 40 65Z" fill="url(#omega-bevel)"/>
     <path d="M28 76 35 84 40 100 53 106 69 104 80 90V104L69 113 54 116 39 110 29 96Z" fill="${shade}"/>
     <path d="M53 106 64 96 72 85 73 66 80 59V90L69 104Z" fill="url(#omega-ridge)"/>
     <path d="M40 65 55 47M35 84l5 16 13 6 16-2 11-14" fill="none" stroke="${metal}" stroke-width=".8"/>`;
-  return `<svg viewBox="0 0 160 160" data-art="${OMEGA_TIER}" data-edition="causal-axis" aria-hidden="true">
-    <defs>
+  return {ion, metal, defs:`
       <linearGradient id="omega-alloy" x2="0" y2="1"><stop stop-color="#fff6da"/><stop offset=".38" stop-color="${metal}"/><stop offset=".57" stop-color="#fff8ec"/><stop offset=".64" stop-color="${metal}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
       <linearGradient id="omega-bevel" x2="1" y2="1"><stop stop-color="#fff9e7"/><stop offset=".58" stop-color="${metal}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
-      <linearGradient id="omega-ridge" x2="0" y2="1"><stop stop-color="${ion}"/><stop offset=".35" stop-color="#fff9e7"/><stop offset="1" stop-color="${metal}"/></linearGradient>
+      <linearGradient id="omega-ridge" x2="0" y2="1"><stop stop-color="${ion}"/><stop offset=".35" stop-color="#fff9e7"/><stop offset="1" stop-color="${metal}"/></linearGradient>`, crest:`
+    <path d="${crest}" transform="translate(0 6)" fill="#040b11" stroke="#071315" stroke-width="4" stroke-linejoin="round"/>
+    <path d="${crest}" fill="url(#omega-alloy)" stroke="${ion}" stroke-opacity=".24" stroke-width="6"/>
+    ${facet}<g transform="translate(160 0) scale(-1 1)">${facet}</g>
+    <path d="${crest}" fill="none" stroke="${metal}" stroke-width=".95"/>`};
+}
+
+function omegaCardArt(v) {
+  const {ion,metal,defs,crest} = causalOmegaMetal(v);
+  return `<svg viewBox="0 0 160 160" data-art="${OMEGA_TIER}" data-edition="causal-axis" data-art-base="causal-axis" aria-hidden="true">
+    <defs>${defs}
       <linearGradient id="omega-horizon"><stop stop-color="${ion}" stop-opacity="0"/><stop offset=".5" stop-color="${ion}"/><stop offset="1" stop-color="${ion}" stop-opacity="0"/></linearGradient>
       <radialGradient id="omega-field" cy=".48" r=".62"><stop stop-color="#238278"/><stop offset=".43" stop-color="#0e403a"/><stop offset="1" stop-color="#040a10"/></radialGradient>
     </defs>
@@ -4485,10 +4633,7 @@ function omegaCardArt(v) {
     </g>
     <path d="M9 46V23L23 9h21m72 142h21l14-14v-23M14 30v-5l11-11h8m94 132h8l11-11v-5" fill="none" stroke="${ion}" stroke-opacity=".55"/>
     <path d="M21 115h12m-6-6v12m103-80h10m-5-5v10M47 27h5m55 108h6m-78-97h2m85 88h2" fill="none" stroke="${ion}" stroke-opacity=".68"/>
-    <path d="${crest}" transform="translate(0 6)" fill="#040b11" stroke="#071315" stroke-width="4" stroke-linejoin="round"/>
-    <path d="${crest}" fill="url(#omega-alloy)" stroke="${ion}" stroke-opacity=".24" stroke-width="6"/>
-    ${facet}<g transform="translate(160 0) scale(-1 1)">${facet}</g>
-    <path d="${crest}" fill="none" stroke="${metal}" stroke-width=".95"/>
+    ${crest}
     <path d="M80 22 84 32 80 40 76 32Z" fill="${ion}"/><path d="M80 26v10" stroke="#effff5"/>
     <path d="M67 132h5l8 7 8-7h5m-8 6-5 5-5-5" fill="none" stroke="${metal}" stroke-opacity=".7"/>
   </svg>`;
@@ -4509,6 +4654,28 @@ function anomalyCardArt() {
     <path d="M79 99l5 6-5 6-5-6Z" fill="#f1f8f0"/><path d="M59 77h20m16 3h12M56 91h12m28 22h12" stroke="#090f16" stroke-width="2.3"/>
     <path d="M32 50h11m-14 5h5m91 52h9m-9 5h4m-91 30h18m52-128h16" stroke="#ff9777" stroke-width="1.5"/>
   </svg>`;
+}
+
+function finaleCardArt(m, skin) {
+  const index = ['omega-product','omega-finite-power','omega-self-power','omega-limit-tower'].indexOf(m.id);
+  const [edge, core] = [['#7AF6D5','#FFE5A6'],['#79DCFF','#E9F7FF'],['#FCB77A','#FF788F'],
+    ['#C6AEFF','#8DF8DE'],['#FF7675','#FFF0B7']][index < 0 ? 4 : index];
+  const hidden = index < 0, size = hidden ? 5 : index + 2;
+  const frames = Array.from({length:size}, (_,i) => {
+    const r = 55 - i*8, angle = (hidden ? -11 : 12)*i;
+    return `<path d="M80 ${80-r} ${80+r} 80 80 ${80+r} ${80-r} 80Z" transform="rotate(${angle} 80 80)" stroke="${i%2 ? core : edge}" stroke-width="${i ? 1 : 2}" opacity="${.9-i*.09}"/>`;
+  }).join('');
+  const contacts = Array.from({length:20}, (_,i) => `<path d="M80 13v${i%5 ? 3 : 9}" transform="rotate(${18*i} 80 80)"/>`).join('');
+  return `<svg viewBox="0 0 160 160" data-art="${m.t}" data-edition="${m.id}" aria-hidden="true">
+    <rect width="160" height="160" fill="#0A1118"/>
+    <g fill="none" stroke="${edge}"><path opacity=".45" d="${skin === 'classic' ? 'M8 8H152V152H8Z' : 'M7 38 38 7h84l31 31v84l-31 31H38L7 122Z'}"/>
+    <g opacity=".57">${contacts}</g><circle cx="80" cy="80" r="57" stroke-dasharray="1 5" opacity=".64"/>
+    <path d="M14 80h47m38 0h47M80 14v47m0 38v47" stroke-dasharray="10 4 2 4" opacity=".6"/>${frames}</g>
+    <path d="M80 60 100 80 80 100 60 80Z" fill="#080B12" stroke="${core}"/>
+    ${hidden ? `<path d="M80 64v32M64 80h32M71 71l18 18m0-18L71 89" stroke="${core}" stroke-width="1.4"/>` : `<text x="80" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="${core}">ω</text>`}
+    <path d="M12 28V12h16m104 0h16v16m0 104v16h-16m-104 0H12v-16" fill="none" stroke="${core}" stroke-width="2"/>
+    <text x="80" y="145" text-anchor="middle" font-family="monospace" font-size="7" fill="${edge}">${hidden ? 'SILENCE / 00' : `ORDINAL / 0${index+1}`}</text>
+    </svg>`;
 }
 
 function creationCardArt(m, v, skin) {
@@ -5317,6 +5484,304 @@ function relicCinematic(m,ultra) {
   },[ground,edge,foil],kind];
 }
 
+function finalePlateRelief(scene) {
+  if (scene === 'branch') {
+    const traces = Array.from({length:5}, (_,i) => {
+      const y = 8+i*5, x = 24+i*5;
+      return `<path d="M-80 ${y}h${x}l13-13h${64-x}l17-17H80"/><circle cx="${51+i*5}" cy="${y-30}" r="1.5" fill="currentColor"/>`;
+    }).join('');
+    return `<path d="M-80-46H-31L-11-62H80M-80 46h49l20 16H80" fill="none" stroke="url(#rim)" stroke-width=".9"/>
+      <g fill="none" stroke="currentColor" opacity=".39" stroke-width=".8">${traces}<g transform="rotate(180)">${traces}</g></g>
+      <path d="M-80-49h46l20-15H5l-7 5h-11l-20 15H-80ZM80 49H34L14 64H-5l7-5h11l20-15H80Z" fill="url(#relief)"/>
+      <path d="M-64-35h20m-20 4h11m117 66H44m20-4H53" stroke="currentColor" opacity=".64"/>`;
+  }
+  if (scene === 'lift') {
+    const facets = [
+      'M-79 30-32-75H-12L-74 68Z','M-80 73-15-52l11 14L-59 80Z',
+      'M79-56 40 31l10 19L79-15Z','M80-6 54 54l17 18 9-20Z',
+    ];
+    return `<g fill="url(#relief)" stroke="url(#rim)" stroke-width=".55">${facets.map(d=>`<path d="${d}"/>`).join('')}</g>
+      <path d="M-66 64-38 10h14m47-30 24-50h18M31 64h14l20-44" fill="none" stroke="currentColor" stroke-dasharray="21 5 2 5" opacity=".6"/>
+      <path d="M-69-42v-11l11-20h10M72 45v12l-8 17H54" fill="none" stroke="url(#rim)" stroke-width="1.4"/>`;
+  }
+  if (scene === 'feedback') {
+    const rings = [67,59,51].map((r,i)=>`<circle r="${r}" fill="none" stroke="url(#rim)" stroke-width="${i===0 ? 2.8 : .72}" stroke-dasharray="${54-i*7} 8 3 8" transform="rotate(${i*18-38})"/>`).join('');
+    const spokes = Array.from({length:12},(_,i)=>`<path d="M0-73v${i%3 ? 2 : 5}" transform="rotate(${i*30})"/>`).join('');
+    return `<circle r="66" fill="url(#etch)" opacity=".3"/>${rings}
+      <g stroke="currentColor" opacity=".64">${spokes}</g>
+      <path d="M-77 11a78 78 0 0 1 63-87M77-11a78 78 0 0 1-63 87" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M-76-15l9-10-1 13ZM76 15l-9 10 1-13Z" fill="currentColor"/>`;
+  }
+  if (scene === 'tower') {
+    return '';
+  }
+}
+
+const FINALE_LETTERFORMS = {
+  branch: {
+    // Angular split terminals, cut from a single metal stamp.
+    face:'M-37-41-20-32-31-15-35 0-31 15-21 23h8L-7 12V-7L0-15 7-7v19l6 11h8l10-8 4-15-4-15-11-17 17-9 13 19 5 23-7 23-19 16H10L0 27-10 40h-19l-19-16-7-23 5-23Z',
+    bevel:'M-37-36-46-19-51 1-44 21-27 35h15L0 20l12 15h15l17-14 7-20-5-20-9-17',
+    detail:'M-34-28-42-11m3 29 10 9m58 0 10-9m3-29-8-17M0-5V13',
+    mark:[61,73,1], suffix:[111,98,.97],
+  },
+  lift: {
+    // Long, forward-leaning blades with a negative-space shear across the center.
+    face:'M-19-43h19l-26 31-12 23 3 12 12 4 11-8L-3-3l19-13L7 10l-1 14 12 3 16-11 12-32 3-22 13 13-3 19-12 31-24 18H4l-9-8-12 8h-19l-16-13-1-20 13-26Z',
+    bevel:'M-21-39-38-14-49 11l1 17 14 11h15l14-10 10 10h16l23-16 12-30 2-16',
+    detail:'M-13-38-31-15m-12 28 1 9 9 9m42-1 10 3 17-12M49-10l5-12M1 1l9-9',
+    mark:[63,85,1.02], suffix:[122,23,.92],
+  },
+  feedback: {
+    // Curved stroke doubles back into the open center instead of using a split crest.
+    face:'M-34-43C-67-22-62 19-44 33-26 48-8 40 0 23c8 17 26 25 44 10 19-15 19-41-2-53C24-30 11-17 8-5c16-12 28-5 30 7 2 13-8 24-19 20C9 18 8 5 8-5l-14 3c0 14-6 26-17 27-15 0-22-16-19-32 1-10 6-20 15-27Z',
+    bevel:'M-36-36C-57-19-58 14-41 29c14 13 30 10 41-13 10 23 29 27 42 12 16-16 13-36 0-43q-13-7-25 3',
+    detail:'M-50-8q-5 21 9 34m16 7q16-2 22-19m25 20q17 0 23-17',
+    mark:[76,89,1.03], suffix:[124,47,.35],
+  },
+  tower: {
+    glyph:'ω',
+    face:'M-72 39H-49V20C-63 18-69 7-69-8c0-21 12-37 28-37 18 0 24 19 29 40 3 14 6 24 12 24s9-10 12-24c5-21 11-40 29-40 16 0 28 16 28 37 0 15-6 26-20 28v19h23v14H18V39h12V20c0-6-1-10-5-16L10-18C7-23 4-25 0-25s-7 2-10 7l-17 22c-4 6-5 10-5 16v19h12v14h-47V39Z',
+    bevel:'M-72 39H-49V20C-63 18-69 7-69-8c0-21 12-37 28-37 18 0 24 19 29 40 3 14 6 24 12 24s9-10 12-24c5-21 11-40 29-40 16 0 28 16 28 37 0 15-6 26-20 28v19h23v14H18V39h12',
+    detail:'M-57 36h13m88 0h13M-43-10c3-15 8-23 16-24m54 0c8 1 13 9 16 24',
+    mark:[80,80,.58], ascent:[[114,42,.33],[135,29,.165],[152,15,.0825]],
+  },
+};
+const FINALE_N = 'M0 29V1h6l16 17V1h7v28h-6L7 12v17Z';
+function finaleOmegaGlyph(scene, detail) {
+  const {face,bevel,detail:engraving} = FINALE_LETTERFORMS[scene];
+  if (scene === 'tower') return `<text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#090d18" stroke-width="12" stroke-linejoin="round" paint-order="stroke fill">ω</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="url(#finale-letter)" stroke="#17182e" stroke-width="1.5" paint-order="stroke fill">ω</text>
+    ${detail ? `<text class="finale-omega-arc" pathLength="1" x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#fffdf7" stroke-width="1.1" opacity=".86">ω</text>` : ''}`;
+  return `<path d="${face}" fill="url(#finale-letter)" stroke="#090d16" stroke-width="${detail ? 6 : 4}" stroke-linejoin="round" paint-order="stroke fill"/>
+    ${detail ? `<path class="finale-omega-arc" pathLength="1" d="${bevel}" fill="none" stroke="#fffdf7" stroke-width="1.45" stroke-linejoin="round" opacity=".9"/>
+      <path d="${engraving}" fill="none" stroke="#293943" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>` : ''}`;
+}
+
+function finaleNotation(m, scene) {
+  const {mark:[x,y,s],suffix,ascent} = FINALE_LETTERFORMS[scene];
+  const raised = (a,b,c,glyph) => `<g transform="translate(${a} ${b}) scale(${c})">${glyph}</g>`;
+  let power;
+  if (ascent) {
+    power = ascent.map(([a,b,size]) => raised(a,b,size,finaleOmegaGlyph(scene,false))).join('')
+      + '<path data-finale-ellipsis="" d="M150 2l5-5" stroke="#f7ffe1" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".1 3"/>';
+  } else {
+    const glyph = m.ordinal[1] === 'N'
+      ? `<path d="${FINALE_N}" fill="url(#finale-letter)" stroke="#090d16" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill"/>`
+      : finaleOmegaGlyph(scene,false);
+    power = raised(...suffix,glyph);
+  }
+  return `<g data-finale-notation="${esc(m.ordinal.join(''))}"><g transform="translate(${x} ${y}) scale(${s})" data-finale-omega="${scene}">${finaleOmegaGlyph(scene,true)}</g><g class="finale-ordinal-echo" data-finale-script="${m.ordinalSubscript ? 'sub' : 'sup'}">${power}</g></g>`;
+}
+
+const FINALE_RUPTURE = 'M-92 0H-61l19-3 13 4 18-4L0 1l12-5 15 4 17-2 13 3H92';
+const FINALE_RUPTURE_TILT = -31;
+
+function finaleEclipseDefs([ground,edge,foil]) {
+  return `<radialGradient id="silence-field" r=".66"><stop stop-color="${ground}"/><stop offset=".74" stop-color="#110c19"/><stop offset="1" stop-color="#080911"/></radialGradient>
+    <linearGradient id="silence-corona" x1="0" y1=".82" x2="1" y2=".09"><stop stop-color="${foil}"/><stop offset=".23" stop-color="${edge}"/><stop offset=".67" stop-color="#942f56"/><stop offset="1" stop-color="#67284a" stop-opacity=".28"/></linearGradient>
+    <linearGradient id="silence-ink" x2=".21" y2="1"><stop stop-color="#07070e"/><stop offset=".67" stop-color="#090910"/><stop offset="1" stop-color="#251326"/></linearGradient>
+    <linearGradient id="silence-scar"><stop stop-color="${edge}" stop-opacity="0"/><stop offset=".23" stop-color="${edge}"/><stop offset=".48" stop-color="${foil}"/><stop offset=".58" stop-color="${foil}"/><stop offset=".81" stop-color="${edge}"/><stop offset="1" stop-color="${edge}" stop-opacity="0"/></linearGradient>`;
+}
+
+function finaleEclipse() {
+  const disk = `<path d="M-49-6A49 49 0 0 1 44-22L48-12 29-12 19-8 8-11-6-7-16-11-31-7Z" fill="url(#silence-ink)"/>
+    <path d="M-49-6A49 49 0 0 1 44-22C20-59-28-59-44-18L-47-12-57-9-70-7Z" fill="url(#silence-corona)"/>
+    <path d="M-48-11C-38-45-4-56 20-44M-42-18C-34-40-17-46-9-46" stroke="#fff2d1" stroke-width="1.15" opacity=".94"/>
+    <path d="M-52-13C-40-50-2-62 25-47m-73 31C-31-33-9-42 7-41" fill="none" stroke="#ff8aa0" stroke-width=".72" opacity=".8"/>
+    <path d="m-49-6 18-1 15-4 10 4 14-4 11 3 10-4h19" stroke="url(#silence-corona)" stroke-width="1.3"/>
+    <path d="M-34-21C-29-32-19-37-10-40m-15 24c4-7 11-11 17-14M31-19l5 2" stroke="#bc6083" stroke-opacity=".66" stroke-width=".8"/>
+    <path d="m-46-16 4-5 1 6Zm-7 8 3-4 1 5Zm49-37 3-5 2 6Zm13 2 4-4 1 6Zm42 20 6-1-4 4Z" fill="#fff1d2" stroke="#ff9baa" stroke-width=".46"/>`;
+  return `<g data-finale-eclipse="rupture" fill="none" stroke="none" stroke-linejoin="round">
+    <g transform="rotate(${FINALE_RUPTURE_TILT})">
+      <g transform="translate(-2 -3)"><g class="finale-eclipse-half eclipse-upper">${disk}</g></g>
+      <g transform="translate(3 4) rotate(180)"><g class="finale-eclipse-half eclipse-lower">${disk}</g></g>
+      <g class="finale-eclipse-scar"><path d="${FINALE_RUPTURE}" stroke="url(#silence-scar)" stroke-width="7" opacity=".22"/>
+        <path d="${FINALE_RUPTURE}" stroke="url(#silence-scar)" stroke-width="1.5"/>
+        <path d="m-17-2 6-2 11 4 11-4 7 1m-19 2 1-4 2 4-2 4z" stroke="#fff2d1" stroke-width=".77"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+function finaleEclipseSurvey() {
+  return `<g fill="none" stroke-linejoin="round">
+    <ellipse rx="68" ry="30" transform="rotate(-31)" stroke="#ff8297" stroke-width=".85" stroke-opacity=".68" stroke-dasharray="48 5 3 10 17 9"/>
+    <ellipse rx="76" ry="34" transform="rotate(-31)" stroke="#9d496e" stroke-width=".72" stroke-opacity=".57" stroke-dasharray="21 7 2 17 42 11"/>
+    <path d="M-56-21A61 25-31 0 1 31-54m-16 80A61 25-31 0 1 56 21" stroke="#fff0d5" stroke-width=".65" opacity=".52"/>
+    <path d="M-73-40V-64l10-9h33m60 0h31l12 12v23m0 76v23L61 73H30m-60 0h-31l-12-12V38" stroke="#b15c7c" stroke-width=".8" opacity=".68"/>
+    <path d="M-65-37v-13l13-15h17m70 130h17l13-15V37" stroke="#f7a28c" stroke-width="1.1" opacity=".75"/>
+    <path d="M-56 33A65 65 0 0 1 35-56m21 23A65 65 0 0 1-35 56" stroke="#b76987" stroke-width=".78" opacity=".75" stroke-dasharray="38 4 2 4 11 4"/>
+    <path d="M-57-12a59 59 0 0 1 78-43m36 67a59 59 0 0 1-78 43" stroke="#e18a9d" stroke-width=".65" opacity=".37"/>
+    <path d="M0-77v10m-3-5h6M0 67v10m-3-5h6M-77 0h10m-5-3v6M67 0h10m-5-3v6" stroke="#c27592" stroke-width=".74" opacity=".7"/>
+  </g>`;
+}
+
+function finaleEclipseFragments() {
+  const shards = '<path d="M-80-9l15-4-8 7Zm12-11 9-5-4 6Zm6 11 13-6-6 7Zm7-22 10-7-3 7Zm7 46 5-3-2 4Zm11-58 7-5-2 7Zm4 60 8-2-5 5Zm6-47 8-2-4 6Zm7 49 6-1-4 4Z"/>';
+  return `<g transform="rotate(${FINALE_RUPTURE_TILT})" fill="url(#silence-corona)" stroke="none">${shards}<g transform="rotate(180) scale(.94)">${shards}</g></g>
+    <g fill="#fff1d2" opacity=".86"><path d="M-60-46l2-6 2 6 6 2-6 2-2 6-2-6-6-2Zm116 78 1-4 2 4 4 1-4 2-2 4-1-4-4-2Z"/></g>`;
+}
+
+function finaleReliefDefs([ground,edge,foil]) {
+  return `<linearGradient id="relief" x2=".28" y2="1"><stop stop-color="${foil}" stop-opacity=".59"/><stop offset=".24" stop-color="${ground}"/><stop offset=".46" stop-color="${edge}" stop-opacity=".38"/><stop offset=".51" stop-color="${ground}"/><stop offset=".8" stop-color="#0c131e"/><stop offset="1" stop-color="${edge}" stop-opacity=".53"/></linearGradient>
+    <linearGradient id="rim" x2=".9" y2="1"><stop stop-color="${edge}" stop-opacity=".47"/><stop offset=".29" stop-color="${foil}"/><stop offset=".52" stop-color="${edge}" stop-opacity=".34"/><stop offset=".69" stop-color="${edge}"/><stop offset="1" stop-color="${foil}" stop-opacity=".62"/></linearGradient>
+    <linearGradient id="beam"><stop stop-color="${edge}" stop-opacity="0"/><stop offset=".23" stop-color="${edge}"/><stop offset=".5" stop-color="${foil}"/><stop offset=".77" stop-color="${edge}"/><stop offset="1" stop-color="${edge}" stop-opacity="0"/></linearGradient>
+    <pattern id="etch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(39)"><path d="M0 0v3.2" stroke="${edge}" stroke-width=".53" stroke-opacity=".39"/></pattern>`;
+}
+
+function finaleOmegaDefs(foil) {
+  return `<linearGradient id="finale-letter" x2=".21" y2="1"><stop stop-color="#fffdf8"/><stop offset=".42" stop-color="${foil}"/><stop offset=".58" stop-color="${foil}"/><stop offset="1" stop-color="#becad4"/></linearGradient>`;
+}
+
+const FINALE_FRAMES = {
+  branch:'M8 55V35l24-20h25m46 0h25l24 20v20m0 50v20l-24 20h-25m-46 0H32L8 125v-20',
+  lift:'M14 48 35 9h41m27 0h39l11 17M7 133l11 18h39m26 0h42l21-39',
+  feedback:'M60 9H31L9 31v27m91-49h29l22 22v27m0 45v26l-22 22h-29m-40 0H31L9 129v-26',
+  tower:'M9 69V47h14V33h14V19h14V7h32m68 84v22h-14v14h-14v14h-14v12H77',
+};
+
+function finaleOrdinalArt(m, {scene,index,colors}) {
+  if (scene === 'tower') return finaleTowerOrdinalArt(m,{scene,index,colors});
+  const [ground,edge,foil] = colors;
+  const noise = rngFrom(hashStr(m.id));
+  const dust = Array.from({length:32},(_,i) => `<circle cx="${Math.round(noise()*156-78)}" cy="${Math.round(noise()*156-78)}" r="${i%7 ? '.38' : '.8'}"/>`).join('');
+  const pins = Array.from({length:index},(_,i)=>`<path d="M${80+(i-(index-1)/2)*6} 145l2 2-2 2-2-2Z"/>`).join('');
+  return `<svg viewBox="0 0 160 160" data-art="${m.t}" data-edition="${m.id}" data-finale-plate="${scene}" aria-hidden="true">
+    <defs>${finaleOmegaDefs(foil)}${finaleReliefDefs(colors)}
+      <linearGradient id="ground" x2=".7" y2="1"><stop stop-color="${ground}"/><stop offset="1" stop-color="#080c14"/></linearGradient>
+    </defs>
+    <path d="M0 0h160v160H0Z" fill="url(#ground)"/>
+    <g transform="translate(80 80)" color="${edge}" stroke-linejoin="round"><g fill="${edge}" opacity=".34">${dust}</g>${finalePlateRelief(scene)}</g>
+    <path d="${FINALE_FRAMES[scene]}" fill="none" stroke="url(#rim)" stroke-width="1.1" opacity=".8"/>
+    ${finaleNotation(m,scene)}
+    <g fill="${foil}">${pins}</g>
+  </svg>`;
+}
+
+const FINALE_TOWER_FIELD = [
+  [13,14,.052,-18],[38,13,.041,14],[68,15,.048,-8],[104,13,.04,20],[145,14,.054,-11],
+  [15,39,.043,8],[48,37,.052,-14],[112,39,.046,12],[145,43,.04,-8],
+  [14,72,.05,-12],[42,67,.04,14],[119,70,.052,-18],[146,76,.044,9],
+  [13,105,.042,16],[47,111,.048,-10],[111,108,.043,18],[146,111,.052,-15],
+  [16,147,.05,-6],[46,146,.04,18],[77,148,.048,-12],[111,146,.04,7],[145,146,.05,-16],
+  [28,56,.036,15],[130,57,.039,-11],[29,91,.04,-17],[132,93,.036,13],
+  [63,28,.037,12],[96,29,.04,-16],[63,129,.04,-10],[97,130,.037,14],
+];
+
+function finaleTowerMark({x,y,scale,role,stroke,opacity=1,rotation=0}) {
+  return `<g transform="translate(${x} ${y}) rotate(${rotation}) scale(${scale})" data-tower-omega="${role}" opacity="${opacity}">
+    <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#080b1b" stroke-width="12" stroke-linejoin="round" paint-order="stroke fill">ω</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="${stroke}" stroke="#17182e" stroke-width="1.5" paint-order="stroke fill">ω</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#fff8dc" stroke-width="1.1" opacity=".82">ω</text>
+  </g>`;
+}
+
+function finaleTowerOrdinalArt(m,{scene,index,colors}) {
+  const [ground,,foil] = colors;
+  const field = FINALE_TOWER_FIELD.map(([x,y,scale,rotation],i) => finaleTowerMark({x,y,scale,rotation,
+    role:'field',stroke:i%3===0 ? '#9b8ce2' : '#81cfd7',opacity:i%4===0 ? '.32' : '.22'})).join('');
+  const corners = [[27,27],[133,27],[27,132],[133,132]].map(([x,y],i) => finaleTowerMark({x,y,scale:.142,
+    rotation:[-8,8,8,-8][i],role:'corner',stroke:i%2 ? '#b9a5ff' : '#d6e9a0',opacity:'.96'})).join('');
+  const edges = [[80,16,0],[144,80,90],[80,135,180],[16,80,-90]].map(([x,y,rotation],i) => finaleTowerMark({x,y,scale:.086,
+    rotation,role:'edge',stroke:i%2 ? '#a995d9' : '#c9f2c6',opacity:'.94'})).join('');
+  return `<svg viewBox="0 0 160 160" data-art="${m.t}" data-edition="${m.id}" data-finale-plate="${scene}" data-tower-composition="omega-field" aria-hidden="true">
+    <defs>
+      <linearGradient id="tower-ground" x2=".72" y2="1"><stop stop-color="#17162f"/><stop offset=".52" stop-color="${ground}"/><stop offset="1" stop-color="#0b1022"/></linearGradient>
+      <radialGradient id="tower-aura"><stop stop-color="#7867bd" stop-opacity=".38"/><stop offset=".72" stop-color="#3e356c" stop-opacity=".16"/><stop offset="1" stop-color="#17162f" stop-opacity="0"/></radialGradient>
+      <linearGradient id="tower-main-omega" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4c8"/><stop offset=".48" stop-color="${foil}"/><stop offset="1" stop-color="#a8eee0"/></linearGradient>
+      ${finaleReliefDefs(colors)}${finaleOmegaDefs(foil)}
+    </defs>
+    <path d="M0 0h160v160H0Z" fill="url(#tower-ground)"/>
+    <ellipse cx="80" cy="80" rx="73" ry="75" fill="url(#tower-aura)"/>
+    <g data-tower-field="true">${field}</g>
+    <g data-finale-notation="${esc(m.ordinal.join(''))}" data-finale-script="sup">
+      ${edges}${corners}
+      <g transform="translate(80 80) scale(.82)" data-finale-omega="tower">
+        <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#080b1b" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">ω</text>
+        <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="url(#tower-main-omega)" stroke="#17182e" stroke-width="2" paint-order="stroke fill">ω</text>
+        <text class="finale-omega-arc" pathLength="1" x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="700" fill="none" stroke="#fff9e8" stroke-width="1.3" opacity=".94">ω</text>
+      </g>
+    </g>
+    <path d="${FINALE_FRAMES[scene]}" fill="none" stroke="url(#rim)" stroke-width="1.1" opacity=".8"/>
+    <g fill="${foil}">${Array.from({length:index},(_,i)=>`<path d="M${80+(i-(index-1)/2)*6} 145l2 2-2 2-2-2Z"/>`).join('')}</g>
+  </svg>`;
+}
+
+function finalePlateArt(m, {scene,index,colors}) {
+  if (index) return finaleOrdinalArt(m,{scene,index,colors});
+  const [,edge] = colors, stars = rngFrom(hashStr(m.id));
+  const stipple = Array.from({length:44},(_,i) => `<circle cx="${Math.round(stars()*152-76)}" cy="${Math.round(stars()*152-76)}" r="${i%9 ? '.34' : '.76'}" opacity="${i%5 ? '.36' : '.7'}"/>`).join('');
+  return `<svg viewBox="0 0 160 160" data-art="${m.t}" data-edition="${m.id}" data-finale-plate="${scene}" aria-hidden="true">
+    <defs>${finaleEclipseDefs(colors)}</defs>
+    <path d="M0 0h160v160H0Z" fill="url(#silence-field)"/>
+    <g transform="translate(80 80)">
+      <g fill="${edge}">${stipple}</g>
+      ${finaleEclipseSurvey()}
+      ${finaleEclipseFragments()}
+      ${finaleEclipse()}
+    </g>
+  </svg>`;
+}
+
+/* Reveal timing, lighting and animated paths for each ordinal plate. */
+const FINALE_ART = Object.freeze({
+  'omega-product': {index:1, scene:'branch', cue:.82, root:164, colors:['#153333','#53a89e','#ffdf9c'],
+    rail:'M-413 0h187l61-52h71m-132 52 61 52h71m320-52 61-52h71m-71 52 61 52h71m-321-52h208',
+    blast:'M-420 0h201l71-76h85m-156 76 71 76h85m126-152h85L219 0h201M63 76h85L219 0'},
+  'omega-finite-power': {index:2, scene:'lift', cue:1.01, root:147, colors:['#352439','#ad7096','#a9e8ff'],
+    rail:'M-390 134h80l59-60h69l58-58M390-134h-80l-59 60h-69l-58 58M-357 58h46l52-59h69l52-56m495-1h-46l-52 59h-69l-52 56',
+    blast:'M-388 160h108l99-111h80m202-98h80l99-111h108m-780 226h72l93-108h78m298 84h78l93-108h72'},
+  'omega-self-power': {index:3, scene:'feedback', cue:1.17, root:123, colors:['#18313d','#63a1c7','#ffb7a3'],
+    rail:'M-370 13c16-91 114-155 224-140m292 254c110 15 208-49 224-140M-403 43c-1-75 34-118 86-149m720 63c1 75-34 118-86 149',
+    blast:'M-367 20C-376-115-204-198-79-163m158 326c125 35 297-48 288-183M-337 13c-6-103 129-170 250-147m174 268c121 23 256-44 250-147'},
+  'omega-limit-tower': {index:4, scene:'tower', cue:1.38, root:110, colors:['#29254a','#a995d9','#ecffa3'],
+    rail:'M-413 147h45v-32h48V83h48V51h48V19h61M413-147h-45v32h-48v32h-48v32h-48v32h-61M-355-121h44v-29h44v-27h44m578 298h-44v29h-44v27h-44',
+    blast:'M-421 159h67v-39h56V81h51V42h55V4h62M421-159h-67v39h-56v39h-51v39h-55v38h-62M-331 170h64v-28h52v-31h60m486-281h-64v28h-52v31h-60'},
+  'finale-silence': {index:0, scene:'occult', cue:1.58, root:82, colors:['#34162d','#ff6b7f','#fff1d2']},
+});
+const finaleProfile = m => FINALE_ART[m?.id];
+
+function finaleSilenceCinematic({cue,colors}, ultra) {
+  return ['finale-occult',cue,() => {
+    const wake = '<path d="M-405 20h78l53-19h45l60-15h45M-371-24h79l70-27h56M-329 58h61l58-23h68"/>';
+    return `<defs>${finaleEclipseDefs(colors)}</defs>`
+      + cineLayer('silence-survey', cineStars(44,7081) + `<g transform="scale(2.8)">${finaleEclipseSurvey()}</g>`)
+      + cineLayer('silence-infall', `<g transform="rotate(${FINALE_RUPTURE_TILT})" stroke="url(#cine-rail)" stroke-width="2.2">${wake}<g transform="rotate(180)">${wake}</g></g>`)
+      + cineLayer('silence-fragments', `<g transform="scale(3.28)">${finaleEclipseFragments()}</g>`)
+      + cineLayer('finale-core', `<g transform="scale(2.9)">${finaleEclipse()}</g>`)
+      + cineLayer('silence-tear', `<g transform="rotate(${FINALE_RUPTURE_TILT}) scale(4.6)" fill="none">
+        <path d="${FINALE_RUPTURE}" stroke="url(#silence-scar)" stroke-width="1.5"/>
+        ${ultra ? `<path d="${FINALE_RUPTURE}" transform="translate(0 2.9)" stroke="#b7f5ff" stroke-width=".64" opacity=".66"/>` : ''}
+      </g>`);
+  },colors];
+}
+
+function finaleCinematic(m, profile, ultra) {
+  const {scene,cue,rail,blast,index,colors} = profile;
+  if (!index) return finaleSilenceCinematic(profile,ultra);
+  return [`finale-${scene}`,cue,() => {
+    const route = `<path d="${rail}"/>`;
+    const seals = Array.from({length:Math.max(3,index+1)}, (_,i) => {
+      const sign = i%2 === 0 ? -1 : 1;
+      const x = sign*(202 + Math.floor(i/2)*69), y = sign*(scene === 'branch' ? 38 : -62);
+      const delay = (i*.10 + .065)*cue;
+      return `<g transform="translate(${x} ${y})"><g class="finale-signal" style="--arrival:${delay}s;--side:${sign}" stroke="none" fill="url(#beam)"><path d="M-82-3h140l24 3-24 3H-82l21-3Z"/><path d="M-7-16 0-23 7-16 0-9Z" fill="var(--cine-foil)"/></g></g>`;
+    }).join('');
+    const terminal = `<g transform="translate(-166 -185) scale(2.17)" stroke="none">${finaleNotation(m,scene)}</g>`;
+    const scenery = `<g transform="scale(3.75)" color="var(--cine-edge)" stroke="none" stroke-linejoin="round">${finalePlateRelief(scene)}</g>`;
+    const axis = '<path d="M-409 0h93m632 0h93M0-241v32m0 418v32" stroke-dasharray="1 7"/>';
+    return `<defs>${finaleOmegaDefs(colors[2])}${finaleReliefDefs(colors)}</defs>`
+      + cineLayer('finale-field', cineStars(50,6890+index) + axis + route)
+      + cineLayer('finale-scenery', scenery)
+      + cineLayer('finale-trace', `<path d="${rail}" pathLength="1" stroke="url(#cine-rail)" stroke-width="2.4"/>`)
+      + cineLayer('finale-signals', seals)
+      + cineLayer('finale-core', terminal)
+      + cineLayer('finale-strike', `<path d="${blast}" stroke="url(#cine-rail)" stroke-width="3"/>${ultra ? `<path d="${blast}" transform="scale(1.12)" stroke="var(--cine-foil)" stroke-dasharray="11 6 2 6"/>` : ''}`)
+      + cineLayer('finale-seal', `<path d="${blast}" stroke="url(#cine-rail)"/>` + '<path d="M-188-68v-42l37-38h41m298 80v-42l-37-38h-41m-298 216v42l37 38h41m298-80v42l-37 38h-41" stroke-dasharray="14 4 1 4"/>');
+  },colors];
+}
+
 /* =================== ART =================== */
 function elementMark(size, sym, no, hue) {
   return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">
@@ -5338,12 +5803,24 @@ function logoSVG() {
   <circle cx="82" cy="38" r="6" fill="#F2C94C"/><circle cx="38" cy="76" r="4" fill="var(--copper)"/>`;
 }
 function skinForVariant(v) { return normalizeCardSkin(v === ULTRA_VARIANT ? S.set.ultraSkin : S.set.cardSkin); }
+function modelNameHTML(m) {
+  if (!m.ordinal || m.ordinal.length === 1) return esc(m.n);
+  if (m.ordinalSubscript) {
+    const [base, sub] = m.ordinal.map(esc);
+    return `<span class="ordinal-name" aria-label="${base}（${sub} 下标）">${base}<sub>${sub}</sub></span>`;
+  }
+  const exponent = m.ordinal.reduceRight((power, symbol) => esc(symbol) + (power ? `<sup>${power}</sup>` : ''), '');
+  return `<span class="ordinal-name" aria-label="${esc(m.n)}">${exponent}</span>`;
+}
 function hasRedesignedArt(m) { return m.t === OMEGA_TIER || m.t === UNKNOWN_TIER; }
+const independentArtSkin = m => !!m.relic || !!finaleProfile(m);
 function artSkinForVariant(m, v) {
-  if (m.relic) return skinForVariant(v);
+  if (independentArtSkin(m)) return skinForVariant(v);
   return v === ULTRA_VARIANT && !hasRedesignedArt(m) ? 'modern' : skinForVariant(0);
 }
 function cardArt(m, v = 0, skin = artSkinForVariant(m,v)) {
+  const finale = finaleProfile(m);
+  if (finale) return skin === 'classic' ? finaleCardArt(m, skin) : finalePlateArt(m,finale);
   if (m.relic) return relicCardArt(m,skin);
   if (m === HIDDEN_CARD) return adminCardArt(v, skin);
   if (m === VOID_CARD) return creationCardArt(m, v, skin);
@@ -5364,7 +5841,7 @@ function cardArtUrl(m, v, skin) {
   return artUrls.get(key);
 }
 function sharedArt(m, v = 0) {
-  const variant = (!m.relic && isHiddenCard(m.id)) || m.t === OMEGA_TIER ? v : 0;
+  const variant = !independentArtSkin(m) && (isHiddenCard(m.id) || m.t === OMEGA_TIER) ? v : 0;
   const src = cardArtUrl(m, variant, artSkinForVariant(m,v));
   return `<img alt="" decoding="async" width="100" height="100" data-card-art="${m.id}" data-art-variant="${variant}"${v === ULTRA_VARIANT ? ' data-ultra-art' : ''} src="${src}">`;
 }
@@ -5382,9 +5859,10 @@ function applyCardSkin() {
   for (const img of $$('img[data-card-art]')) {
     const m = modelOrLeak(img.dataset.cardArt);
     const isUltra = img.hasAttribute('data-ultra-art');
-    if (m.relic ? !(isUltra ? ultraChanged : normalChanged) :
+    const independent = independentArtSkin(m);
+    if (independent ? !(isUltra ? ultraChanged : normalChanged) :
       !normalChanged || (isUltra && !hasRedesignedArt(m))) continue;
-    img.src = cardArtUrl(m, Number(img.dataset.artVariant), m.relic && isUltra ? ultra : skin);
+    img.src = cardArtUrl(m, Number(img.dataset.artVariant), independent && isUltra ? ultra : skin);
   }
 }
 function ultraFoil() {
@@ -5410,11 +5888,13 @@ function cardFaceArt(m, v) {
 function cardHTML(m, v, o = {}) {
   const tag = o.button ? 'button' : 'div';
   const hidden = isHiddenCard(m.id), tierId = hidden ? HIDDEN_CARD_LABEL : m.id === 'leak' ? 'LEAK' : TIERS[m.t].id;
-  const cls = `card t-${m.relic ? 'RELIC' : m === VOID_CARD ? 'GENESIS' : hidden ? 'NULLPOINT' : m.id === 'leak' ? 'LEAK' : (TIERS[m.t].css || tierId)} v${v}${o.mini ? ' mini' : ''}${o.fly ? ' fly' : ''}${o.locked ? ' locked' : ''}`;
-  const [plate,rim,tc] = m.relic ? RELIC_FACES[m.relic-1] : [];
-  const style = plate || o.delay ? ` style="${plate ? `--plate:${plate};--rim:${rim};--tc:${tc};` : ''}${o.delay ? `animation-delay:${o.delay}ms` : ''}"` : '';
+  const cls = `card t-${m.relic ? 'RELIC' : m === VOID_CARD || m === FINALE_HIDDEN ? 'GENESIS' : hidden ? 'NULLPOINT' : m.id === 'leak' ? 'LEAK' : (TIERS[m.t].css || tierId)} v${v}${o.mini ? ' mini' : ''}${o.fly ? ' fly' : ''}${o.locked ? ' locked' : ''}`;
+  const finale = finaleProfile(m);
+  const [plate,rim,tc] = m.relic ? RELIC_FACES[m.relic-1] : finale?.colors ?? [];
+  const prefix = finale ? 'finale-' : '';
+  const style = plate || o.delay ? ` style="${plate ? `--${prefix}plate:${plate};--${prefix}rim:${rim};--${prefix}tc:${tc};` : ''}${o.delay ? `animation-delay:${o.delay}ms` : ''}"` : '';
   const attrs = o.button ? ` type="button" data-model="${m.id}" data-model-variant="${v}" aria-label="${esc(m.n)}"` : '';
-  return `<${tag} class="${cls}" data-skin="${skinForVariant(v)}"${style}${attrs}><div class="art">${o.deferArt ? '' : cardFaceArt(m,v)}</div><span class="tier">${tierId}</span>${v ? `<span class="var">${VARIANTS[v].name}</span>` : ''}${o.count ? `<span class="cnt">×${fmt(o.count)}</span>` : ''}${o.isNew ? '<span class="newb">NEW</span>' : ''}<div class="body"><div class="nm">${esc(m.n)}</div><div class="cd">${esc(m.c)}</div></div></${tag}>`;
+  return `<${tag} class="${cls}" data-skin="${skinForVariant(v)}"${finale ? ` data-finale="${finale.scene}"` : ''}${style}${attrs}><div class="art">${o.deferArt ? '' : cardFaceArt(m,v)}</div><span class="tier">${tierId}</span>${v ? `<span class="var">${VARIANTS[v].name}</span>` : ''}${o.count ? `<span class="cnt">×${fmt(o.count)}</span>` : ''}${o.isNew ? '<span class="newb">NEW</span>' : ''}<div class="body"><div class="nm">${modelNameHTML(m)}</div><div class="cd">${esc(m.c)}</div></div></${tag}>`;
 }
 const RATING_KEYS = ['能力', '影响力', '调用量'];
 function ratingHTML(m) {
@@ -5642,9 +6122,10 @@ function showCine(r, replayFrom = null, pack = null) {
   const modern = skinForVariant(r.v) === 'modern';
   const ultra = r.v === ULTRA_VARIANT;
   const omega = m.t === OMEGA_TIER;
-  const creation = omega ? causalCinematic(artSkinForVariant(m,r.v) === 'modern',ultra) : m === VOID_CARD ? GENESIS_CINEMATIC : null;
-  const feature = !!m.relic || omega;
-  const scene = m.relic ? relicCinematic(m,ultra) : ultra && !omega ? ULTRA_CINEMATIC : creation ?? (r.leak ? LEAK_CINEMATIC
+  const finale = finaleProfile(m);
+  const creation = omega && !finale ? causalCinematic(artSkinForVariant(m,r.v) === 'modern',ultra) : m === VOID_CARD ? GENESIS_CINEMATIC : null;
+  const feature = !!m.relic || omega || !!finale;
+  const scene = finale ? finaleCinematic(m,finale,ultra) : m.relic ? relicCinematic(m,ultra) : ultra && !omega ? ULTRA_CINEMATIC : creation ?? (r.leak ? LEAK_CINEMATIC
     : modern && m.t === UNKNOWN_TIER ? UNKNOWN_CINEMATIC : TIER_CINEMATICS[r.t]);
   const staticScene = !S.set.fx || matchMedia('(prefers-reduced-motion: reduce)').matches;
   clearTimeout(cineCloseTimer);
@@ -5659,6 +6140,8 @@ function showCine(r, replayFrom = null, pack = null) {
     c.style.setProperty('--cine-cue', `${cue}s`);
   } else delete c.dataset.scene;
   c.toggleAttribute('data-feature', feature);
+  if (finale) c.dataset.finale = finale.scene; else delete c.dataset.finale;
+  c.toggleAttribute('data-finale-ultra', !!finale && ultra);
   if (m.relic) c.dataset.mechanism = scene[4]; else delete c.dataset.mechanism;
   c.toggleAttribute('data-replay',replay);
   c.toggleAttribute('data-static', staticScene);
@@ -5667,7 +6150,7 @@ function showCine(r, replayFrom = null, pack = null) {
   const title = (r.v && !r.leak ? VARIANTS[r.v].name + '版 ' : '') + m.n;
   const sub = r.leak ? '它会复制你最强那张卡的产出'
     : m.relic ? `事件视界 · ${m.c}\n基础产出 ${fmt(m.base)} Token/s · 持有产出 ×2`
-    : omega ? `事件视界 · ${m.c}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
+    : finale || omega ? `事件视界 · ${m.c}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
     : ultra ? `${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[r.t].id} · ${m.c} · 变体倍率 ×${VARIANTS[r.v].mul}`
     : creation ? `${LABS[m.lab].name} · ${m.c}\n基础产出 ${fmt(modelBase(m))} Token/s`
     : bang ? `${replay ? VARIANTS[r.v].name : `${pack?.name ?? curPack().name} · ${VARIANTS[r.v].name}版约 ${fmtProb(r.hitProb)}`}\n基础产出 ${fmt(TIERS[r.t].base)} Token/s`
@@ -5676,7 +6159,10 @@ function showCine(r, replayFrom = null, pack = null) {
   if (feature) {
     // New caption nodes share the new card's clock, even if a draw replaces an open reveal.
     for (const [id,text] of [['#cineTitle',title],['#cineSub',detail]]) {
-      const span = document.createElement('span'); span.textContent = text; $(id).replaceChildren(span);
+      const span = document.createElement('span');
+      if (id === '#cineTitle' && m.ordinal) span.innerHTML = (r.v ? VARIANTS[r.v].name + '版 ' : '') + modelNameHTML(m);
+      else span.textContent = text;
+      $(id).replaceChildren(span);
     }
   } else { $('#cineTitle').textContent = title; $('#cineSub').textContent = detail; }
   c.classList.add('open'); cineOpen = true;
@@ -5714,7 +6200,13 @@ function replayCardCine(m, trigger, variant) {
   const n = leak ? S.leaks : copies[v] || 0;
   const r = {id:m.id,t:m.t,v,n,leak,preview:!n};
   const played = m === HIDDEN_CARD && v !== ULTRA_VARIANT ? showAdminCardReveal(r,true) : showCine(r,trigger);
-  if (played && S.set.fx) playRare(m.t >= 7,m.relic ? m : m === VOID_CARD ? 'genesis' : m.t === OMEGA_TIER ? 'causal' : isExclamationResult(r));
+  if (played && S.set.fx) playRare(m.t >= 7, rareCineSound(r));
+}
+
+function rareCineSound(r) {
+  const m = modelOrLeak(r.leak ? 'leak' : r.id), finale = finaleProfile(m);
+  if (finale) return matchMedia('(prefers-reduced-motion: reduce)').matches ? false : finale;
+  return m?.relic ? m : m === VOID_CARD ? 'genesis' : r.t === OMEGA_TIER ? 'causal' : isExclamationResult(r);
 }
 
 /* =================== AUDIO =================== */
@@ -5743,6 +6235,22 @@ function playBangSound(scene) {
   const bus = bangSound = actx.createGain();
   bus.connect(actx.destination);
   const t = actx.currentTime;
+  if (scene?.root && scene.cue) {
+    const {root,cue,index} = scene, impact = t+cue;
+    tone(root*1.6,t,cue-.06,'sine',.08,bus,index ? root*.68 : root*.34);
+    const steps = index ? index+2 : 4;
+    for (let i=0; i<steps; i++) {
+      const f = root*(index ? 2**(i/5+1) : 3.4-i*.57);
+      tone(f,t+.1+(cue-.29)*i/steps,.13,'triangle',.024,bus,f*(index ? 1.14 : .74));
+    }
+    tone(root,impact,.84,'sine',.14,bus,root*.60);
+    const chord = index ? [2,3,4.5] : [1.5,2,3];
+    for (const [i,ratio] of chord.entries()) {
+      const note = tone(root*ratio,impact+.057*i,.70,'sine',.035,bus);
+      if (i===chord.length-1) note.onended = () => { if (bangSound === bus) { bangSound=null; bus.disconnect(); } };
+    }
+    return;
+  }
   if (scene?.relic) {
     const [,cue,steps] = RELIC_MOTION[scene.relic-1], root = 90 * 2 ** ((scene.relic-1)/12), impact = t+cue;
     tone(root*1.5,t,cue-.04,'sine',.065,bus,root*.45);
@@ -5869,11 +6377,11 @@ function afterPull(res, auto, p, originEl, paced = false, hits = null, count = r
   const cine = cinePick(lastResults, auto);
   if (hidden) {
     const m = modelById(best.id);
-    if (cine === best && S.set.fx && (m === HIDDEN_CARD && best.v !== ULTRA_VARIANT ? showAdminCardReveal(best) : showCine(best))) playRare(true, m.relic ? m : m === VOID_CARD ? 'genesis' : false);
+    if (cine === best && S.set.fx && (m === HIDDEN_CARD && best.v !== ULTRA_VARIANT ? showAdminCardReveal(best) : showCine(best))) playRare(true, rareCineSound(best));
     else toast(`${m.n} 已入库`, `${HIDDEN_CARD_LABEL} · ${VARIANTS[best.v].name} ×${fmt(best.n)}`);
   }
   else if (cine) { if (!paced || !cineOpen || isHorizonResult(cine)) {
-    if (showCine(cine, null, p)) playRare(cine.t >= 7, cine.t === OMEGA_TIER ? 'causal' : isExclamationResult(cine));
+    if (showCine(cine, null, p)) playRare(cine.t >= 7, rareCineSound(cine));
   } }
   else {
     if (!auto) playPull();
@@ -6010,17 +6518,24 @@ function renderUpBanner() {
   textIfChanged($('#upChance'), `${Math.round(upChance() * 100)}%`);
   renderUpCooldown();
 }
+function groupedRareRates(rows = []) {
+  const groups = new Map();
+  for (const row of rows) groups.set(row[0], [...(groups.get(row[0]) ?? []), row]);
+  return [...groups.values()].map(group => group.length > 1
+    ? [group[0][0], Math.max(...group.map(row => row[1])), undefined, '？']
+    : group[0]);
+}
 function renderPull() {
   const packs = $('#packs');
   const focusedPack = pureMode && packs.contains(document.activeElement) ? document.activeElement.dataset.pack : null;
   packs.innerHTML = PACKS.map((p, pi) => {
-    const top = p.rare?.at(-1) ?? (p.special ? [p.special.t, p.special.chance] : p.r.at(-1));
+    const top = groupedRareRates(p.rare).at(-1) ?? (p.special ? [p.special.t, p.special.chance] : p.r.at(-1));
     const cost = pullCost(p);
     return `<button class="pack${S.tokens < cost ? ' locked' : ''}" aria-pressed="${S.pack === p.id}" data-pack="${p.id}" data-cost="${cost}">
       <span class="leds">${Array.from({ length: PACKS.length }, (_, i) => `<i class="${i <= pi ? 'on' : ''}"></i>`).join('')}</span>
       <span class="pname">${esc(p.name)}</span>
       <span class="pcost">${fmt(cost)}</span>
-      <span class="ptop">最高 ${TIERS[top[0]].id} ${fmtProb(top[1])}</span>
+    <span class="ptop">最高 ${top[2] ? modelNameHTML(MODEL_BY_ID[top[2]]) : TIERS[top[0]].id} ${top[3] ?? fmtProb(top[1])}</span>
     </button>`;
   }).join('');
   if (focusedPack) packs.querySelector(`[data-pack="${focusedPack}"]`)?.focus({preventScroll:true});
@@ -6033,14 +6548,14 @@ function renderPull() {
   const maxP = Math.max(...p.r.map(x => x[1]));
   const rates = p.r.slice().reverse();
   if (p.special) rates.unshift([p.special.t, p.special.chance]);
-  if (p.rare) rates.unshift(...p.rare.slice().reverse());
-  $('#rates').innerHTML = rates.map(([t, pr]) => `<div class="rate-row">${tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr)}</span></div>`).join('');
+  if (p.rare) rates.unshift(...groupedRareRates(p.rare).reverse());
+  $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr))}</span></div>`).join('');
   if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:8px">有隐藏卡</div>');
   const vp = variantProbs();
   const pn = pityN(p), pc = pityProgress(p, pn);
-  $('#pity').innerHTML = `<div class="pity-top"><span>距保底 <b>${TIERS[p.pt].id}</b> 还有 <b class="num">${fmt(pn - pc)}</b> 抽</span><span class="num">${fmt(pc)}/${fmt(pn)}</span></div>
-    <div class="bar gold"><i style="width:${pc / pn * 100}%"></i></div>
-    <div class="note" style="margin-top:10px">变体概率：${VARIANTS.slice(1).map((v,i) => `${v.name} ${fmtProb(vp[i+1])}`).join('，')}。权重泄露 ${fmtProb(leakChance(p))}。${p.special ? '! 含所有变体，单抽 1/1亿，不消耗保底。常规抽取的未知档合计 1/20万，五款各 1/100万；保底只给 ℵ。' : ''}${p.rare ? 'ℵ 与 ? 的百分比仅适用于普通抽取；! 和 ω 为固定单抽概率，包含所有变体。泄露、!、ω 和隐藏卡不推进保底。' : p.id === 13 ? '表中概率以未触发泄露和保底为前提。基础保底 50,000 抽，受「保底协议」减免。泄露和隐藏卡不推进保底；抽到任一 ? 档或 ! 时重置。' : p.hiddenChance ? '隐藏卡不推进或重置保底。' : ''}</div>`;
+  $('#pity').innerHTML = `${pn ? `<div class="pity-top"><span>距保底 <b>${TIERS[p.pt].id}</b> 还有 <b class="num">${fmt(pn - pc)}</b> 抽</span><span class="num">${fmt(pc)}/${fmt(pn)}</span></div>
+    <div class="bar gold"><i style="width:${pc / pn * 100}%"></i></div>` : ''}
+    <div class="note" style="margin-top:10px">变体概率：${VARIANTS.slice(1).map((v,i) => `${v.name} ${fmtProb(vp[i+1])}`).join('，')}。权重泄露 ${fmtProb(leakChance(p))}。${p.special ? '! 含所有变体，单抽 1/1亿，不消耗保底。常规抽取的未知档合计 1/20万，五款各 1/100万；保底只给 ℵ。' : ''}${p.id === 15 ? 'ω级概率显示为“？”，该级序数卡仍按各自固定概率抽取；ω固定卡、泄露和隐藏卡不推进保底，抽到 ! 重置保底。' : !pn ? '? 与 ! 的百分比仅适用于普通抽取；五款 ω 为固定单抽概率，均包含所有变体。此卡池无保底。' : p.rare ? 'ℵ 与 ? 的百分比仅适用于普通抽取；! 和 ω 为固定单抽概率，包含所有变体。泄露、!、ω 和隐藏卡不推进保底。' : p.id === 13 ? '表中概率以未触发泄露和保底为前提。基础保底 50,000 抽，受「保底协议」减免。泄露和隐藏卡不推进保底；抽到任一 ? 档或 ! 时重置。' : p.hiddenChance ? '隐藏卡不推进或重置保底。' : ''}</div>`;
   renderResults();
   renderLog();
 }
@@ -6163,7 +6678,8 @@ function renderLog() {
       const hidden = isHiddenCard(m.id);
       tag.style.color=leak || hidden?'':tierColor(m.t); tag.textContent=leak?'LEAK':hidden?HIDDEN_CARD_LABEL:TIERS[m.t].id;
     }
-    textIfChanged(row.children[1], (l.v && !leak ? VARIANTS[l.v].name+'版 ' : '')+m.n+(l.n > 1 ? ` ×${fmt(l.n)}` : ''));
+    const label = (l.v && !leak ? VARIANTS[l.v].name+'版 ' : '') + modelNameHTML(m) + (l.n > 1 ? ` ×${fmt(l.n)}` : '');
+    if (row.children[1].innerHTML !== label) row.children[1].innerHTML = label;
     textIfChanged(row.children[2], ago(l.ts));
   }
   while (el.childElementCount>i) el.lastElementChild.remove();
@@ -6265,7 +6781,7 @@ function openDetail(id, initialVariant) {
   let variant = validVariant(initialVariant) && copies?.[initialVariant] > 0 ? initialVariant : bestVar(copies);
   const html = () => {
     const c = modelInventory(m) || [0, 0, 0, 0], has = owned(m), ls = labStats()[m.lab];
-    return `<div class="modal-h"><h3>${esc(m.n)}</h3><button class="x-btn" aria-label="关闭">×</button></div>
+    return `<div class="modal-h"><h3>${modelNameHTML(m)}</h3><button class="x-btn" aria-label="关闭">×</button></div>
     <div class="detail" data-train-id="${esc(m.id)}">
       <div class="detail-body">
       ${has ? `<div class="variant-preview">
@@ -6452,7 +6968,7 @@ function renderDex() {
     const L = LABS[k], st = ls[k];
     const rows = LAB_MODELS[k].slice().sort((a, b) => a.t - b.t).map(m => {
       const c = S.cards[m.id] || [], has = total(c) > 0;
-      return `<button class="dex-row" data-model="${m.id}" type="button"><span data-thumb="${m.id}" class="ic${has ? '' : ' off'}"></span><span style="min-width:0"><span class="t1">${tierTag(m.t)}<span>${esc(m.n)}</span></span><span class="cells">${VARIANTS.map((variant,v) => `<i class="c${v}${c[v] > 0 ? ' on' : ''}" title="${variant.name}"></i>`).join('')}${m.st ? `<b class="st-mini st-${m.st}">${STATUS[m.st].stamp}</b>` : ''}</span></span></button>`;
+      return `<button class="dex-row" data-model="${m.id}" type="button"><span data-thumb="${m.id}" class="ic${has ? '' : ' off'}"></span><span style="min-width:0"><span class="t1">${tierTag(m.t)}<span>${modelNameHTML(m)}</span></span><span class="cells">${VARIANTS.map((variant,v) => `<i class="c${v}${c[v] > 0 ? ' on' : ''}" title="${variant.name}"></i>`).join('')}${m.st ? `<b class="st-mini st-${m.st}">${STATUS[m.st].stamp}</b>` : ''}</span></span></button>`;
     }).join('');
     return `<div class="lab-block"><div class="lab-head" data-lab-key="${k}">${elementMark(34, L.sym, L.no, L.hue)}<span class="name">${esc(L.name)}</span><span class="prog">${st.own}/${st.total}</span><span class="bonus${st.full ? ' full' : ''}">羁绊 ×${fmtMul(st.mul)}${st.full ? '，已集齐' : ''}</span></div><div class="dex-grid">${rows}</div></div>`;
   };
@@ -7148,7 +7664,7 @@ async function boardTick(force = false) {
   } finally { b.busy = false; }
 }
 
-const GPU_BALANCE_BAN_LIMIT = 500000, TOKEN_BALANCE_BAN_LIMIT = 1e70;
+const GPU_BALANCE_BAN_LIMIT = 500000, TOKEN_BALANCE_BAN_LIMIT = 1e80;
 const balanceOverLimit = uid => !verifiedAdmin(uid) && (S.gpu > GPU_BALANCE_BAN_LIMIT || S.tokens > TOKEN_BALANCE_BAN_LIMIT);
 function canReportBalance(b,uid) {
   const report = b.balanceReview;
@@ -7359,6 +7875,7 @@ function accountFault(error) {
       : detail === 'client.variantSchema' ? '当前网页版本不支持存档中的 Ultra，请刷新游戏。'
       : detail === 'client.gpuResearchSchema' ? '当前网页版本不支持存档中的新 GPU 研发，请刷新游戏。'
       : detail === 'client.horizonSchema' ? '当前网页版本不支持存档中的隐藏模型，请刷新游戏。'
+      : detail === 'client.finaleSchema' ? '当前网页版本不支持终焉序列或连点超频，请刷新游戏。'
       : detail === 'stats.byTier' ? '分阶抽卡记录与新增库存不一致。'
       : detail === 'stats.drawRate' ? '新增抽数超出本次同步时段可达到的范围。'
       : detail.startsWith('catalogue.') ? `服务器卡牌目录未包含「${detail.slice(10)}」。`
@@ -8193,7 +8710,7 @@ async function reportDrawStatus(b,pulse) {
   const auto = autoPullRunning();
   try {
     const {error} = await b.client.rpc('frontier_draw_status',{
-      p_batch:multi(event),p_interval_ms:combinedAutoPullInterval(event)*1000,p_auto:auto,
+      p_batch:multi(event),p_interval_ms:Math.max(.001,combinedAutoPullInterval(event)*1000),p_auto:auto,
       p_measured:auto && Number.isFinite(measured) ? measured : null,
     });
     if (missingWorldRPC(error)) pulse.drawNext = Date.now()+300000;
@@ -8352,7 +8869,7 @@ function profileTeamHTML(p) {
     const m = publicModel(c.id,p.id);
     if (!m) return '';
     const match = m.s === 'all' || m.s === info.s;
-    return `<li><span class="profile-art">${sharedArt(m)}</span><div><strong>${esc(m.n)}</strong><div>${esc(LABS[m.lab].name)} · ${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[m.t].id} · ${VARIANTS[c.v].name}版</div><div>${SPECS[m.s].name}${match ? '（专长匹配 ×2）' : ''} · 微调 Lv.${c.lv} · 持有 ${fmt(c.count)} 张</div></div><span class="profile-pw"><small>战力</small>${fmt(c.pw)}</span></li>`;
+    return `<li><span class="profile-art">${sharedArt(m)}</span><div><strong>${modelNameHTML(m)}</strong><div>${esc(LABS[m.lab].name)} · ${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[m.t].id} · ${VARIANTS[c.v].name}版</div><div>${SPECS[m.s].name}${match ? '（专长匹配 ×2）' : ''} · 微调 Lv.${c.lv} · 持有 ${fmt(c.count)} 张</div></div><span class="profile-pw"><small>战力</small>${fmt(c.pw)}</span></li>`;
   }).join('')}</ol>`;
 }
 let profileRequest = 0, profileOrigin = null;
@@ -8491,7 +9008,7 @@ function renderWorld() {
   function row(p, n, own, pinned = false) {
     const sm = publicModel(p.sig,p.id);
     const place = pinned ? '<span class="role-tag">置顶</span>' : n ?? '—';
-    return `<tr class="${p.me ? 'me ' : ''}${pinned ? 'lb-pinned role-admin' : ''}"><td class="rk ${!own && n && n<=3 ? 'g'+n : ''}">${place}</td><td>${own ? `<small>我的排名${minePending ? ' · 待更新' : ''}</small>` : ''}${labLink(p.id,p.name)}${p.me && !own ? '（你）' : ''}${pinned && p.name !== '管理员' ? ' <span class="role-tag">管理员</span>' : ''}${labTitleBadge(titlePublic[p.id],true)}</td><td class="val">${p[key] == null ? '—' : fmt(p[key])}</td><td>${sm ? `<span class="sigc"><span class="ic">${sharedArt(sm)}</span>${esc(sm.n)} · ${VARIANTS[p.sigV].name}</span>` : '<span class="muted">未设置</span>'}</td></tr>`;
+    return `<tr class="${p.me ? 'me ' : ''}${pinned ? 'lb-pinned role-admin' : ''}"><td class="rk ${!own && n && n<=3 ? 'g'+n : ''}">${place}</td><td>${own ? `<small>我的排名${minePending ? ' · 待更新' : ''}</small>` : ''}${labLink(p.id,p.name)}${p.me && !own ? '（你）' : ''}${pinned && p.name !== '管理员' ? ' <span class="role-tag">管理员</span>' : ''}${labTitleBadge(titlePublic[p.id],true)}</td><td class="val">${p[key] == null ? '—' : fmt(p[key])}</td><td>${sm ? `<span class="sigc"><span class="ic">${sharedArt(sm)}</span>${modelNameHTML(sm)} · ${VARIANTS[p.sigV].name}</span>` : '<span class="muted">未设置</span>'}</td></tr>`;
   }
   const waiting = cloud.status === 'warn' ? '暂时离线，将自动重试。' : cloud.status === 'retrying' ? '正在重连…' : '正在读取…';
   const ownRow = verifiedAdmin(cloud.uid) ? '' : mine ? row(mine,rank,true) : `<tr><td colspan="4">我的排名 · ${scoreNotice || (minePending ? '待更新' : '尚未上报成绩')}</td></tr>`;
@@ -8499,9 +9016,9 @@ function renderWorld() {
   setWorldList($('#lbWrap'), top ? `<table class="lb"><thead><tr><th>名次</th><th>实验室名</th><th class="val">成绩 · ${label}</th><th>镇馆模型</th></tr></thead><tbody>${admin ? row(admin,null,false,true) : ''}${top.map((p,i)=>row(p,i+1,false)).join('') || '<tr><td colspan="4">尚无排名成绩</td></tr>'}</tbody>${ownRow ? `<tfoot>${ownRow}</tfoot>` : ''}</table>` : `<div class="empty">${rankWait}</div>`);
   setWorldList($('#feed'), feed?.length ? feed.slice(0, 30).map(r => {
     const m = modelOrLeak(r.id);
-    const what = r.id === 'leak' ? '泄露的权重' : `${VARIANTS[r.v].name}版 ${m.n}`;
+    const what = r.id === 'leak' ? '泄露的权重' : `${VARIANTS[r.v].name}版 ${modelNameHTML(m)}`;
     const pack = PACKS.find(p => p.id === r.pack);
-    return `<div class="feed-row" data-event="${esc(r.event || r.ts)}"><span class="ic">${sharedArt(m)}</span><span>${labLink(r.owner,r.name)}${labTitleBadge(titlePublic[r.owner],true)} 在${esc(pack.name)}抽到了 ${esc(what)}<br><small>单抽约 1/${Math.round(1/r.chance).toLocaleString('zh-CN')}</small></span><span class="when">${ago(r.ts)}</span></div>`;
+    return `<div class="feed-row" data-event="${esc(r.event || r.ts)}"><span class="ic">${sharedArt(m)}</span><span>${labLink(r.owner,r.name)}${labTitleBadge(titlePublic[r.owner],true)} 在${esc(pack.name)}抽到了 ${what}<br><small>单抽约 1/${Math.round(1/r.chance).toLocaleString('zh-CN')}</small></span><span class="when">${ago(r.ts)}</span></div>`;
   }).join('') : `<div class="empty">${issues?.feed ? '暂时读不到全服播报，将自动重试。' : feed ? '还没有单抽概率低至十万分之一的记录。' : waiting}</div>`);
 }
 function logoSVGInline() { return `<svg viewBox="0 0 120 120">${logoSVG()}</svg>`; }
@@ -8611,7 +9128,7 @@ const adminDialog = $('#adminPanel'), adminBody = $('#adminBody');
 const reviewLabels = {impossible_training:'微调超出历史上限',high_stage:'异常高评测',dex_vs_pulls:'图鉴与抽数不符',high_power:'异常高战力',high_gpu:`GPU 超过 ${GPU_BALANCE_BAN_LIMIT / 10000} 万`,high_tokens:`Token 余额超过 ${TOKEN_BALANCE_BAN_LIMIT.toExponential().replace('+','')}`,legacy_gpu_review:'历史 GPU 余额待复核',legacy_token_review:'历史 Token 余额待复核'};
 const adminModelOptions = (models = MODELS) => models.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('');
 const adminNewModel = MODELS_BY_TIER[OMEGA_TIER][0];
-const adminHorizonOptions = () => [adminNewModel,...HIDDEN_MODELS].map(m =>
+const adminHorizonOptions = () => [...MODELS_BY_TIER[OMEGA_TIER],...HIDDEN_MODELS].map(m =>
   `<option value="${m === HIDDEN_CARD ? PULLED_HIDDEN_CARD_ID : m.id}">${esc(m.n)} · ${esc(m.c)}</option>`).join('');
 const adminVariantOptions = () => VARIANTS.map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
 const canOpenAdminPanel = () => !!cloud.board?.client && canGrantAllCards();
@@ -8645,7 +9162,7 @@ function openAdminPanel(target = null) {
         <p class="note notice-status" id="adminNoticeRecipient"></p>
         <label class="admin-note-input">通知内容<textarea class="input" name="body" maxlength="500" rows="3"></textarea></label>
         <label>赠礼<select class="input" name="kind"><option value="">不附道具</option><option value="gpu">GPU</option><option value="tokens">Token</option><option value="card">模型卡</option></select></label>
-        <label class="gift-card" hidden>模型<select class="input" name="model" disabled><optgroup label="新卡与隐藏卡">${adminHorizonOptions()}</optgroup><optgroup label="其他模型">${adminModelOptions(MODELS.filter(m => m !== adminNewModel))}</optgroup></select></label>
+        <label class="gift-card" hidden>模型<select class="input" name="model" disabled><optgroup label="新卡与隐藏卡">${adminHorizonOptions()}</optgroup><optgroup label="其他模型">${adminModelOptions(MODELS.filter(m => m.t !== OMEGA_TIER))}</optgroup></select></label>
         <label class="gift-card" hidden>变体<select class="input" name="variant" disabled>${adminVariantOptions()}</select></label>
         <label id="adminGiftAmount" hidden>增加数量<input class="input" name="amount" type="number" min="1" max="9007199254740991" step="1" disabled required></label>
         <button class="btn small" type="submit">发送通知</button>
@@ -9785,7 +10302,7 @@ function renderInventoryTotals() {
   const format = n => n.toLocaleString('zh-CN');
   inventoryStatus.textContent = inventoryMeta;
   inventoryTable.innerHTML = `<table class="lb inventory-table"><thead><tr><th scope="col">模型</th>${VARIANTS.map(v=>`<th scope="col" class="val">${v.name}</th>`).join('')}<th scope="col" class="val">合计</th></tr></thead><tbody>${rows.slice(start,start+INVENTORY_PAGE_SIZE).map(({m,values,sum})=>
-    `<tr><th scope="row"><span class="tier-name">${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[m.t].id}</span> ${esc(m.n)}</th>${values.map(n=>`<td class="val">${format(n)}</td>`).join('')}<td class="val">${format(sum)}</td></tr>`).join('') || '<tr><td colspan="6">没有匹配的模型。</td></tr>'}</tbody></table>`;
+    `<tr><th scope="row"><span class="tier-name">${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[m.t].id}</span> ${modelNameHTML(m)}</th>${values.map(n=>`<td class="val">${format(n)}</td>`).join('')}<td class="val">${format(sum)}</td></tr>`).join('') || '<tr><td colspan="6">没有匹配的模型。</td></tr>'}</tbody></table>`;
   $('#inventoryPage').textContent = `${inventoryPage+1}／${pages}`;
   $('#inventoryPrev').disabled = inventoryPage<=0;
   $('#inventoryNext').disabled = inventoryPage>=pages-1;
@@ -10537,6 +11054,7 @@ function renderActive(force) {
 }
 function renderPityOnly() {
   const p = curPack(), pn = pityN(p), pc = pityProgress(p, pn);
+  if (!pn) return;
   const el = $('#pity'); if (!el.firstElementChild) return;
   const counters = el.querySelectorAll('.pity-top .num'); const bar = el.querySelector('.bar > i');
   if (counters.length === 2) { textIfChanged(counters[0], fmt(pn - pc)); textIfChanged(counters[1], `${fmt(pc)}/${fmt(pn)}`); }
