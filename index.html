@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-bMY7yYfLZ7P9yNfOoKzAJ7QdnxaVeXeIg1Fe640kkfA='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-cnBjDo4A5x85d/Rb4uybqgmc0r2dL14tG7drASbMLwI='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2223,6 +2223,15 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
           <div class="pref" id="accountPref" hidden>
             <div><div class="n">账号与存档</div><div class="d" id="accountSummary" role="status"></div></div>
             <div class="world-tools"><button type="button" class="btn ghost small" id="accountRegister" aria-haspopup="dialog">注册账号</button><button type="button" class="btn small" id="accountLogin" aria-haspopup="dialog">账号登录</button><button type="button" class="btn ghost small" id="accountLogout" hidden>返回游客档</button></div>
+          </div>
+          <div class="pref" id="saveExportPref">
+            <div><div class="n">导出存档</div><div class="d">下载当前本机进度文件，可用于离线版。</div></div>
+            <button type="button" class="btn ghost small" id="saveExportBtn">导出</button>
+          </div>
+          <div class="pref" id="saveImportPref" hidden>
+            <div><div class="n">导入存档</div><div class="d">从联网版导出的文件恢复进度；导入前会下载当前离线档备份。</div></div>
+            <button type="button" class="btn ghost small" id="saveImportBtn">选择文件</button>
+            <input id="saveImportFile" type="file" accept="application/json,.json" hidden>
           </div>
           <div class="pref"><div><div class="n">重置进度</div><div class="d">清空全部卡片、升级和科技，无法恢复。</div></div><button class="btn danger small" id="resetBtn">重置</button></div>
         </div>
@@ -7504,6 +7513,7 @@ const PREFS = [
   ['hideCompleteDex', '图鉴隐藏已集齐模型', '只隐藏五种变体都拥有的模型']
 ];
 function renderPrefs() {
+  $('#saveImportPref').hidden = !!WORLD_CONFIG;
   const cine = S.set.cine ?? defaultCinePrefs();
   const tiers = CINE_TIERS.map(id => `<label><input type="checkbox" data-cine-tier="${id}" ${cine.tiers.includes(id) ? 'checked' : ''}>${id === 'LEAK' ? '权重泄露' : id}</label>`).join('');
   const mutes = Object.entries(INFO_GROUPS).map(([key, name]) => `<label><input type="checkbox" data-mute="${key}" ${isInfoMuted(key) ? 'checked' : ''}>${name}</label>`).join('');
@@ -11547,6 +11557,81 @@ document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
 document.addEventListener('pointerup', () => { setTimeout(() => { pointerDown = false; }, 60); }, true);
 document.addEventListener('pointercancel', () => { pointerDown = false; }, true);
 
+
+function makeSaveFile(state, suffix = 'export') {
+  const envelope = {
+    format: 'frontier-pull-save',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    save: cloudSaveSnapshot(state)
+  };
+  const blob = new Blob([JSON.stringify(envelope)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  link.href = url;
+  link.download = `frontier-pull-${suffix}-${stamp}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return true;
+}
+
+function exportCurrentSave(suffix = 'export') {
+  if (!saveLocal(true)) {
+    toast('导出失败', '当前存档未能写入本机，请检查浏览器存储空间。');
+    return false;
+  }
+  makeSaveFile(S, suffix);
+  toast('存档已导出', '下载的 JSON 文件可在离线版导入。');
+  return true;
+}
+
+async function readOfflineSave(file) {
+  if (WORLD_CONFIG) throw new Error('联网版不支持导入存档，请在离线版操作。');
+  if (!file || file.size > 25 * 1024 * 1024) throw new Error('存档文件为空或超过 25 MB。');
+  const envelope = JSON.parse(await file.text());
+  if (envelope?.format !== 'frontier-pull-save' || envelope.version !== 1 || !envelope.save) {
+    throw new Error('文件格式不正确，请选择联网版导出的 Frontier 存档。');
+  }
+  const state = parseSave(JSON.stringify(envelope.save));
+  state.packetDebit = null;
+  return state;
+}
+
+async function importOfflineSave(file) {
+  let imported;
+  try { imported = await readOfflineSave(file); }
+  catch (error) {
+    toast('无法导入', error instanceof Error ? error.message : '存档文件读取失败。');
+    return;
+  }
+  confirmModal('导入离线存档', '导入文件将替换当前离线进度。确认后会先下载当前进度备份。',
+    [`文件实验室：${imported.name}`, `抽卡次数：${fmt(imported.stats.pulls)}`], '备份并导入', () => {
+      const previous = parseSave(JSON.stringify(S));
+      if (!saveLocal(true)) return toast('导入失败', '当前进度无法保存，未进行替换。');
+      makeSaveFile(previous, 'before-import-backup');
+      installSave(imported);
+      if (!saveLocal(true)) {
+        installSave(previous);
+        saveLocal();
+        return toast('导入失败', '新存档无法写入本机，已恢复导入前进度。');
+      }
+      renderActive(true);
+      toast('存档已导入', '当前离线进度已替换。');
+    });
+}
+
+$('#saveExportBtn').addEventListener('click', () => exportCurrentSave());
+$('#saveImportBtn').addEventListener('click', () => {
+  if (!WORLD_CONFIG) $('#saveImportFile').click();
+});
+$('#saveImportFile').addEventListener('change', event => {
+  const file = event.currentTarget.files?.[0];
+  event.currentTarget.value = '';
+  if (file) void importOfflineSave(file);
+});
 
 /* =================== BINDINGS =================== */
 function on(sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); }
