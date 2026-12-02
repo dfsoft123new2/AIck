@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-hBp5xmEUfQ8NGDRYlN4brCmzuIP8/SOCq2H2uKT1qfM='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-0Tow/eTy/8V+1QfBsZ4Y8QdRTspSr92A466PN1BMPF4='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4043,7 +4043,7 @@ function drawSlot(m, v) {
 }
 function rollEpsilonModel() {
   const max = epsilonUnlockedMax(), roll = Math.random();
-  let remaining = 10 ** -max;
+  let remaining = (1 - 10 ** -max) / 9;
   const baseChance = (8 + remaining) / 9;
   if (roll < baseChance) return {model:epsilonModel(0),chance:baseChance};
   let tail = 1 - roll;
@@ -6708,7 +6708,7 @@ function afterPull(res, auto, p, originEl, paced = false, hits = null, count = r
       if (r.leak) continue;
       if (auto && !((r.isNew && r.t >= 3) || r.t >= 6 || (r.v === 3 && r.t >= 3) || r.v === ULTRA_VARIANT)) continue;
       if (paced && now < nextFastNotice) break;
-      const m = MODEL_BY_ID[r.id];
+      const m = modelById(r.id);
       if (r.isNew && r.t >= 2) toast('新模型入库', `${TIERS[r.t].id} ${m.n}${r.v ? ' · ' + VARIANTS[r.v].name : ''}`, 'newCard');
       else if (r.t >= 5 || r.v >= 2) toast((r.v ? VARIANTS[r.v].name + '版 ' : '') + m.n, `${TIERS[r.t].id} · 数量 ×${fmt(r.n)}`, 'rareCard');
       if (paced) nextFastNotice = now + 150;
@@ -7064,9 +7064,11 @@ function renderModels() {
   }
   let list = MODELS.filter(owned).filter(m => vaultLab === 'all' || m.lab === vaultLab);
   list.push(...hidden.filter(m => vaultLab === 'all' || m.lab === vaultLab));
+  list.push(...epsilonModels().filter(m => owned(m) && (vaultLab === 'all' || m.lab === vaultLab)));
   if (variant !== null) list = list.filter(m => modelInventory(m)[variant] > 0);
   const prod = production(), mul = globalMul();
-  const output = m => (m === LEAK_MODEL ? S.leaks * prod.best : isHiddenCard(m.id) ? hiddenCardBase(m) : prod.amounts[m.idx-1]) * mul;
+  const output = m => (m === LEAK_MODEL ? S.leaks * prod.best : isHiddenCard(m.id) ? hiddenCardBase(m) :
+    m.epsilonIndex !== undefined ? rawUnits(modelInventory(m)) * modelBase(m) * trainMul(m.id) : prod.amounts[m.idx-1]) * mul;
   const countFor = c => variant === null ? total(c) : c[variant];
   if (vaultSort === 'out') list.sort((a, b) => output(b) - output(a));
   else if (vaultSort === 'tier') list.sort((a, b) => b.t - a.t || bestVar(modelInventory(b)) - bestVar(modelInventory(a)));
