@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-xKzW/aZghhQaCiGbxUq4helsHOkeZFoduoP+dXmJXCg='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-OwYWLnMnmuF37IfZrqZTS64bobxTM2FcRuRQwHXbSTo='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4606,7 +4606,7 @@ const advanceAutoPull = (dt, background = document.hidden) => {
 /* =================== SAVE =================== */
 function saveLocal(requireStorage = false) {
   if ((typeof moderation !== 'undefined' && moderation.level === 2) ||
-      (typeof accountPaused === 'function' && accountPaused() && !account.uid)) return '';
+      (typeof accountPaused === 'function' && accountPaused() && !account.uid && !account.pending)) return '';
   S.lastSave = Date.now();
   const json = JSON.stringify(S);
   const stored = lsSet(typeof activeSaveKey === 'function' ? activeSaveKey() : SAVE_KEY, json);
@@ -8254,7 +8254,10 @@ const accountVerifiedKey = uid => `${ACCOUNT_KEY}:${uid}:verified-at`;
 const account = {available:false, usernameReady:false, uid:null, session:null, revision:0, loginName:'', savedAt:null,
   pending:!!WORLD_CONFIG && !!lsGet(ACCOUNT_KEY), working:false, blocked:'', expiredUid:null, verifiedAt:0, next:0, flight:null};
 const accountPaused = () => account.pending || account.working || !!account.blocked;
-const activeSaveKey = () => account.uid ? `${ACCOUNT_KEY}:${account.uid}` : SAVE_KEY;
+const activeSaveKey = () => {
+  const uid = account.uid || (account.pending ? lsGet(ACCOUNT_KEY) : null);
+  return uid ? `${ACCOUNT_KEY}:${uid}` : SAVE_KEY;
+};
 const accountClient = () => cloud.board?.client;
 const accountCall = async (p_action, args = {}, client = accountClient()) => unwrap(await client.rpc('frontier_account',{p_action,...args}));
 const accountStale = error => ['FRONTIER_ACCOUNT_REPLACED','FRONTIER_ACCOUNT_RELOGIN','FRONTIER_ACCOUNT_SESSION'].includes(error?.message);
@@ -8446,7 +8449,9 @@ async function accountIdentity(session) {
   try {
     let data = await accountCall('resume');
     data = await restoreLocalAccountSave(user,data);
+    if (data.restored_local) data = {...data,save:cloudSaveSnapshot(S)};
     installAccountSession(user,data);
+    if (data.restored_local) queueMicrotask(() => syncAccount(true));
     return true;
   } catch (error) {
     accountFault(error);
@@ -11032,7 +11037,10 @@ function renderAccountPanel() {
   $('#accountPref').hidden = !WORLD_CONFIG;
   if (!WORLD_CONFIG) return;
   const guest = !account.uid, registration = currentRegistration(), ready = account.available && !account.pending;
-  $('#accountSummary').textContent = account.blocked || (account.pending ? '正在读取云存档…' : guest ?
+  const pendingText = navigator.onLine === false || cloud.status === 'warn'
+    ? '云端暂不可用 · 本地进度继续运行，正在重连'
+    : cloud.status === 'retrying' ? '云端重连中 · 本地进度继续运行' : '正在读取云存档…';
+  $('#accountSummary').textContent = account.blocked || (account.pending ? pendingText : guest ?
     (registration ? '游客档 · 注册待完成' : ready ? '游客档 · 保存在本浏览器' : '游客档 · 云存档未连接') :
     `${account.loginName} · ${account.savedAt ? `上次同步 ${new Date(account.savedAt).toLocaleTimeString('zh-CN')}` : '等待首次同步'}`);
   $('#accountRegister').textContent = registration ? '继续注册' : '注册账号';
@@ -11710,6 +11718,14 @@ function advanceSimulation(now, dt, elapsed, background, frozen) {
   advanceNews(now, !document.hidden);
   if (now - lastAch > 1000) { lastAch = now; checkAch(); if (!document.hidden) { renderNews(); updateTimers(); } }
 }
+function advancePendingAccount(dt, now) {
+  if (dt > 60) {
+    applyOffline(now - dt * 1000);
+    return;
+  }
+  lastYield = computeYield();
+  addTokens(lastYield * dt);
+}
 function tick(resuming = false) {
   if (simulationFrozen && !resuming) return;
   const frozen = simulationFrozen, background = !!(simulationWasHidden || document.hidden);
@@ -11719,8 +11735,15 @@ function tick(resuming = false) {
   lastT = now; lastSimulationTime = elapsed;
   if (!Number.isFinite(dt) || dt <= 0) return;
   checkWorldEventContext();
-  if (moderation.booting || moderation.level === 2 || accountPaused()) {
+  if (moderation.level === 2 || account.working || account.blocked) {
     if (elapsed - lastCloudTick > 1000) { lastCloudTick = elapsed; cloudTick(false); }
+    return;
+  }
+  if (moderation.booting || account.pending) {
+    advancePendingAccount(dt,now);
+    if (elapsed - lastLocalSave > 5000) { lastLocalSave = elapsed; saveLocal(); }
+    if (elapsed - lastCloudTick > 1000) { lastCloudTick = elapsed; cloudTick(false); }
+    if (!document.hidden) renderHUD();
     return;
   }
   advanceSimulation(now, dt, elapsed, background, frozen);
@@ -11766,7 +11789,15 @@ function init() {
   initAdminCard();
   $('.shell').inert = moderation.booting;
   continueLocalSaveAfterCutover();
-  const local = account.pending ? null : loadLocal();
+  let local;
+  if (account.pending) {
+    local = defaultState();
+    const pendingUid = lsGet(ACCOUNT_KEY);
+    try {
+      const raw = pendingUid && lsGet(`${ACCOUNT_KEY}:${pendingUid}`);
+      if (raw) local = parseSave(raw);
+    } catch { /* Keep the default state if the cached account save is unreadable. */ }
+  } else local = loadLocal();
   if (local) {
     S = local;
     if (moderation.booting) moderation.offlineFrom = S.lastSave;
