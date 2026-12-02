@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-KkBafZzT9a0/ZT/uMWyCwSHHBr37l5JaCV1DsPefMKU='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-GSzxni3aRTuA4MvR+4VdnHD2mlPwDEuOx3d68g1RRGo='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4500,7 +4500,7 @@ function officialPullRate(event) {
   const now = Date.now();
   let boost = eventMultiplier('speed', event);
   for (const b of buffs) if (b.type === 'rush' && b.until > now) boost *= b.mul;
-  return OFFICIAL_DRAW_RATE * Math.max(1, boost);
+  return OFFICIAL_DRAW_RATE * (1 + 0.1 * (S.up?.tokenSpeed || 0)) * Math.max(1, boost);
 }
 function refreshOfficialCredit(rate) {
   if (officialCreditRate !== rate) { officialAcc = 0; officialCreditRate = rate; }
