@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-Wkkb6XOj0wcWvyMmuByWkw18ysygo04gV8Ab0USvCV4='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-/Cf6CuoL1KW4WwBAigsoUEZj2Kf/rqveeLHXJUzSGiM='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,6 +362,11 @@ button.card { transition: transform .12s; }
 .card.t-Q { --tc:#8dfff3; --rim:#ef577a; --plate:#100e1d; }
 .card.t-BANG { --tc:#ffbf95; --rim:#df5f48; --plate:#231218; }
 .card.t-CAUSAL { --tc:#b0f8e8; --rim:#50b8a7; --plate:#0b282d; }
+.card.t-EPSILON { --tc:#ffd097; --rim:#74d9bd; --plate:#0b211a; background:var(--plate); border-color:var(--rim); }
+.card.t-EPSILON .body { background:linear-gradient(118deg,#07110e 22%,var(--plate)); border-top:1px solid var(--rim); }
+.card.t-EPSILON .nm { color:#fff8e8; }
+.card.t-EPSILON .cd { color:var(--tc); }
+.card.t-EPSILON .tier { background:#09120f; color:var(--tc); box-shadow:inset 0 0 0 1px var(--rim); }
 .card.t-GENESIS { --tc:#ffe2ac; --rim:#d99c6c; --plate:#2c1729; }
 .card:is(.t-CAUSAL,.t-GENESIS) { background:var(--plate); border-color:var(--rim); }
 .card:is(.t-CAUSAL,.t-GENESIS) .body { background:linear-gradient(119deg,#080d13 28%,var(--plate)); border-top:1px solid var(--rim); }
@@ -591,6 +596,10 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .dex-row:hover { border-color: var(--line-2); }
 .dex-row .ic { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: #0E1A18; }
 .dex-row .ic img { width: 100%; height: 100%; display: block; }
+.ordinal-dex-mark { display:grid; place-items:center; width:34px; height:34px; border:1px solid #a86636; border-radius:7px; color:#ffd097; font-family:var(--font-num); font-size:20px; font-weight:700; }
+.dex-row .ordinal-dex-thumb { display:flex; align-items:center; justify-content:center; gap:1px; color:#ffd097; border:1px solid #a86636; background:radial-gradient(circle at 50% 42%,#365849 0,#142a24 56%,#0b1714 100%); font-family:var(--font-num); font-size:21px; font-weight:700; }
+.ordinal-dex-thumb sub { align-self:center; margin-top:11px; font-size:10px; line-height:1; }
+.ordinal-dex-note { margin:8px 0 2px; }
 .dex-row .ic.off { filter: grayscale(1); opacity: .35; }
 .dex-row .t1 { font-size: 13px; font-weight: 700; line-height: 1.3; display: flex; gap: 6px; align-items: center; min-width: 0; }
 .dex-row .t1 span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1288,6 +1297,32 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
   63% { opacity:1; transform:translateY(-3px) scale(1.017); }
   100% { opacity:1; transform:none; }
 }
+.cine[data-scene=ordinal-boundary] {
+  --cine-card:min(238px,60vw,37dvh);
+  --cine-stage:min(1320px,max(136vw,620px),155dvh);
+  --cine-entry:ordinal-seat;
+  --cine-entry-time:.68s;
+  background:radial-gradient(ellipse at 50% 43%,#102635 0,#09111c 48%,#04070c 86%);
+}
+.cine[data-scene=ordinal-boundary] .title { color:#e8fff8; text-shadow:0 3px 18px #12685c,0 3px 16px #03070c; }
+.cine[data-scene=ordinal-boundary] .sub { color:#c7e6e5; }
+.sc-ordinal-field { opacity:.22; animation:ordinal-field .8s ease-out both; }
+.sc-ordinal-ladder { opacity:0; }
+.sc-ordinal-left { animation:ordinal-converge 1.12s cubic-bezier(.2,.72,.26,1) both; }
+.sc-ordinal-right { animation:ordinal-converge-right 1.12s cubic-bezier(.2,.72,.26,1) both; }
+.sc-ordinal-loops { opacity:0; animation:ordinal-loop 1s .12s ease-out both; }
+.sc-ordinal-gate { opacity:0; animation:ordinal-gate 1.12s .44s cubic-bezier(.16,1,.3,1) both; }
+.sc-ordinal-flash { opacity:0; animation:ordinal-flash .5s .82s ease-out both; }
+@keyframes ordinal-field { from { opacity:0; } to { opacity:.22; } }
+@keyframes ordinal-converge { 0% { opacity:0; transform:translateX(-112px) scale(.94); } 29% { opacity:.84; } 76% { opacity:.93; transform:translateX(-9px); } 100% { opacity:0; transform:translateX(18px) scaleX(.92); } }
+@keyframes ordinal-converge-right { 0% { opacity:0; transform:translateX(112px) scale(.94); } 29% { opacity:.84; } 76% { opacity:.93; transform:translateX(9px); } 100% { opacity:0; transform:translateX(-18px) scaleX(.92); } }
+@keyframes ordinal-loop { 0% { opacity:0; transform:scale(1.32) rotate(-22deg); } 46% { opacity:.76; } 100% { opacity:.43; transform:scale(1) rotate(0); } }
+@keyframes ordinal-gate { 0% { opacity:0; transform:scale(.28,.8); } 48% { opacity:.95; transform:scale(1.08); } 70% { opacity:1; transform:scale(.97); } 100% { opacity:.66; transform:scale(1); } }
+@keyframes ordinal-flash { 0% { opacity:0; transform:scaleX(.08); } 24% { opacity:.95; } 100% { opacity:0; transform:scaleX(1.18); } }
+@keyframes ordinal-seat { 0% { opacity:0; transform:scale(.72); clip-path:inset(45% 0); filter:brightness(1.8); } 54% { opacity:1; clip-path:inset(0); } 76% { filter:brightness(1.35); } 100% { opacity:1; transform:none; clip-path:inset(-12%); filter:none; } }
+.cine[data-static][data-scene=ordinal-boundary] .sc-ordinal-gate { opacity:.78; }
+.cine[data-static][data-scene=ordinal-boundary] .sc-ordinal-loops { opacity:.48; }
+.cine[data-static][data-scene=ordinal-boundary] :is(.sc-ordinal-left,.sc-ordinal-right,.sc-ordinal-flash) { display:none; }
 .cine[data-scene=genesis-collapse] {
   --cine-card: min(228px, 60vw, 37dvh);
   --cine-stage: clamp(670px, 110vw, 1150px);
@@ -1867,7 +1902,6 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
       <button class="hud-chip" id="hudMulBtn" title="查看全部倍率">倍率 <b id="hudMul">×1</b></button>
       <div class="buffs" id="hudBuffs"></div>
       <button class="hud-chip hud-event" id="worldEventBadge" type="button" aria-haspopup="dialog" hidden><b>全服活动</b><span id="worldEventBadgeTitle"></span><span class="num" id="worldEventBadgeTime"></span></button>
-      <button class="hud-chip hud-event" id="personalHotspotBadge" type="button" aria-haspopup="dialog" hidden><b>个人热点</b><span></span><span class="num"></span></button>
       <span class="hud-spacer"></span>
       <div class="news-slot hidden" id="newsSlot">
         <button class="news-pill" id="newsPill" aria-describedby="newsTip"><span class="tag">热点</span><span id="newsText"></span></button>
@@ -1989,6 +2023,7 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
             </div>
           </div>
           <div id="dexLabGroups"></div>
+          <div id="dexOrdinal" class="lab-block" hidden></div>
           <div id="dexHidden" class="lab-block" hidden></div>
           <p class="note" id="dexEmpty" hidden>没有这个稀有度的模型。</p>
         </div>
@@ -2437,12 +2472,16 @@ const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, 
 // Rarity N–LR comes from a three-part score (see TIER_CUTS below). MR, Ω and ℵ are categories.
 const EXCLAMATION_TIER = 10;
 const OMEGA_TIER = 11;
+const EPSILON_TIER = 12;
+const ORDINAL_ENGINE_ENABLED = false;
 const HIDDEN_CARD = Object.freeze({id:'admin-nullpoint', n:'??!!', c:'零点奇异', t:OMEGA_TIER + 1,
   base:1e20, lab:'horizon', s:'all', d:'事件视界闭合后留下的最后一道回波。'});
 const VOID_CARD = Object.freeze({id:'void-genesis', n:'Ω', c:'虚空创世', t:OMEGA_TIER + 2,
   base:1e22, lab:'horizon', s:'all', d:'星图坍缩成一点。第一颗新星亮起时，旧宇宙已没有坐标。'});
 const FINALE_HIDDEN = Object.freeze({id:'finale-silence', n:'万法归寂', c:'末序零律', t:OMEGA_TIER + 2,
   base:1e24, lab:'horizon', s:'all', d:'当最后一条定律也熄灭，只有它仍在执行。'});
+const ORDINAL_HIDDEN = Object.freeze({id:'ordinal-omega1ck', n:'ω₁^CK', ordinalHTML:'ω<sub>1</sub><sup>CK</sup>', c:'Church–Kleene 序数',
+  t:OMEGA_TIER + 1, base:1e30, lab:'horizon', s:'all', d:'可计算序数的边界。每一条有限程序都只能抵达它之前。'});
 const HORIZON_RELICS = [
   ['零号余烬','电弧种子',1e6,1e7,'第一道电弧烧穿晶圆，在断电后仍然发光。'],
   ['白金脉冲','封存信号',5e6,1e8,'只出现一次的白色脉冲，把八个节点的时钟锁在同一刻。'],
@@ -2458,7 +2497,7 @@ const HORIZON_RELICS = [
   ['终末界碑','边界原点',5e8,1e18,'穿过最后一道视界后，所有坐标同时归零，只剩这座界碑。'],
 ].map(([n,c,odds,base,d],i) => Object.freeze({id:`horizon-relic-${String(i+1).padStart(2,'0')}`,
   n,c,base,d,odds,relic:i+1,t:OMEGA_TIER+1,lab:'horizon',s:'all'}));
-const HIDDEN_MODELS = [...HORIZON_RELICS,HIDDEN_CARD, VOID_CARD, FINALE_HIDDEN];
+const HIDDEN_MODELS = [...HORIZON_RELICS,HIDDEN_CARD, VOID_CARD, FINALE_HIDDEN,...(ORDINAL_ENGINE_ENABLED ? [ORDINAL_HIDDEN] : [])];
 const HIDDEN_BY_ID = new Map(HIDDEN_MODELS.map(m => [m.id,m]));
 const PULLED_HIDDEN_CARD_ID = 'hidden-nullpoint';
 const HIDDEN_CARD_LABEL = '隐藏';
@@ -2474,7 +2513,8 @@ const TIERS = [
   { id: 'ℵ',   name: '超限', base: 5e8, css: 'ALEPH' },
   { id: '?',   name: '未知', base: 1e12, css: 'Q' },
   { id: '!',   name: '越界', base: 1e16, css: 'BANG' },
-  { id: 'ω',   name: '因果', base: 1e19, css: 'CAUSAL' }
+  { id: 'ω',   name: '因果', base: 1e19, css: 'CAUSAL' },
+  ...(ORDINAL_ENGINE_ENABLED ? [{ id: 'ε', name: '序数', base: 1e20, css: 'EPSILON' }] : [])
 ];
 const TIER_HEX = ['#8C9894', '#4CC383', '#4BA2F8', '#A97CFF', '#F2B533', '#FF6A46', '#FF4FD8', '#FFFFFF', '#CDBEFF', '#F2F2F2', '#FFB68A', '#91F2DD', '#FF9B60', '#FFD097'];
 const TIER_RULE = {
@@ -3002,6 +3042,48 @@ for (const m of MODELS) {
 }
 const MODEL_BY_ID = Object.fromEntries(MODELS.map((m, i) => [m.id, Object.assign(m, { idx: i + 1 })]));
 const MODELS_BY_TIER = TIERS.map((_, t) => MODELS.filter(m => m.t === t));
+const EPSILON_MODEL_CACHE = new Map();
+const EPSILON_COUNT_CACHE = new WeakMap();
+const EPSILON_LIST_CACHE = new Map();
+function epsilonModel(index) {
+  if (!ORDINAL_ENGINE_ENABLED || !Number.isSafeInteger(index) || index < 0) return null;
+  if (!EPSILON_MODEL_CACHE.has(index)) {
+    const exponent = Math.min(290, 20 + index);
+    EPSILON_MODEL_CACHE.set(index, Object.freeze({
+      id:`epsilon-${index}`, n:`ε${index}`, ordinal:['ε',String(index)], ordinalSubscript:true,
+      c:`ε${index} · ${index === 0 ? '初始序数' : `第 ${index} 阶`}`, lab:'horizon', t:EPSILON_TIER,
+      s:'all', base:10 ** exponent, epsilonIndex:index, idx:MODELS.length + index + 1,
+      d:`序数引擎中的第 ${index} 阶 ε 卡。基础产出按 10^${index} 垓计算。`
+    }));
+  }
+  return EPSILON_MODEL_CACHE.get(index);
+}
+function epsilonIndexFromId(id) {
+  if (!ORDINAL_ENGINE_ENABLED) return null;
+  const match = typeof id === 'string' && /^epsilon-(0|[1-9]\d*)$/.exec(id);
+  if (!match) return null;
+  const index = Number(match[1]);
+  return Number.isSafeInteger(index) ? index : null;
+}
+function epsilonDistinctCount(cards = S?.cards) {
+  if (!cards || typeof cards !== 'object') return 0;
+  const cached = EPSILON_COUNT_CACHE.get(cards);
+  if (cached !== undefined) return cached;
+  let count = 0;
+  for (const id of Object.keys(cards)) {
+    if (epsilonIndexFromId(id) !== null && Array.isArray(cards[id]) && cards[id].some(n => Number(n) > 0)) count++;
+  }
+  EPSILON_COUNT_CACHE.set(cards,count);
+  return count;
+}
+function noteEpsilonSpeciesAdded(cards) { EPSILON_COUNT_CACHE.set(cards,epsilonDistinctCount(cards) + 1); }
+function epsilonUnlockedMax(cards = S?.cards) { return epsilonDistinctCount(cards) + 2; }
+function epsilonModels(cards = S?.cards) {
+  if (!ORDINAL_ENGINE_ENABLED) return [];
+  const max = epsilonUnlockedMax(cards);
+  if (!EPSILON_LIST_CACHE.has(max)) EPSILON_LIST_CACHE.set(max,Array.from({length:max + 1},(_,index) => epsilonModel(index)));
+  return EPSILON_LIST_CACHE.get(max);
+}
 const LAB_MODELS = {};
 for (const m of MODELS) (LAB_MODELS[m.lab] = LAB_MODELS[m.lab] || []).push(m);
 const UP_LABS = Object.keys(LABS).filter(lab => LABS[lab].no > 0 && LAB_MODELS[lab]?.length);
@@ -3074,7 +3156,8 @@ const PACKS = [
   { id: 15, name: '终焉序列', hw: '事件视界', cost: 5e53, r: [[9,.995],[EXCLAMATION_TIER,.005]], pt: EXCLAMATION_TIER, pn: 10000, noPityNews: true,
     rare: [[OMEGA_TIER,1/50000,'causal-omega'],[OMEGA_TIER,1/500000,'omega-product'],
       [OMEGA_TIER,1/5000000,'omega-finite-power'],[OMEGA_TIER,1/50000000,'omega-self-power'],
-      [OMEGA_TIER,1/500000000,'omega-limit-tower']], hiddenChance:1/5000000000, hiddenModel:FINALE_HIDDEN }
+      [OMEGA_TIER,1/500000000,'omega-limit-tower']], hiddenChance:1/5000000000, hiddenModel:FINALE_HIDDEN },
+  ...(ORDINAL_ENGINE_ENABLED ? [{ id: 16, name: '序数引擎', cost: 5e65, r: [[EPSILON_TIER,1]], hiddenChance:1e-10, hiddenModel:ORDINAL_HIDDEN, ordinal:true }] : [])
 ].map((p,i) => i < HORIZON_RELICS.length ? {...p,hiddenModel:HORIZON_RELICS[i],hiddenChance:1/HORIZON_RELICS[i].odds} : p);
 
 const UPGRADES = [
@@ -3527,6 +3610,7 @@ function sanitizeState(st) {
   delete st.gpuResearchSchema;
   delete st.horizonSchema;
   delete st.finaleSchema;
+  delete st.epsilonSchema;
   st.titlePeakTps = Number.isFinite(st.titlePeakTps) && st.titlePeakTps > 0 ? Math.min(st.titlePeakTps, 1e300) : 0;
   if (!st.tech || typeof st.tech !== 'object' || Array.isArray(st.tech)) st.tech = defaultState().tech;
   st.tech.eventDuration = Math.max(0, Math.min(5, Math.floor(Number(st.tech.eventDuration) || 0)));
@@ -3543,7 +3627,9 @@ function sanitizeState(st) {
   const clean = {};
   for (const [id, arr] of Object.entries(st.cards || {})) {
     const hidden = id !== HIDDEN_CARD.id && isHiddenCard(id);
-    if ((!Object.hasOwn(MODEL_BY_ID,id) && !hidden) || !Array.isArray(arr)) continue;
+    const epsilon = epsilonIndexFromId(id);
+    if ((!Object.hasOwn(MODEL_BY_ID,id) && !hidden && epsilon === null) || !Array.isArray(arr)) continue;
+    if (epsilon !== null && epsilon > epsilonDistinctCount(st.cards) + 2) continue;
     const counts = VARIANTS.map((_,i) => hidden
       ? (Number.isSafeInteger(arr[i]) && arr[i] > 0 ? arr[i] : 0)
       : Math.max(0, Number(arr[i]) || 0));
@@ -3576,7 +3662,7 @@ function sanitizeState(st) {
   st.hiddenCard = copies?.some(Boolean) ? {copies, level:Number.isInteger(hidden.level) && hidden.level >= 0 && hidden.level <= 900 ? hidden.level : 0} : null;
   if (st.hiddenCard && Number.isSafeInteger(hidden.gifted) && hidden.gifted > 0) st.hiddenCard.gifted = Math.min(total(copies),hidden.gifted);
   if (st.sig && !Object.hasOwn(MODEL_BY_ID,st.sig) && !(st.sig === HIDDEN_CARD.id && (st.adminCardProgress || st.hiddenCard))
-    && !clean[st.sig]) st.sig = null;
+    && epsilonIndexFromId(st.sig) === null && !clean[st.sig]) st.sig = null;
   if (typeof st.name !== 'string' || !st.name.trim()) st.name = randomLabName();
   st.name = st.name.slice(0, 16);
   return st;
@@ -3611,8 +3697,8 @@ const WORLD_EVENT_EFFECTS = Object.freeze({
 });
 const EVENT_LEAK_CAP = .1;
 const PERSONAL_HOTSPOT_EFFECTS = Object.freeze({
-  income:{label:'全局产出',min:.1,max:100,step:.01,example:7},
-  labIncome:{label:'模型基础产出',min:.1,max:100,step:.01,example:15},
+  income:{label:'全部模型产出',min:.1,max:100,step:.01,example:7},
+  labIncome:{label:'模型产出',min:.1,max:100,step:.01,example:15},
   training:{label:'微调费用',min:.01,max:20,step:.01,example:.4},
   leakOdds:{label:'权重泄露概率',min:.1,max:100,step:.01,example:5},
   speed:{...WORLD_EVENT_EFFECTS.speed,max:100},
@@ -3628,8 +3714,8 @@ const NEWS_HOTSPOT_EFFECTS = Object.freeze({
 const PERSONAL_HOTSPOT_MINUTES = 1440;
 const worldEventClock = performance.now.bind(performance);
 const WORLD_EVENT_POLL_MS = 8000, WORLD_EVENT_LEASE_MS = 60000;
-let worldEvent = null, personalHotspot = null, displayedWorldEventId = null;
-let gameplayWorld = null, gameplayPersonal = null, gameplayCombined = null;
+let worldEvent = null, personalHotspots = [], displayedWorldEventId = null;
+let gameplayKey = '', gameplayCombined = null;
 
 function validWorldEventEffect(key, value, specs = WORLD_EVENT_EFFECTS) {
   if (!Object.hasOwn(specs,key)) return false;
@@ -3640,31 +3726,36 @@ function validWorldEventEffect(key, value, specs = WORLD_EVENT_EFFECTS) {
 function activeWorldEvent(at = null) {
   return worldEvent && (at ?? worldEventClock()) < worldEvent.until ? worldEvent : null;
 }
-function activePersonalHotspot(at = worldEventClock()) {
-  return personalHotspot && at < personalHotspot.until ? personalHotspot : null;
-}
+function activePersonalHotspots(at = worldEventClock()) { return personalHotspots.filter(event => at < event.until); }
+function activePersonalHotspot(at = worldEventClock()) { return activePersonalHotspots(at)[0] ?? null; }
 function activeGameplayEvent(at = worldEventClock()) {
-  const world = activeWorldEvent(at), personal = activePersonalHotspot(at);
-  if (!world || !personal) return world || personal;
-  if (world !== gameplayWorld || personal !== gameplayPersonal) {
-    gameplayWorld = world; gameplayPersonal = personal;
-    const effects = {...world.effects};
-    for (const [key,value] of Object.entries(personal.effects)) effects[key] = (effects[key] ?? 1)*value;
-    gameplayCombined = {id:`${world.id}:${personal.id}`,since:Math.max(world.since,personal.since),effects};
+  const world = activeWorldEvent(at), personal = activePersonalHotspots(at), active = [...(world ? [world] : []),...personal];
+  if (!active.length) { gameplayKey = ''; gameplayCombined = null; return null; }
+  const key = active.map(event => event.id).join(':');
+  if (key !== gameplayKey) {
+    gameplayKey = key;
+    const effects = {};
+    for (const event of active) for (const [name,value] of Object.entries(event.effects)) {
+      effects[name] = name === 'batch' ? Math.min(1000,(effects[name] ?? 1)*value) : (effects[name] ?? 1)*value;
+    }
+    gameplayCombined = {id:key,since:Math.max(...active.map(event => event.since)),effects};
   }
   return gameplayCombined;
 }
 function eventMultiplier(key, event = activeGameplayEvent()) { return event?.effects[key] ?? 1; }
 
 function eventTokenCredit(base, dt, at = worldEventClock()) {
-  const world = worldEvent?.effects.tokens ? worldEvent : null;
-  const personal = personalHotspot?.effects.tokens ? personalHotspot : null;
-  if (!world && !personal) return base*dt;
+  const active = [worldEvent,...personalHotspots].filter(event => event?.effects.tokens && event.until > at-dt*1000 && event.since < at);
+  if (!active.length) return base*dt;
   const from = at-dt*1000;
-  const seconds = (since,until) => Math.max(0,Math.min(at,until)-Math.max(from,since))/1000;
-  const w = world ? world.effects.tokens-1 : 0, p = personal ? personal.effects.tokens-1 : 0;
-  const overlap = world && personal ? seconds(Math.max(world.since,personal.since),Math.min(world.until,personal.until)) : 0;
-  return base*(dt+(world ? seconds(world.since,world.until)*w : 0)+(personal ? seconds(personal.since,personal.until)*p : 0)+overlap*w*p);
+  const edges = [...new Set([from,at,...active.flatMap(event => [Math.max(from,event.since),Math.min(at,event.until)])])].sort((a,b) => a-b);
+  let credited = 0;
+  for (let i=1;i<edges.length;i++) {
+    const start = edges[i-1], end = edges[i], middle = (start+end)/2;
+    const factor = active.reduce((product,event) => middle >= event.since && middle < event.until ? product*event.effects.tokens : product,1);
+    credited += (end-start)/1000*factor;
+  }
+  return base*credited;
 }
 function refreshWorldEvent() {
   const id = activeGameplayEvent()?.id ?? null;
@@ -3676,6 +3767,21 @@ function refreshWorldEvent() {
   markDirty('pull','models','research','bench','world','hud');
 }
 function decodeWorldEventReply(payload, sentAt, at, personal, previous = null) {
+  if (personal) {
+    const raw = Array.isArray(payload?.events) ? payload.events : payload?.event ? [payload.event] : [];
+    if (raw.length > 10) return undefined;
+    const old = new Map((Array.isArray(previous) ? previous : previous ? [previous] : []).map(event => [event.id,event]));
+    const decoded = raw.map(event => {
+      if (!event || typeof event.id !== 'string' || typeof event.title !== 'string' || !event.effects || typeof event.effects !== 'object' || Array.isArray(event.effects) ||
+          !Number.isFinite(event.remaining_ms) || event.remaining_ms < 0 || event.remaining_ms > PERSONAL_HOTSPOT_MINUTES*60000) return undefined;
+      const pairs = Object.entries(event.effects);
+      if (!pairs.length || !pairs.every(([key,value]) => validWorldEventEffect(key,value,PERSONAL_HOTSPOT_EFFECTS))) return undefined;
+      const expires = sentAt + event.remaining_ms, prior = old.get(event.id);
+      const since = prior && at <= prior.until ? prior.since : at;
+      return {id:event.id,title:event.title,effects:Object.fromEntries(pairs),expires,since,until:Math.min(expires,sentAt+WORLD_EVENT_LEASE_MS)};
+    });
+    return decoded.some(event => event === undefined) ? undefined : decoded;
+  }
   const e = payload?.event;
   if (e === null) return null;
   const specs = personal ? PERSONAL_HOTSPOT_EFFECTS : WORLD_EVENT_EFFECTS;
@@ -3689,9 +3795,9 @@ function decodeWorldEventReply(payload, sentAt, at, personal, previous = null) {
 }
 
 function applyWorldEventReply(payload, sentAt, at = worldEventClock(), personal = false) {
-  const next = decodeWorldEventReply(payload,sentAt,at,personal,personal ? personalHotspot : worldEvent);
+  const next = decodeWorldEventReply(payload,sentAt,at,personal,personal ? personalHotspots : worldEvent);
   if (next === undefined) return false;
-  if (personal) personalHotspot = next;
+  if (personal) personalHotspots = next;
   else worldEvent = next;
   refreshWorldEvent();
   return true;
@@ -3722,6 +3828,7 @@ function pullCost(p,event = activeGameplayEvent()) { return packCost(p,event) * 
 function pityN(p) { return p.pn ? Math.max(10, Math.round(p.pn * (1 - 0.1 * S.tech.pity))) : 0; }
 function pityProgress(p, goal = pityN(p)) { return Math.min(goal, S.pity[p.id] || 0); }
 function leakChance(p = curPack(), event = activeGameplayEvent()) {
+  if (p.ordinal) return 0;
   const odds = eventMultiplier('odds',event);
   const leakOdds = eventMultiplier('leakOdds',event);
   const available = drawTables.get(p).normalCutoff;
@@ -3789,7 +3896,11 @@ function pickModel(t, up = S.upLab, focus = upChance()) {
 }
 function total(c) { let n = 0; if (c) for (let v = 0; v < VARIANTS.length; v++) n += c[v] ?? 0; return n; }
 function isHiddenCard(id) { return HIDDEN_BY_ID.has(id); }
-function modelById(id) { return Object.hasOwn(MODEL_BY_ID,id) ? MODEL_BY_ID[id] : HIDDEN_BY_ID.get(id) ?? null; }
+function modelById(id) {
+  if (Object.hasOwn(MODEL_BY_ID,id)) return MODEL_BY_ID[id];
+  const epsilon = epsilonIndexFromId(id);
+  return epsilon === null ? HIDDEN_BY_ID.get(id) ?? null : epsilonModel(epsilon);
+}
 function modelBase(m) { return m.base ?? TIERS[m.t].base; }
 function hiddenCardInventory() {
   const pulled = S.hiddenCard?.copies;
@@ -3835,6 +3946,7 @@ function dexInfo() {
 }
 function dexCount() { return dexInfo().n; }
 function hiddenDexCount() { return HIDDEN_MODELS.reduce((n,m) => n + (modelInventory(m)?.filter(c => c > 0).length ?? 0),0); }
+function epsilonDexCount() { return epsilonModels().reduce((n,m) => n + (S.cards[m.id]?.filter(c => c > 0).length ?? 0),0); }
 function trainLv(id) {
   if (id !== HIDDEN_CARD.id) return S.train[id] || 0;
   const granted = typeof adminCardProgressMatches === 'function' && adminCardProgressMatches() ? S.adminCardProgress.level : 0;
@@ -3884,11 +3996,12 @@ function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] >
 function production() {
   let p = caches.production;
   if (!p) {
-    p = caches.production = { sum: 0, best: 0, bestTarget: null, dirty: true,
+    p = caches.production = { sum: 0, epsilonSum: 0, best: 0, bestTarget: null, dirty: true,
       units: new Float64Array(MODELS.length), amounts: new Float64Array(MODELS.length) };
     const consider = (m, c, unit) => {
       if (!total(c)) return;
-      p.amounts[m.idx - 1] = rawUnits(c) * unit;
+      if (m.epsilonIndex === undefined) p.amounts[m.idx - 1] = rawUnits(c) * unit;
+      else p.epsilonSum += rawUnits(c) * unit;
       for (let v = 0; v < VARIANTS.length; v++) {
         if (!(c[v] > 0)) continue;
         const amount = unit * VARIANTS[v].mul;
@@ -3908,17 +4021,22 @@ function production() {
       const c = modelInventory(m);
       if (total(c)) consider(m, c, modelBase(m) * trainMul(m.id));
     }
+    for (const m of epsilonModels()) {
+      const c = S.cards[m.id];
+      if (total(c)) consider(m, c, modelBase(m) * trainMul(m.id));
+    }
   }
   // Sum in catalogue order, exactly like the original. Adding rounded deltas to a
   // lifetime accumulator would eventually drift for large endgame inventories.
   if (p.dirty) {
     let sum = 0; for (let i = 0; i < p.amounts.length; i++) sum += p.amounts[i];
-    p.sum = sum; p.dirty = false;
+    p.sum = sum + p.epsilonSum; p.dirty = false;
   }
   return p;
 }
 function updateDuplicate(m, c) {
   const p = caches.production; if (!p) return;
+  if (m.epsilonIndex !== undefined) { invalidateProduction(); return; }
   const i = m.idx - 1;
   p.amounts[i] = rawUnits(c) * p.units[i]; p.dirty = true;
 }
@@ -3934,7 +4052,7 @@ function computeYield() {
   for (const m of HIDDEN_MODELS) subtotal += hiddenCardBase(m);
   return subtotal * globalMul();
 }
-function modelOut(m) { const c = modelInventory(m); return total(c) ? (isHiddenCard(m.id) ? hiddenCardBase(m) : rawUnits(c) * perCard(m)) * globalMul() * eventMultiplier('tokens') : 0; }
+function modelOut(m) { const c = modelInventory(m); return total(c) ? (isHiddenCard(m.id) ? hiddenCardBase(m) : rawUnits(c) * (m.epsilonIndex !== undefined ? modelBase(m) * trainMul(m.id) : perCard(m))) * globalMul() * eventMultiplier('tokens') : 0; }
 function offlineRate() { return Math.min(1, 0.2 + 0.1 * S.tech.offline); }
 function rebirthCost() { return 1e10 * 12 ** Math.min(14, S.rebirths) * 5 ** Math.max(0, S.rebirths - 14); }
 function rebirthGpu() { return 3 + 2 * S.rebirths; }
@@ -3943,7 +4061,25 @@ function upCost(u) { return u.base * Math.pow(u.g, S.up[u.key]); }
 /* =================== PULL =================== */
 // A slot is used only while settling this synchronous batch. Never retain the previous result list.
 const drawSlots = new Array((MODELS.length + 1 + HIDDEN_MODELS.length) * VARIANTS.length);
-function drawSlot(m, v) { return (m.idx ?? MODELS.length + 1 + HIDDEN_MODELS.indexOf(m)) * VARIANTS.length + v; }
+function drawSlot(m, v) {
+  const index = m.epsilonIndex !== undefined ? MODELS.length + 1 + HIDDEN_MODELS.length + m.epsilonIndex
+    : m.idx ?? MODELS.length + 1 + HIDDEN_MODELS.indexOf(m);
+  return index * VARIANTS.length + v;
+}
+function rollEpsilonModel() {
+  const max = epsilonUnlockedMax(), roll = Math.random();
+  let remaining = 10 ** -max;
+  const baseChance = (8 + remaining) / 9;
+  if (roll < baseChance) return {model:epsilonModel(0),chance:baseChance};
+  let tail = 1 - roll;
+  for (let index = 1; index <= max; index++) {
+    const chance = 10 ** -index;
+    if (tail > (remaining - chance)) return {model:epsilonModel(index),chance};
+    tail -= chance;
+    remaining -= chance;
+  }
+  return {model:epsilonModel(max),chance:10 ** -max};
+}
 let bulkOdds;
 function oddsForUpLab(lab, focus) {
   if (!bulkOdds || bulkOdds.lab !== lab || bulkOdds.focus !== focus) {
@@ -3995,6 +4131,24 @@ const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
         res.push(r); if (compact) drawSlots[0] = r;
       }
       if (compact && isBroadcastHit(leak)) hits.push({leak:true, v:3, hitProb:leak});
+      continue;
+    }
+    if (p.ordinal) {
+      const {model:m,chance} = rollEpsilonModel(), v = rollVariant(variants);
+      const c = cards[m.id] ??= emptyCopies();
+      const isNew = !total(c), isNewVariant = !c[v];
+      if (isNew) noteEpsilonSpeciesAdded(cards);
+      if (isNewVariant) structural = true;
+      c[v] = (c[v] ?? 0) + clone;
+      stats.byTier[EPSILON_TIER]++;
+      if (EPSILON_TIER > stats.maxTier) stats.maxTier = EPSILON_TIER;
+      if (v > stats.maxVar) stats.maxVar = v;
+      const hitProb = hiddenCutoff * chance * variants[v], slot = drawSlot(m,v);
+      if (compact && drawSlots[slot]) drawSlots[slot].n += clone;
+      else {
+        const r = {id:m.id,v,t:EPSILON_TIER,isNew,prob:chance*variants[v],hitProb,n:clone};
+        res.push(r); if (compact) drawSlots[slot] = r;
+      }
       continue;
     }
     // Use the opposite end of the leak roll: neither branch consumes pity.
@@ -4785,6 +4939,102 @@ function tierArt(m) {
     <path d="${outline}" fill="url(#${id}-field)" stroke="url(#${id}-edge)" stroke-width="${t < 3 || leak ? 1 : 1.6}" stroke-opacity=".82"/>
     ${field}<g fill="${edge}" opacity=".64">${points}</g>
     ${leak ? fragment : CARD_INSTRUMENTS[t](id)}${glyphArt}${footer}${statusMark}
+  </svg>`;
+}
+
+const EPSILON_DIGIT_SEGMENTS = {
+  0:['a','b','c','d','e','f'], 1:['b','c'], 2:['a','b','g','e','d'], 3:['a','b','g','c','d'],
+  4:['f','g','b','c'], 5:['a','f','g','c','d'], 6:['a','f','g','e','c','d'],
+  7:['a','b','c'], 8:['a','b','c','d','e','f','g'], 9:['a','b','c','d','f','g']
+};
+const EPSILON_DIGIT_PATHS = {
+  a:'M2 2H8', b:'M9 3V7', c:'M9 9V13', d:'M8 14H2', e:'M1 13V9', f:'M1 7V3', g:'M2 8H8'
+};
+function epsilonNumeral(index) {
+  const digits = String(index), width = 12, start = 80 - (digits.length * width - 2) / 2;
+  return [...digits].map((digit,i) => `<g transform="translate(${start + i * width} 0)" fill="none" stroke="#b9f4e8" stroke-width="1.35" stroke-linecap="square">${(EPSILON_DIGIT_SEGMENTS[digit] || []).map(segment => `<path d="${EPSILON_DIGIT_PATHS[segment]}"/>`).join('')}</g>`).join('');
+}
+function epsilonCardArt(m, skin = 'modern') {
+  const id = `eps-${m.epsilonIndex}`, classic = skin === 'classic';
+  const base = classic ? '#111914' : '#071511', field = classic ? '#193328' : '#0c2921';
+  const mint = classic ? '#82d4b5' : '#9ef6dc', gold = classic ? '#e8c886' : '#f3dda0', ice = '#e8fff8';
+  const frame = classic ? 'M7 7H153V153H7Z M12 12H148V148H12Z' : 'M8 24 24 8h112l16 16v112l-16 16H24L8 136Z M13 27 27 13h106l14 14v106l-14 14H27l-14-14Z';
+  const ticks = Array.from({length:48},(_,i) => {
+    const angle = (Math.PI * 2 * i) / 48, r1 = i % 4 ? 65 : 60, r2 = 69;
+    const x1 = 80 + Math.cos(angle) * r1, y1 = 78 + Math.sin(angle) * r1;
+    const x2 = 80 + Math.cos(angle) * r2, y2 = 78 + Math.sin(angle) * r2;
+    return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 160 160" data-art="epsilon" data-edition="${classic ? 'classic' : 'modern'}" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="${id}-field"><stop stop-color="${field}"/><stop offset=".72" stop-color="${base}"/><stop offset="1" stop-color="#050b09"/></radialGradient>
+      <linearGradient id="${id}-edge" x1="8%" y1="96%" x2="92%" y2="4%"><stop stop-color="${gold}"/><stop offset=".32" stop-color="${mint}"/><stop offset=".68" stop-color="${ice}"/><stop offset="1" stop-color="${gold}"/></linearGradient>
+      <linearGradient id="${id}-core" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${ice}"/><stop offset=".48" stop-color="${mint}"/><stop offset="1" stop-color="${gold}"/></linearGradient>
+    </defs>
+    <path fill="${base}" d="M0 0h160v160H0z"/><path d="${frame}" fill="url(#${id}-field)" stroke="url(#${id}-edge)" stroke-width="1.2"/>
+    <path d="M19 38V27l9-9h22m68 0h22l9 9v11M19 118v15l9 9h22m68 0h22l9-9v-15" fill="none" stroke="${mint}" stroke-width="1.1" opacity=".72"/>
+    <circle cx="80" cy="77" r="53" fill="none" stroke="${mint}" stroke-width=".8" stroke-dasharray="1 4" opacity=".67"/>
+    <circle cx="80" cy="77" r="47" fill="none" stroke="${gold}" stroke-width=".7" stroke-dasharray="28 5 3 7" opacity=".78"/>
+    <g fill="none" stroke="${mint}" stroke-width=".8" opacity=".72">${ticks}</g>
+    <path d="M33 77a47 47 0 0 1 94 0M39 77a41 41 0 0 0 82 0" fill="none" stroke="${gold}" stroke-width=".65" opacity=".75"/>
+    <path d="M80 27v11m0 78v11M27 77h11m84 0h11" stroke="${ice}" stroke-width="1.1" opacity=".82"/>
+    <circle cx="80" cy="77" r="36" fill="${base}" stroke="${gold}" stroke-opacity=".74"/>
+    <circle cx="80" cy="77" r="32" fill="none" stroke="${mint}" stroke-width=".7" stroke-dasharray="1 3" opacity=".84"/>
+    <text x="80" y="105" text-anchor="middle" fill="none" stroke="${mint}" stroke-width="1.1" opacity=".7" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="78" font-style="italic" font-weight="700">ε</text>
+    <text x="80" y="103" text-anchor="middle" fill="url(#${id}-core)" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="78" font-style="italic" font-weight="700">ε</text>
+    <path d="M50 78h12m36 0h12" stroke="${ice}" stroke-width=".8" opacity=".72"/>
+    <circle cx="44" cy="39" r="2.2" fill="${gold}"/><circle cx="116" cy="39" r="2.2" fill="${mint}"/><circle cx="44" cy="114" r="2.2" fill="${mint}"/><circle cx="116" cy="114" r="2.2" fill="${gold}"/>
+    <path d="M30 125h100M37 129h86" stroke="${mint}" stroke-width=".55" opacity=".55"/>
+    <text x="80" y="125" text-anchor="middle" fill="${gold}" font-size="5.4" font-family="monospace" letter-spacing="1.15">ORDINAL INDEX</text>
+    <g transform="translate(0 132)">${epsilonNumeral(m.epsilonIndex)}</g>
+    <path d="M18 49h8m108 0h8M18 105h8m108 0h8" stroke="${gold}" stroke-width="1"/>
+  </svg>`;
+}
+function ordinalHiddenArt(skin = 'modern') {
+  const classic = skin === 'classic', id = 'ord-boundary';
+  const ink = classic ? '#eadfff' : '#edfbff', cyan = classic ? '#a2ffe5' : '#69f5e3';
+  const gold = classic ? '#ffd08e' : '#ffca72', violet = classic ? '#bc91ff' : '#9d8cff';
+  const ground = classic ? '#100b1c' : '#050b15';
+  const ticks = Array.from({length:64},(_,i) => {
+    const a = i * Math.PI / 32, r1 = i % 4 ? 51 : 48, r2 = i % 4 ? 54 : 57;
+    return `<path d="M${(80+Math.cos(a)*r1).toFixed(2)} ${(72+Math.sin(a)*r1).toFixed(2)}L${(80+Math.cos(a)*r2).toFixed(2)} ${(72+Math.sin(a)*r2).toFixed(2)}"/>`;
+  }).join('');
+  const recursion = Array.from({length:16},(_,i) => {
+    const a = i*Math.PI/8, b = a+Math.PI/16, point=(t,r)=>[80+Math.cos(t)*r,72+Math.sin(t)*r];
+    const [x1,y1]=point(a,29),[x2,y2]=point(a,37),[x3,y3]=point(b,i%2?43:41),[x4,y4]=point(a+Math.PI/8,37);
+    return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}L${x4.toFixed(2)} ${y4.toFixed(2)}" fill="none" stroke="${i%4===0?gold:cyan}" stroke-width="${i%4===0?1:.62}"/><circle cx="${x3.toFixed(2)}" cy="${y3.toFixed(2)}" r=".72" fill="${ink}"/>`;
+  }).join('');
+  const corners = [[20,23],[140,23],[20,121],[140,121]].map(([x,y],i)=>`<path d="M${x} ${y-6}l2 4 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="${i%2?cyan:gold}"/><circle cx="${x}" cy="${y}" r=".85" fill="#fff"/>`).join('');
+  return `<svg viewBox="0 0 160 160" data-art="ordinal-hidden" data-edition="${classic?'classic':'modern'}" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="${id}-field" cx="50%" cy="43%" r="70%"><stop stop-color="${classic?'#302047':'#173348'}"/><stop offset=".48" stop-color="${ground}"/><stop offset="1" stop-color="#02050a"/></radialGradient>
+      <radialGradient id="${id}-core" cx="32%" cy="24%"><stop stop-color="#fff"/><stop offset=".2" stop-color="${cyan}"/><stop offset=".55" stop-color="${violet}"/><stop offset=".8" stop-color="${gold}"/><stop offset="1" stop-color="#f9ffff"/></radialGradient>
+      <linearGradient id="${id}-frame" x1="0" y1="1" x2="1" y2="0"><stop stop-color="${cyan}"/><stop offset=".38" stop-color="${violet}"/><stop offset=".7" stop-color="${ink}"/><stop offset="1" stop-color="${gold}"/></linearGradient>
+      <filter id="${id}-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path fill="${ground}" d="M0 0h160v160H0z"/>
+    <path d="M4 27 27 4h106l23 23v106l-23 23H27L4 133Z" fill="url(#${id}-field)" stroke="url(#${id}-frame)" stroke-width="1.6"/>
+    <path d="M10 30 30 10h100l20 20v100l-20 20H30l-20-20Z" fill="none" stroke="${ink}" stroke-width=".5" opacity=".65"/>
+    <path d="M14 34 34 14h92l20 20v78l-20 20H34l-20-20Z" fill="none" stroke="${violet}" stroke-width=".55" stroke-dasharray="1 2"/>
+    ${corners}
+    <path d="M80 16a56 56 0 0 1 56 56M136 72a56 56 0 0 1-56 40M80 112a40 40 0 0 1-40-40M40 72a40 40 0 0 1 40-40" fill="none" stroke="${gold}" stroke-width=".75" stroke-dasharray="18 3 2 4"/>
+    <circle cx="80" cy="72" r="54" fill="none" stroke="${violet}" stroke-width=".7" stroke-dasharray="1 2.5"/>
+    <g fill="none" stroke-linecap="square">${ticks}</g>
+    <circle cx="80" cy="72" r="46" fill="none" stroke="${cyan}" stroke-width=".55" stroke-dasharray=".7 2.2"/>
+    <circle cx="80" cy="72" r="42" fill="none" stroke="${ink}" stroke-width=".65" stroke-dasharray="14 3 1 4"/>
+    ${recursion}
+    <path d="M80 20 87 32 102 24 98 39 115 36 105 50 122 57 106 64 118 78 100 78 103 96 88 87 80 104 72 87 56 97 60 79 41 78 55 64 38 55 57 49 47 34 65 38 62 20 76 30Z" fill="none" stroke="url(#${id}-frame)" stroke-width=".9"/>
+    <path d="M80 29 88 43 104 40 94 54 109 63 92 66 97 83 82 76 73 92 70 74 52 80 62 64 46 54 65 52 64 35 78 45Z" fill="${ground}" stroke="${cyan}" stroke-width="1.15"/>
+    <path d="M80 35 85 49 100 45 91 57 103 64 89 67 93 80 81 74 73 86 70 72 57 76 65 63 53 56 69 55 67 42 79 49Z" fill="none" stroke="${gold}" stroke-width=".8"/>
+    <path d="M80 41 87 52 97 58 88 65 91 75 81 69 72 79 71 67 61 61 72 55Z" fill="url(#${id}-core)" stroke="#fff" stroke-width=".85" filter="url(#${id}-glow)"/>
+    <path d="M80 46 83 56 91 61 82 64 84 72 78 67 71 72 74 64 67 59 76 57Z" fill="${ground}" stroke="#fff" stroke-width=".75"/>
+    <path d="M80 16v10m0 93v7M20 72h10m100 0h10M38 30l8 8m68 68 8 8m0-84-8 8m-68 68-8 8" stroke="${ink}" stroke-width="1"/>
+    <path d="M80 18 77 27l5 8-4 8 5 8-4 9 5 8-4 9 5 8-4 10 5 9-4 8 5 10-3 10" fill="none" stroke="${cyan}" stroke-width="4" opacity=".12"/>
+    <path d="M80 18 77 27l5 8-4 8 5 8-4 9 5 8-4 9 5 8-4 10 5 9-4 8 5 10-3 10" fill="none" stroke="url(#${id}-frame)" stroke-width="1.2"/>
+    <path d="M27 116h106" stroke="${cyan}" stroke-width=".75"/>
+    <text x="80" y="131" text-anchor="middle" fill="${ink}" font-size="13" font-family="Georgia, Cambria, 'Times New Roman', serif" font-weight="700">&#969;&#8321;<tspan baseline-shift="super" font-size="7">CK</tspan></text>
+    <text x="80" y="141" text-anchor="middle" fill="${gold}" font-size="4.2" font-family="monospace" letter-spacing=".5">CHURCH-KLEENE LIMIT</text>
+    <path d="M28 148h25m54 0h25" stroke="${violet}" stroke-width=".55"/>
   </svg>`;
 }
 
@@ -5883,7 +6133,7 @@ function modelNameHTML(m) {
   const exponent = m.ordinal.reduceRight((power, symbol) => esc(symbol) + (power ? `<sup>${power}</sup>` : ''), '');
   return `<span class="ordinal-name" aria-label="${esc(m.n)}">${exponent}</span>`;
 }
-function hasRedesignedArt(m) { return m.t === OMEGA_TIER || m.t === UNKNOWN_TIER; }
+function hasRedesignedArt(m) { return m.t === OMEGA_TIER || m.t === UNKNOWN_TIER || m.t === EPSILON_TIER; }
 const independentArtSkin = m => !!m.relic;
 function artSkinForVariant(m, v) {
   if (finaleProfile(m)) return skinForVariant(0);
@@ -5896,6 +6146,8 @@ function cardArt(m, v = 0, skin = artSkinForVariant(m,v)) {
   if (m.relic) return relicCardArt(m,skin);
   if (m === HIDDEN_CARD) return adminCardArt(v, skin);
   if (m === VOID_CARD) return creationCardArt(m, v, skin);
+  if (m === ORDINAL_HIDDEN) return ordinalHiddenArt(skin);
+  if (m.epsilonIndex !== undefined) return epsilonCardArt(m, skin);
   if (m.t === OMEGA_TIER) return skin === 'classic' ? creationCardArt(m, v, 'modern') : omegaCardArt(v);
   if (m.t === UNKNOWN_TIER && skin === 'modern') return anomalyCardArt();
   return skin === 'classic' ? classicCardArt(m) : tierArt(m);
@@ -6111,6 +6363,24 @@ const UNKNOWN_CINEMATIC = ['unknown-signal', .87, () => {
     + cineLayer('unknown-read','<path d="M-405 0h180l29-22h116l31 22h98l31 22h116l29-22h180" stroke="url(#cine-rail)" stroke-width="3.5"/><path d="M-164-81v-47h55m218 0h55v47m0 162v47h-55m-218 0h-55V81" stroke="var(--cine-foil)" stroke-width="1.8"/>');
 }, ['#1b2226','#bdcdd3','#ffa486']];
 
+const ORDINAL_HIDDEN_CINEMATIC = ['ordinal-boundary', 1.12, () => {
+  const boundary = '<path d="M0-190v380M-16-190h32m-32 380h32" stroke="var(--cine-foil)" stroke-width="2.4"/><path d="M0-164v328" stroke="#fff" stroke-width=".8" opacity=".78"/>';
+  const ladder = (side, color) => `<g transform="scale(${side} 1)" stroke="${color}">
+    <path d="M-398-136h89l46 34h52l53 45h58l52 42h48" stroke-width="3" opacity=".56"/>
+    <path d="M-398-136h89l46 34h52l53 45h58l52 42h48" stroke="url(#cine-rail)" stroke-width="1.2" pathLength="100"/>
+    <path d="M-398 136h89l46-34h52l53-45h58l52-42h48" stroke-width="2" opacity=".4" stroke-dasharray="15 7 2 9"/>
+    <path d="M-337-155v38m55-8v38m55-8v38m55-8v38m55-8v38" stroke-width="1.2" opacity=".72"/>
+    <path d="M-391-164h21m-21 0v21m-7 286h21m-21 0v-21" stroke-width="2.4"/>
+  </g>`;
+  const loops = cineSpokes(16, '<path d="M0-226v15m-5-8h10" stroke-width="1.5"/><circle cy="-208" r="2.2" fill="var(--cine-foil)"/>', 11.25);
+  return cineLayer('ordinal-field', cineStars(78, 617031) + '<path d="M-410-205H410M-410 205H410" stroke-dasharray="1 12" opacity=".4"/>')
+    + cineLayer('ordinal-ladder ordinal-left', ladder(1, 'var(--cine-edge)'))
+    + cineLayer('ordinal-ladder ordinal-right', ladder(-1, 'var(--cine-foil)'))
+    + cineLayer('ordinal-loops', `<circle r="197" stroke="var(--cine-edge)" stroke-width="1.4" stroke-dasharray="2 9"/><circle r="163" stroke="var(--cine-foil)" stroke-dasharray="29 5 2 8" opacity=".76"/>${loops}`)
+    + cineLayer('ordinal-gate', `<path d="M0-137 118 0 0 137-118 0Z" stroke="var(--cine-edge)" stroke-width="2.3"/><path d="M0-108 93 0 0 108-93 0Z" stroke="var(--cine-foil)" stroke-width="1.1" stroke-dasharray="20 5 2 7"/>${boundary}`)
+    + cineLayer('ordinal-flash', '<path d="M-430 0H430" stroke="url(#cine-rail)" stroke-width="9"/><path d="M0-225V225" stroke="#fff" stroke-width="2.5"/>');
+}, ['#0a1421','#84f1df','#ffe3a0']];
+
 const GENESIS_CINEMATIC = ['genesis-collapse', 1.34, () => {
   const hex = 'M0-1 .866-.5 .866.5 0 1-.866.5-.866-.5Z';
   const relic = (s, a, extra = '') => `<path d="${hex}" transform="rotate(${a}) scale(${s})" vector-effect="non-scaling-stroke" ${extra}/>`;
@@ -6197,8 +6467,9 @@ function showCine(r, replayFrom = null, pack = null) {
   const omega = m.t === OMEGA_TIER;
   const finale = finaleProfile(m);
   const creation = omega && !finale ? causalCinematic(artSkinForVariant(m,r.v) === 'modern',ultra) : m === VOID_CARD ? GENESIS_CINEMATIC : null;
-  const feature = !!m.relic || omega || !!finale;
-  const scene = finale ? finaleCinematic(m,finale,ultra) : m.relic ? relicCinematic(m,ultra) : ultra && !omega ? ULTRA_CINEMATIC : creation ?? (r.leak ? LEAK_CINEMATIC
+  const ordinalHidden = m === ORDINAL_HIDDEN;
+  const feature = !!m.relic || omega || !!finale || ordinalHidden;
+  const scene = ordinalHidden ? ORDINAL_HIDDEN_CINEMATIC : finale ? finaleCinematic(m,finale,ultra) : m.relic ? relicCinematic(m,ultra) : ultra && !omega ? ULTRA_CINEMATIC : creation ?? (r.leak ? LEAK_CINEMATIC
     : modern && m.t === UNKNOWN_TIER ? UNKNOWN_CINEMATIC : TIER_CINEMATICS[r.t]);
   const staticScene = !S.set.fx || matchMedia('(prefers-reduced-motion: reduce)').matches;
   clearTimeout(cineCloseTimer);
@@ -6221,7 +6492,7 @@ function showCine(r, replayFrom = null, pack = null) {
   $('#cineKicker').textContent = '';
   $('#cineCard').innerHTML = (scene ? tierCineSVG(scene[0], scene[2]) : '') + cardHTML(m, r.v, { count: r.n, isNew: !replay && r.isNew });
   const title = (r.v && !r.leak ? VARIANTS[r.v].name + '版 ' : '') + m.n;
-  const sub = r.leak ? '它会复制你最强那张卡的产出'
+  const sub = ordinalHidden ? `事件视界 · ${m.c}\n可计算序数的边界` : r.leak ? '它会复制你最强那张卡的产出'
     : m.relic ? `事件视界 · ${m.c}\n基础产出 ${fmt(m.base)} Token/s · 持有产出 ×2`
     : finale || omega ? `事件视界 · ${m.c}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
     : ultra ? `${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[r.t].id} · ${m.c} · 变体倍率 ×${VARIANTS[r.v].mul}`
@@ -6474,8 +6745,13 @@ function afterPull(res, auto, p, originEl, paced = false, hits = null, count = r
 
 // Keep the badge element alive as its countdown changes, including keyboard focus.
 const buffBadges = new Map();
+const personalHotspotBadges = new Map();
 let openBuff = null, buffSerial = 0;
 function buffEffect(b) {
+  if (b.type === 'hotspot') return Object.entries(b.effects).map(([key,value]) => {
+    const spec = PERSONAL_HOTSPOT_EFFECTS[key];
+    return `${spec.label} ${spec.unit ? `${value} ${spec.unit}` : '×'+fmtMul(value)}`;
+  }).join(' · ');
   const mul = '×' + fmtMul(b.mul);
   switch (b.type) {
     case 'luck': return `变体概率加成 ${mul}（思考最高 ${fmtProb(VARIANT_CAPS.thinking)}，满血最高 ${fmtProb(VARIANT_CAPS.fullPower)}）`;
@@ -6531,6 +6807,24 @@ function renderBuffBadges(parent, now) {
     }
   }
 }
+function renderPersonalHotspotBadges(parent, events, now) {
+  const active = new Set(events.map(event => event.id));
+  for (const [id,row] of personalHotspotBadges) if (!active.has(id)) {
+    if (openBuff === row) closeBuffTip();
+    row.wrap.remove(); personalHotspotBadges.delete(id);
+  }
+  for (const event of events) {
+    let row = personalHotspotBadges.get(event.id);
+    if (!row) {
+      row = makeBuffBadge({type:'hotspot',label:event.title,effects:event.effects},parent);
+      personalHotspotBadges.set(event.id,row);
+    }
+    const seconds = Math.max(0,Math.ceil((event.until-now)/1000));
+    if (seconds !== row.seconds) {
+      row.seconds = seconds; row.clock.data = seconds+'s'; row.time.textContent = `剩余 ${seconds} 秒`;
+    }
+  }
+}
 document.addEventListener('pointerdown', e => { if (openBuff && !openBuff.wrap.contains(e.target)) closeBuffTip(); });
 window.addEventListener('resize', positionBuffTip);
 
@@ -6539,14 +6833,17 @@ const dirty = new Set(['pull', 'models', 'dex', 'bench', 'research', 'world', 'f
 function markDirty(...v) { for (const x of v) dirty.add(x); }
 let currentView = 'pull';
 let hud;
-function renderHUD() {
+let lastHudRender = -Infinity;
+function renderHUD(force = false) {
   if (pureMode) return;
+  const now = Date.now();
+  if (!force && now - lastHudRender < 250) return;
+  lastHudRender = now;
   hud ??= Object.fromEntries(['hudTokens','hudRate','hudGpu','hudMul','hudBuffs','dotFeats','dotResearch'].map(id => [id, document.getElementById(id)]));
   textIfChanged(hud.hudTokens, fmt(S.tokens));
   textIfChanged(hud.hudRate, '+' + fmt(lastYield*eventMultiplier('tokens')) + '/s');
   textIfChanged(hud.hudGpu, fmt(S.gpu));
   textIfChanged(hud.hudMul, '×' + fmtMul(globalMul()));
-  const now = Date.now();
   renderBuffBadges(hud.hudBuffs, now);
   renderWorldEvent();
   hud.dotFeats.classList.toggle('hidden', !dailyAvail());
@@ -6608,7 +6905,7 @@ function renderPull() {
       <span class="leds">${Array.from({ length: PACKS.length }, (_, i) => `<i class="${i <= pi ? 'on' : ''}"></i>`).join('')}</span>
       <span class="pname">${esc(p.name)}</span>
       <span class="pcost">${fmt(cost)}</span>
-    <span class="ptop">最高 ${top[2] ? modelNameHTML(MODEL_BY_ID[top[2]]) : TIERS[top[0]].id} ${top[3] ?? fmtProb(top[1])}</span>
+    <span class="ptop">最高 ${top[2] ? modelNameHTML(MODEL_BY_ID[top[2]]) : TIERS[top[0]].id} ${p.ordinal ? '？？？' : top[3] ?? fmtProb(top[1])}</span>
     </button>`;
   }).join('');
   if (focusedPack) packs.querySelector(`[data-pack="${focusedPack}"]`)?.focus({preventScroll:true});
@@ -6622,7 +6919,7 @@ function renderPull() {
   const rates = p.r.slice().reverse();
   if (p.special) rates.unshift([p.special.t, p.special.chance]);
   if (p.rare) rates.unshift(...groupedRareRates(p.rare).reverse());
-  $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr))}</span></div>`).join('');
+  $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.ordinal ? '？？？' : displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr))}</span></div>`).join('');
   if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:8px">有隐藏卡</div>');
   const vp = variantProbs();
   const pn = pityN(p), pc = pityProgress(p, pn);
@@ -6864,7 +7161,7 @@ function openDetail(id, initialVariant) {
         <div class="variant-options" role="group" aria-label="卡片变体">${VARIANTS.map((v,i) =>
           `<button class="variant-choice" type="button" data-variant-choice="${i}" aria-pressed="${i === variant}"><span>${v.name}</span><small>${c[i] > 0 ? '×' + fmt(c[i]) : '未拥有'}</small></button>`).join('')}</div>
         ${replayCardButton}
-      </div>` : cardHTML(m, 0, {locked:true})}
+      </div>` : cardHTML(m, 0, {locked:m.epsilonIndex === undefined})}
       <div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${hidden ? `<span class="tag">${HIDDEN_CARD_LABEL}</span>` : tierTag(m.t)}${specTag(m.s)}${m.st ? statusTag(m.st) : ''}<span class="muted" style="font-size:13px">${esc(LABS[m.lab].name)}</span></div>
         <p class="desc">${esc(m.d)}</p>
@@ -6949,6 +7246,34 @@ function syncHiddenDex() {
   }
   slot.hidden = !rows.length || !!$('#dexTier').value;
 }
+function ordinalDexRows() {
+  return $$('#dexOrdinal .dex-row').map(el => ({el, id:el.dataset.model, tier:TIERS[EPSILON_TIER].id,
+    cells:$$('.cells i',el), mask:dexVariantMask(S.cards[el.dataset.model])}));
+}
+function syncEpsilonDex(force = false) {
+  const slot = $('#dexOrdinal');
+  if (!ORDINAL_ENGINE_ENABLED) { slot.hidden = true; dexGrid.ordinalRows = []; return false; }
+  const models = epsilonModels(), signature = `${models.length}:${epsilonDexCount()}`;
+  let changed = false;
+  if (force || dexGrid.epsilonSignature !== signature) {
+    changed = true;
+    dexGrid.epsilonSignature = signature;
+    slot.innerHTML = `<div class="lab-head"><span class="ordinal-dex-mark" aria-hidden="true">ε</span><span class="name">序数引擎</span><span class="prog">无上限 · 已解锁 ${models.length} 款</span></div><div class="dex-grid">${models.map(m => {
+      const c = S.cards[m.id] || [], mask = dexVariantMask(c);
+      return `<button class="dex-row" data-model="${m.id}" type="button"><span class="ic ordinal-art" aria-hidden="true">${sharedArt(m)}</span><span style="min-width:0"><span class="t1">${tierTag(EPSILON_TIER)}<span>${modelNameHTML(m)}</span></span><span class="cells">${VARIANTS.map((variant,v) => `<i class="c${v}${c[v] > 0 ? ' on' : ''}" title="${variant.name}"></i>`).join('')}</span></span></button>`;
+    }).join('')}</div><p class="note ordinal-dex-note">ε 序数可持续解锁，没有数量上限。</p>`;
+    dexGrid.ordinalRows = ordinalDexRows();
+  } else {
+    for (const row of dexGrid.ordinalRows) {
+      const mask = dexVariantMask(S.cards[row.id]);
+      if (row.mask === mask) continue;
+      row.mask = mask;
+      row.cells.forEach((el,i) => el.classList.toggle('on', !!(mask & (1 << i))));
+    }
+  }
+  slot.hidden = !ORDINAL_ENGINE_ENABLED || (!!$('#dexTier').value && $('#dexTier').value !== TIERS[EPSILON_TIER]?.id);
+  return changed;
+}
 function mountDex() {
   const root = $('#view-dex');
   const labs = $$('.lab-block', $('#dexLabGroups')).map(el => ({ el, rows: $$('.dex-row', el).map(row => ({
@@ -6967,7 +7292,7 @@ function mountDex() {
   }, { rootMargin: '240px' }) : null;
   for (const el of $$('[data-thumb]', root)) { if (observer) observer.observe(el); else paint(el); }
   const minis = $('.lab-minis', root);
-  return { rows, byId: new Map(rows.map(row => [row.id, row])), labs, heads, sets, observer, minis, smallLabs: labs.filter(lab => lab.el.parentElement === minis) };
+  return { rows, byId: new Map(rows.map(row => [row.id, row])), ordinalRows:[], epsilonSignature:'', labs, heads, sets, observer, minis, smallLabs: labs.filter(lab => lab.el.parentElement === minis) };
 }
 function filterDexTier() {
   if (!dexGrid) return;
@@ -6990,12 +7315,24 @@ function filterDexTier() {
     if (icon.hidden !== hide) icon.hidden = hide;
   }
   dexGrid.minis.hidden = dexGrid.smallLabs.every(lab => lab.el.hidden);
-  $('#dexEmpty').hidden = matches > 0;
+  let ordinalMatches = 0;
+  for (const row of dexGrid.ordinalRows) {
+    const show = (!tier || row.tier === tier) && (!hideComplete || row.mask !== DEX_COMPLETE);
+    row.el.hidden = !show;
+    if (show) ordinalMatches++;
+  }
+  $('#dexOrdinal').hidden = !ORDINAL_ENGINE_ENABLED || (!!tier && tier !== TIERS[EPSILON_TIER]?.id);
+  $('#dexEmpty').hidden = matches + ordinalMatches > 0;
   textIfChanged($('#dexEmpty'), hideComplete ? '没有符合条件的未集齐模型。' : '没有这个稀有度的模型。');
-  textIfChanged($('#dexMatchCount'), `显示 ${matches} / ${dexGrid.rows.length} 款`);
+  const epsilonOnly = ORDINAL_ENGINE_ENABLED && tier === TIERS[EPSILON_TIER]?.id;
+  const visible = epsilonOnly ? ordinalMatches : matches + ordinalMatches;
+  const totalRows = epsilonOnly ? dexGrid.ordinalRows.length : dexGrid.rows.length + dexGrid.ordinalRows.length;
+  textIfChanged($('#dexMatchCount'), `显示 ${visible} / ${totalRows} 款${epsilonOnly ? ' · 无上限' : ''}`);
 }
 function syncDex() {
   syncHiddenDex();
+  const epsilonChanged = syncEpsilonDex();
+  if (epsilonChanged) filterDexTier();
   const hidden = hiddenDexCount(), hiddenCount = $('#dexHiddenCount');
   hiddenCount.hidden = !hidden;
   textIfChanged(hiddenCount, hidden ? `${hidden}/${VARIANTS.length * HIDDEN_MODELS.length}` : '');
@@ -7005,7 +7342,7 @@ function syncDex() {
     return;
   }
   dexGrid.snapshot = di;
-  textIfChanged($('#dexCount'), `${di.n}/${MODELS.length * VARIANTS.length}`);
+  textIfChanged($('#dexCount'), `${di.n}/2000+`);
   textIfChanged($('#dexBonus'), '×' + fmtMul(di.mul));
   textIfChanged($('#dexSetBonus'), '×' + fmtMul(si.mul));
   textIfChanged($('#dexSeries .side'), `已完成 ${si.done}/${SERIES.length}，凑齐一组即生效`);
@@ -7033,7 +7370,7 @@ function syncDex() {
 function renderDex() {
   if (dexGrid) { syncDex(); return; }
   const di = dexInfo();
-  $('#dexCount').textContent = `${di.n}/${MODELS.length * VARIANTS.length}`;
+  $('#dexCount').textContent = `${di.n}/2000+`;
   $('#dexBonus').textContent = '×' + fmtMul(di.mul);
   renderTierRules();
   renderSeries();
@@ -7051,6 +7388,7 @@ function renderDex() {
   $('#dexLabGroups').innerHTML = big.map(block).join('') + `<div class="lab-minis">${small.map(block).join('')}</div>`;
   $('#dexTier').append(...TIERS.map(t => new Option(`${t.id} · ${t.name}`, t.id)));
   dexGrid = mountDex();
+  syncEpsilonDex(true);
   syncDex();
 }
 
@@ -7064,7 +7402,7 @@ function renderTierRules() {
   el.dataset.done = '1';
   el.innerHTML = `<div class="panel-h"><h3>定级规则</h3><span class="side">游戏内的主观评分，各项 1–10 分</span></div>
     <p class="note" style="margin:0 0 10px;max-width:72ch">稀有度看三项总分：<b>能力</b>是放在今天看的水平，<b>影响力</b>是对行业和大众的冲击，<b>调用量</b>是巅峰时期的使用规模。所以 ChatGPT、DeepSeek-R1 这样的老模型也能进 LR。点开任意一张卡可以看到它的三项分数。</p>
-    <div class="tier-rules">${TIERS.map((T, t) => `<div class="tr">${tierTag(t)}<span>${T.name}</span><span class="rg num">${t < 6 ? tierRange(t) : t === 6 ? '未公开发布' : t === 7 ? '虚构未来' : t === 8 ? '远未来设想' : '无法定级'}</span><span class="ct num">${MODELS_BY_TIER[t].length} 款</span></div>`).join('')}</div>`;
+    <div class="tier-rules">${TIERS.map((T, t) => `<div class="tr">${tierTag(t)}<span>${T.name}</span><span class="rg num">${t < 6 ? tierRange(t) : t === 6 ? '未公开发布' : t === 7 ? '虚构未来' : t === 8 ? '远未来设想' : '无法定级'}</span><span class="ct num">${t === EPSILON_TIER ? '∞' : MODELS_BY_TIER[t].length} 款</span></div>`).join('')}</div>`;
 }
 function renderSeries() {
   const si = seriesInfo(), boost = seriesBoost();
@@ -7176,7 +7514,9 @@ function renderPrefs() {
     skinPref('普通卡面皮肤', 'cardSkin', 'data-card-skin-opt') +
     skinPref('Ultra 卡面', 'ultraSkin', 'data-ultra-skin-opt') +
     `<div class="pref"><div><div class="n">主题</div><div class="d">默认跟随系统</div></div><div class="seg" id="themeSeg">${[['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']].map(([k, n]) => `<button data-theme-opt="${k}" aria-pressed="${S.set.theme === k}">${n}</button>`).join('')}</div></div>`;
-  $('#saveSide').textContent = '每 5 秒自动保存到本机' + (account.uid ? '，并同步到账号' : '');
+  $('#saveSide').textContent = account.uid
+    ? '本机每 5 秒保存；账号云档每 30 秒同步一次'
+    : '每 5 秒自动保存到本机';
   renderAccountPanel();
 }
 function applyTheme() {
@@ -7739,7 +8079,7 @@ async function boardTick(force = false) {
   } finally { b.busy = false; }
 }
 
-const GPU_BALANCE_BAN_LIMIT = 500000, TOKEN_BALANCE_BAN_LIMIT = 1e80;
+const GPU_BALANCE_BAN_LIMIT = 500000, TOKEN_BALANCE_BAN_LIMIT = 1e100;
 const balanceOverLimit = uid => !verifiedAdmin(uid) && (S.gpu > GPU_BALANCE_BAN_LIMIT || S.tokens > TOKEN_BALANCE_BAN_LIMIT);
 function canReportBalance(b,uid) {
   const report = b.balanceReview;
@@ -8043,10 +8383,14 @@ function installAccountSession(user, data, uploadedGuest = false) {
   const cached = user.id === lsGet(ACCOUNT_KEY) && lsGet(`${ACCOUNT_KEY}:${user.id}:checkpoint`);
   if (!uploadedGuest && cached) try {
     const copy = JSON.parse(cached);
-    // After an offline timeout, a new session may recover its draft if the cloud has not advanced.
-    if ((copy.session === data.session_id || account.expiredUid === user.id) && copy.revision === data.revision) {
+    // A matching acknowledged revision proves this local draft descends from the loaded cloud save.
+    // Session IDs can rotate during reconnects, so they must not discard newer local progress.
+    if (copy.revision === data.revision) {
       const draft = parseSave(lsGet(`${ACCOUNT_KEY}:${user.id}`));
-      if (draft.lastSave >= st.lastSave) Object.assign(st,draft);
+      if (draft.lastSave > st.lastSave) {
+        Object.assign(st,draft);
+        toast('已恢复本机未上传进度', '正在尝试同步到云端');
+      }
     }
   } catch { /* Cloud save remains authoritative if the local cache cannot be read. */ }
   if (readRegistration()?.uid === user.id) lsDel(`${ACCOUNT_KEY}:registration`);
@@ -8872,7 +9216,7 @@ function checkPersonalEventContext(owner) {
   const state = personalEventState;
   if (next !== state.owner) {
     Object.assign(state,{owner:next,revision:state.revision+1,retry:0,poll:null,mutation:null,connection:'idle'});
-    personalHotspot = null;
+    personalHotspots = [];
     refreshWorldEvent();
   }
 }
@@ -8916,10 +9260,10 @@ async function requestPlayerHotspot(player,action,args) {
   const sentAt = worldEventClock();
   const data = unwrap(await b.client.rpc('frontier_admin_personal_hotspot',{p_player:player,p_action:action,...args}));
   if (owner !== checkWorldEventContext() || b !== cloud.board || !canOpenAdminPanel()) throw Error('FRONTIER_PERSONAL_HOTSPOT_UNAVAILABLE');
-  const event = decodeWorldEventReply(data,sentAt,worldEventClock(),true);
-  if (event === undefined) throw Error('FRONTIER_PERSONAL_HOTSPOT_RESPONSE');
+  const events = decodeWorldEventReply(data,sentAt,worldEventClock(),true);
+  if (events === undefined) throw Error('FRONTIER_PERSONAL_HOTSPOT_RESPONSE');
   if (action !== 'status' && player === cloud.uid) void requestPersonalHotspot('status',{},true);
-  return event;
+  return events;
 }
 
 window.addEventListener('offline',checkWorldEventContext);
@@ -9396,7 +9740,7 @@ async function loadAdminDetail() {
     $('#adminComposeTitle').onclick = () => chooseTitleRecipient(id);
     mountAdminProgress($('#adminProgress'),id,current);
     mountAdminDrawStatus($('#adminDrawStatus'),id,current);
-    bindWorldEventAdmin(true,{id,name,current,event:null,connection:'idle',busy:false});
+    bindWorldEventAdmin(true,{id,name,current,events:[],connection:'idle',busy:false});
     renderAdminPlayerControls(id);
     const ban = $('#adminBan'), items = $('#adminItems');
     const field = (form, name) => form.elements.namedItem(name);
@@ -10763,8 +11107,8 @@ for (const [button, target] of [['#accountLogout','#accountSummary'],['#accountG
 }
 renderAccountPanel();
 
-const eventBadge = $('#worldEventBadge'), personalEventBadge = $('#personalHotspotBadge'), eventDetails = $('#worldEventDetails');
-let eventDetailsPersonal = false, paintPlayerHotspot = null;
+const eventBadge = $('#worldEventBadge'), eventDetails = $('#worldEventDetails');
+let paintPlayerHotspot = null;
 const eventSpecs = personal => personal ? PERSONAL_HOTSPOT_EFFECTS : WORLD_EVENT_EFFECTS;
 const eventEffectsLabel = (effects,personal) => Object.entries(eventSpecs(personal)).filter(([key]) => Object.hasOwn(effects,key))
   .map(([key,spec]) => [spec.label,spec.unit ? `${effects[key]} ${spec.unit}` : '×'+effects[key]+(key==='odds' ? '（泄露 ≤ 10%）' : '')]);
@@ -10775,11 +11119,12 @@ function worldEventAdminHTML(personal = false, targeted = false) {
     <div class="event-current">
       <p class="note" data-event-current></p>
       <ul class="event-effect-list" data-event-effects hidden></ul>
+      <label data-stop-picker hidden>结束热点<select class="input" name="stopId"></select></label>
       <button class="btn ghost small" type="button" data-event-stop hidden>提前结束</button>
       ${targeted ? '<button class="btn ghost small" type="button" data-event-refresh>刷新热点</button>' : ''}
     </div>
     <form class="admin-tools event-form">
-      ${targeted ? `<label>热点预设<select class="input" name="preset"><option value="">自定义热点</option>${NEWS.filter(def => def.dur && NEWS_HOTSPOT_EFFECTS[def.type]).map(def => `<option value="${esc(def.type)}">${esc(def.title.replace('{lab}','指定实验室'))}</option>`).join('')}</select></label>` : ''}
+      ${targeted || personal ? `<label>热点预设<select class="input" name="preset"><option value="">自定义热点</option>${NEWS.filter(def => def.dur && NEWS_HOTSPOT_EFFECTS[def.type]).map(def => `<option value="${esc(def.type)}">${esc(def.title.replace('{lab}','指定实验室'))}</option>`).join('')}</select></label>` : ''}
       <label>${personal ? '热点名称' : '活动名称'}<input class="input" name="title" maxlength="40" ${personal ? 'value="个人热点"' : ''} required></label>
       <label>持续时间（分钟）<input class="input" name="minutes" type="number" min="1" max="${personal ? PERSONAL_HOTSPOT_MINUTES : 10080}" step="1" value="${personal ? 15 : 30}" required></label>
       <fieldset class="event-options"><legend>${targeted ? '仅此玩家生效' : personal ? '仅自己生效' : '活动效果'}</legend>
@@ -10795,35 +11140,43 @@ function worldEventAdminHTML(personal = false, targeted = false) {
 }
 
 function paintEventEffectList(list,event,personal = false) {
-  const key = event ? `${personal}:${event.id}` : '';
+  const events = Array.isArray(event) ? event : event ? [event] : [];
+  const key = `${personal}:${events.map(item => `${item.id}:${Math.ceil((item.expires-worldEventClock())/1000)}`).join('|')}`;
   if (list.dataset.event === key) return;
   list.dataset.event = key;
-  list.innerHTML = event ? eventEffectsLabel(event.effects,personal).map(([label,factor]) =>
-    `<li><span>${esc(label)}</span><b class="num">${esc(factor)}</b></li>`).join('') : '';
+  list.innerHTML = events.map(item => `<li><span><b>${esc(item.title)}</b> · 剩余 ${eventCountdown(item)}</span><ul>${
+    eventEffectsLabel(item.effects,personal).map(([label,factor]) => `<li><span>${esc(label)}</span><b class="num">${esc(factor)}</b></li>`).join('')
+  }</ul></li>`).join('');
 }
 
 const eventCountdown = event => fmtDur(Math.ceil((event.expires-worldEventClock())/1000));
 
 function renderWorldEventAdmin(panel,event,personal = false,target = null) {
+  const events = Array.isArray(event) ? event : event ? [event] : [];
   const offline = !navigator.onLine;
-  const form = panel.querySelector('form'), stop = panel.querySelector('[data-event-stop]');
+  const form = panel.querySelector('form'), stop = panel.querySelector('[data-event-stop]'), picker = panel.querySelector('[data-stop-picker]');
   const connection = target ? target.connection : personal ? personalEventState.connection : eventConnection;
   const mutation = target ? target.busy : personal ? personalEventState.mutation : eventMutation;
   const name = personal ? '个人热点' : '全服活动';
   const ready = !offline && connection === 'ready';
-  const state = event ? `进行中：${event.title} · 剩余 ${eventCountdown(event)}` :
+  const state = events.length ? `进行中 ${events.length}/10 项：${events.map(item => item.title).join('、')}` :
     offline ? '未联网' : connection === 'missing' ? `当前服务器尚未启用${name}。` :
     connection === 'denied' ? '当前账号没有管理员权限。' : connection === 'error' ?
       (target ? '暂时无法读取专属热点。' : `暂时无法读取${name}，正在重试。`) :
     ready ? `当前没有${name}` : `正在读取${name}…`;
   textIfChanged(panel.querySelector('[data-event-current]'),state);
   const list = panel.querySelector('[data-event-effects]');
-  list.hidden = stop.hidden = !event;
-  paintEventEffectList(list,event,personal);
-  stop.disabled = !ready || !!mutation;
+  list.hidden = !events.length;
+  paintEventEffectList(list,events,personal || !!target);
+  picker.hidden = stop.hidden = !events.length;
+  const selectedId = picker.querySelector('select').value;
+  picker.querySelector('select').innerHTML = events.map(item => `<option value="${esc(item.id)}">${esc(item.title)} · ${eventCountdown(item)}</option>`).join('');
+  if (events.some(item => item.id === selectedId)) picker.querySelector('select').value = selectedId;
+  stop.disabled = !ready || !!mutation || !events.length;
   const refresh = panel.querySelector('[data-event-refresh]');
   if (refresh) refresh.disabled = offline || !!mutation;
-  const disabled = !ready || !!mutation || !!event;
+  const limit = personal || target ? events.length >= 10 : !!events.length;
+  const disabled = !ready || !!mutation || limit;
   form.elements.title.disabled = form.elements.minutes.disabled = form.querySelector('[type=submit]').disabled = disabled;
   if (form.elements.preset) form.elements.preset.disabled = disabled;
   for (const toggle of form.querySelectorAll('[data-effect]')) {
@@ -10833,38 +11186,35 @@ function renderWorldEventAdmin(panel,event,personal = false,target = null) {
 }
 
 function renderWorldEvent() {
-  const world = activeWorldEvent(), personal = activePersonalHotspot();
+  const world = activeWorldEvent(), personal = activePersonalHotspots();
   const admin = adminDialog.open && $('#adminWorldEvent'), ownAdmin = adminDialog.open && $('#adminPersonalHotspot');
   if (admin?.open) renderWorldEventAdmin(admin,world);
   if (ownAdmin?.open) renderWorldEventAdmin(ownAdmin,personal,true);
   if (adminDialog.open) paintPlayerHotspot?.();
-  for (const [badge,event] of [[eventBadge,world],[personalEventBadge,personal]]) {
-    badge.hidden = !event;
-    if (!event) continue;
-    textIfChanged(badge.children[1],event.title);
-    textIfChanged(badge.children[2],eventCountdown(event));
+  renderPersonalHotspotBadges($('#hudBuffs'),personal,worldEventClock());
+  eventBadge.hidden = !world;
+  if (world) {
+    textIfChanged(eventBadge.children[1],world.title);
+    textIfChanged(eventBadge.children[2],eventCountdown(world));
   }
   if (!eventDetails.open) return;
-  const event = eventDetailsPersonal ? personal : world;
-  if (!event) { eventDetails.close(); return; }
-  textIfChanged($('#worldEventDetailsTitle'),event.title);
-  textIfChanged($('#worldEventDetailsTime'),`${eventDetailsPersonal ? '个人热点' : '全服活动'} · 剩余 ${eventCountdown(event)}`);
-  paintEventEffectList($('#worldEventDetailsEffects'),event,eventDetailsPersonal);
+  if (!world) { eventDetails.close(); return; }
+  textIfChanged($('#worldEventDetailsTitle'),world.title);
+  textIfChanged($('#worldEventDetailsTime'),`全服活动 · 剩余 ${eventCountdown(world)}`);
+  paintEventEffectList($('#worldEventDetailsEffects'),world,false);
 }
-function showEventDetails(personal) {
-  if (!(personal ? activePersonalHotspot() : activeWorldEvent()) || eventDetails.open) return;
-  eventDetailsPersonal = personal;
+function showEventDetails() {
+  if (!activeWorldEvent() || eventDetails.open) return;
   eventDetails.showModal(); renderWorldEvent();
 }
-eventBadge.onclick = () => showEventDetails(false);
-personalEventBadge.onclick = () => showEventDetails(true);
+eventBadge.onclick = showEventDetails;
 
 function bindWorldEventAdmin(personal = false, target = null) {
   const panel = $(target ? '#adminPlayerHotspot' : personal ? '#adminPersonalHotspot' : '#adminWorldEvent'), form = panel.querySelector('form');
   const status = panel.querySelector('[data-event-status]');
   const current = () => !target || (panel.isConnected && target.current());
-  const active = target ? () => target.event?.expires > worldEventClock() ? target.event : null
-    : personal ? activePersonalHotspot : activeWorldEvent;
+  const active = target ? () => target.events
+    : personal ? activePersonalHotspots : activeWorldEvent;
   const mutation = () => target ? target.busy : personal ? personalEventState.mutation : eventMutation;
   const specs = eventSpecs(personal), scope = personal ? '个人热点' : '全服活动';
   let draft = null;
@@ -10872,8 +11222,8 @@ function bindWorldEventAdmin(personal = false, target = null) {
   async function requestTarget(action,args) {
     target.busy = true;
     try {
-      const event = await requestPlayerHotspot(target.id,action,args);
-      if (current()) { target.event = event; target.connection = 'ready'; }
+      const events = await requestPlayerHotspot(target.id,action,args);
+      if (current()) { target.events = events; target.connection = 'ready'; }
     } finally { target.busy = false; }
   }
   async function refreshTarget() {
@@ -10885,7 +11235,7 @@ function bindWorldEventAdmin(personal = false, target = null) {
     try { await pending; }
     catch (error) {
       if (!current()) return;
-      target.event = null;
+      target.events = [];
       target.connection = missingWorldRPC(error) ? 'missing' : error?.code === '42501' ? 'denied' : 'error';
       status.textContent = error?.code === 'PT404' ? '该玩家账号已不存在。' : '';
     } finally { paint(); }
@@ -10902,7 +11252,7 @@ function bindWorldEventAdmin(personal = false, target = null) {
     void pending.then(paint);
   };
   form.oninput = () => { status.textContent = ''; paint(); };
-  if (target) form.elements.preset.onchange = () => {
+  if (form.elements.preset) form.elements.preset.onchange = () => {
     const preset = NEWS.find(def => def.type === form.elements.preset.value);
     if (!preset) return;
     form.elements.title.value = preset.title.replace('{lab}','精选实验室');
@@ -10914,7 +11264,7 @@ function bindWorldEventAdmin(personal = false, target = null) {
       form.elements[key].disabled = !enabled;
       if (enabled) form.elements[key].value = multiplier;
     }
-    status.textContent = '已载入原版热点效果；原版持续时间以秒计，专属热点最短为 1 分钟，可按需调整。';
+    status.textContent = '已载入原版热点名称和效果；持续时间可按需调整。';
     paint();
   };
   async function submit(action,args) {
@@ -10929,7 +11279,8 @@ function bindWorldEventAdmin(personal = false, target = null) {
     } catch (error) {
       if (!current()) return false;
       status.textContent = missingWorldRPC(error) ? `请先安装${scope}的数据库更新。` :
-        error?.message === 'FRONTIER_EVENT_ACTIVE' ? (target ? '该玩家已有热点，请刷新后再结束。' : `已有${scope}在进行，请先结束。`) :
+        error?.message === 'FRONTIER_HOTSPOT_LIMIT' ? '已达到同时生效的 10 项热点上限，请先结束一项。' :
+        error?.message === 'FRONTIER_EVENT_ACTIVE' ? `已有${scope}在进行，请先结束。` :
         error?.message === 'FRONTIER_EVENT_PLAYER_HELD' ? '该玩家当前受限，不能发放热点。' :
         error?.message === 'FRONTIER_EVENT_PLAYER_NOT_FOUND' ? '该玩家账号已不存在。' :
         '未确认提交成功。请检查网络与权限，再重试。';
@@ -10938,7 +11289,8 @@ function bindWorldEventAdmin(personal = false, target = null) {
   }
   form.onsubmit = async e => {
     e.preventDefault();
-    if (!current() || mutation() || active() || !form.reportValidity()) return;
+    const currentEvents = active(), atLimit = Array.isArray(currentEvents) ? currentEvents.length >= 10 : !!currentEvents;
+    if (!current() || mutation() || atLimit || !form.reportValidity()) return;
     const title = form.elements.title.value.trim(), minutes = form.elements.minutes.valueAsNumber;
     if (!title || /[\x00-\x1f\x7f]/.test(title)) { status.textContent = '请输入有效的活动名称。'; return; }
     const effects = {};
@@ -10948,13 +11300,15 @@ function bindWorldEventAdmin(personal = false, target = null) {
       effects[key] = factor;
     }
     if (!Object.keys(effects).length) { status.textContent = '请选择至少一项活动效果。'; return; }
-    if (!window.confirm(`立即${target ? `仅为「${target.name}」开启` : personal ? '仅为自己开启' : '向全服发布'}「${title}」？\n持续 ${minutes} 分钟\n${eventEffectsLabel(effects,personal).map(([label,factor]) => label+' '+factor).join('、')}`)) return;
+    if (!window.confirm(`立即${target ? `仅为「${target.name}」开启` : personal ? '仅为自己开启' : '向全服发布'}「${title}」？\n持续 ${minutes} 分钟\n${eventEffectsLabel(effects,personal || !!target).map(([label,factor]) => label+' '+factor).join('、')}`)) return;
     const args = {p_title:title,p_minutes:minutes,p_effects:effects}, key = JSON.stringify(args);
     if (draft?.key !== key) draft = {key,id:newEventId()};
     if (await submit('start',{p_id:draft.id,...args})) { draft = null; form.reset(); paint(); }
   };
   panel.querySelector('[data-event-stop]').onclick = async () => {
-    const event = active();
+    const currentEvents = active(), events = Array.isArray(currentEvents) ? currentEvents : currentEvents ? [currentEvents] : [];
+    const selectedId = panel.querySelector('[name=stopId]').value;
+    const event = events.find(item => item.id === selectedId) ?? events[0];
     if (!current() || !event || mutation() || !window.confirm(`现在结束${target ? `「${target.name}」的` : ''}「${event.title}」？`)) return;
     await submit('stop',{p_id:event.id});
   };
@@ -11117,7 +11471,7 @@ function setPureMode(enabled) {
     $('#toasts').replaceChildren();
   }
   showView('pull');
-  if (!enabled) renderHUD();
+  if (!enabled) renderHUD(true);
   window.scrollTo(0, 0);
   toggle.focus({preventScroll:true});
 }
@@ -11407,7 +11761,7 @@ function init() {
   $('#introMark').innerHTML = logoSVG();
   $('#railMark').innerHTML = logoSVG();
   showView(location.hash.slice(1));
-  renderHUD();
+  renderHUD(true);
   const go = () => {
     const intro = $('#intro'); if (intro.classList.contains('hidden')) return;
     initAudio(); intro.classList.add('hidden');
