@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-sQ87jXYGfTz23naHBf/EsmZNqyogADEUCM5EGjXQTbs='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-r9g/LUoBSQVMT/EmkdPEOC8HBuNi2U+nkCkwNqm5jRE='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4283,10 +4283,12 @@ function cardPower(m, v, count, spec) {
   return modelBase(m) * VARIANTS[v].mul * benchTrainMul(m) * (1 + 0.5 * Math.log10(Math.max(1, count))) * ((m.s === spec || m.s === 'all') ? 2 : 1) * Math.pow(1.25, S.tech.redteam) * buffMul('bench') * techDouble('doublePower');
 }
 function bestTeam(spec, powerFactor = 1) {
-  const cand = [];
-  const length = MODELS.length + HIDDEN_MODELS.length;
+  const cand = [], epsilon = epsilonModels();
+  const length = MODELS.length + HIDDEN_MODELS.length + epsilon.length;
   for (let index = 0; index < length; index++) {
-    const m = MODELS[index] ?? HIDDEN_MODELS[index - MODELS.length];
+    const m = index < MODELS.length ? MODELS[index]
+      : index < MODELS.length + HIDDEN_MODELS.length ? HIDDEN_MODELS[index - MODELS.length]
+      : epsilon[index - MODELS.length - HIDDEN_MODELS.length];
     const c = modelInventory(m); if (!total(c)) continue;
     let best = null;
     for (let v = 0; v < VARIANTS.length; v++) if (c[v] > 0) { const pw = cardPower(m, v, c[v], spec); if (!best || pw > best.pw) best = { m, v, pw, match: m.s === spec || m.s === 'all' }; }
