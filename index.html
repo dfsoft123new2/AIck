@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-AwP9CeSgRrtnxig8/q39sQN5+L8Es05gJjjlmn+jSn0='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-q7nY+UZKi48ZmX7/oSR5mrD8BulnsHrNcUo/SnTW5ME=' 'sha256-bMY7yYfLZ7P9yNfOoKzAJ7QdnxaVeXeIg1Fe640kkfA='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2466,7 +2466,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 const SELF_HOST_TEST = false;
 const DEV_BUILD = false;
 const LOCAL_SAVE_SOURCE_URL = "";
-const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://grants-offset-civil-jonathan.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://packages-honey-cooler-incl.trycloudflare.com"],"apiLoopback":true};
+const WORLD_CONFIG = {"url":"https://desktop-srb9skv.tail232143.ts.net","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU2Nzk5ODIsImlzcyI6InN1cGFiYXNlIiwiZXhwIjoxOTUzMzU5OTgyLCJyb2xlIjoiYW5vbiJ9.5SS_s-6PgGs5h64iSTXn9Et9KBizZ4p3-VUQlgNj3JE","apiUrl":"https://grants-offset-civil-jonathan.trycloudflare.com","authStorageKey":"sb-desktop-srb9skv-auth-token","apiAlternates":["https://packages-honey-cooler-incl.trycloudflare.com","https://spiritual-admissions-expects-complexity.trycloudflare.com"],"api429Fallback":"https://spiritual-admissions-expects-complexity.trycloudflare.com","apiLoopback":true};
 const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, reset() {}, refresh() {} });
 /* =================== DATA =================== */
 // Rarity N–LR comes from a three-part score (see TIER_CUTS below). MR, Ω and ℵ are categories.
@@ -7797,19 +7797,25 @@ function createBoardGateway(config) {
   try { memory = JSON.parse(lsGet(memoryKey) || 'null'); } catch {}
   if (!origins.includes(memory?.host) || !Number.isFinite(memory?.at) ||
       memory.at > Date.now() || Date.now() - memory.at >= BOARD_GATEWAY_MEMORY_MS) memory = null;
-  let active = memory?.host || origin, pending = null, suspect = false;
+  let active = memory?.host || origin, pending = null, suspect = false, rateLimitFallbackPending = false;
   const retriedAt = new Map();
-  function select(exclude = null) {
+  function select(exclude = null, preferRateLimitFallback = false) {
     if (pending || navigator.onLine === false) return pending;
     const stop = new AbortController();
-    const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(BOARD_GATEWAY_PROBE_MS)]);
     async function probe(host) {
+      const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(BOARD_GATEWAY_PROBE_MS)]);
       const res = await fetch(new URL('/auth/v1/health',host), {headers:{apikey:config.key}, signal,
         cache:'no-store', credentials:'omit', redirect:'error'});
       if (!res.ok || (await res.json()).name !== 'GoTrue') throw Error('Gateway health check failed');
       return host;
     }
-    pending = Promise.any(origins.filter(host => host !== exclude).map(probe)).then(host => { active = host; }, () => {})
+    const candidates = origins.filter(host => host !== exclude);
+    const preferred = preferRateLimitFallback && origins.includes(config.api429Fallback) &&
+      config.api429Fallback !== exclude ? config.api429Fallback : null;
+    const choose = preferred
+      ? probe(preferred).catch(() => Promise.any(candidates.filter(host => host !== preferred).map(probe)))
+      : Promise.any(candidates.map(probe));
+    pending = choose.then(host => { active = host; }, () => {})
       .finally(() => { stop.abort(); suspect = false; pending = null; });
     return pending;
   }
@@ -7818,8 +7824,9 @@ function createBoardGateway(config) {
     target.pathname = url.pathname; target.search = url.search;
     return target;
   }
-  function flagGatewayFault(host) {
+  function flagGatewayFault(host, status = 0) {
     if (host === active) suspect = true;
+    if (status === 429) rateLimitFallbackPending = true;
     if (host === memory?.host) {
       memory = null;
       lsSet(memoryKey, 'null');
@@ -7834,7 +7841,9 @@ function createBoardGateway(config) {
     if (!pending && suspect && navigator.onLine !== false && now - (retriedAt.get(active) ?? -Infinity) >= BOARD_GATEWAY_RECHECK_MS) {
       // A healthy auth probe must not immediately return traffic to a failing route.
       retriedAt.set(active, now);
-      select(active);
+      const preferRateLimitFallback = rateLimitFallbackPending;
+      rateLimitFallbackPending = false;
+      select(active, preferRateLimitFallback);
     }
     if (pending) await pending;
     const host = active;
@@ -7843,7 +7852,7 @@ function createBoardGateway(config) {
     try {
       const response = await fetch(input instanceof Request ? new Request(target,input) : target,
         {...init, signal, credentials:'omit', redirect:'error'});
-      if (BOARD_GATEWAY_ERRORS.has(response.status)) flagGatewayFault(host);
+      if (BOARD_GATEWAY_ERRORS.has(response.status)) flagGatewayFault(host, response.status);
       else if (host === active && response.ok && url.pathname.startsWith('/rest/v1/') &&
           (host !== memory?.host || Date.now() - memory.at >= 60000)) {
         memory = {host, at:Date.now()};
