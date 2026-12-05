@@ -837,6 +837,8 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .world-dialog-body { min-height:0; overflow:auto; overscroll-behavior:contain; padding:14px 18px 18px; }
 .world-dialog-body > :first-child { margin-top:0; }
 .world-dialog [hidden] { display:none; }
+#saveVaultPref { flex-wrap:wrap; gap:8px 12px; }
+#saveVaultPref[hidden], #saveImportPref[hidden] { display:none; }
 .admin-dialog { width:min(950px,calc(100% - 24px)); }
 .admin-tools { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
 .admin-tools label { display:grid; gap:4px; min-width:0; font-size:13px; color:var(--ink-2); }
@@ -2328,13 +2330,17 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
             <div class="world-tools"><button type="button" class="btn ghost small" id="accountRegister" aria-haspopup="dialog">注册账号</button><button type="button" class="btn small" id="accountLogin" aria-haspopup="dialog">账号登录</button><button type="button" class="btn ghost small" id="accountLogout" hidden>返回游客档</button></div>
           </div>
           <div class="pref" id="saveExportPref">
-            <div><div class="n">导出存档</div><div class="d">下载当前本机进度文件，可用于离线版。</div></div>
+            <div><div class="n">加密备份</div><div class="d">适用于离线版。</div></div>
             <button type="button" class="btn ghost small" id="saveExportBtn">导出</button>
           </div>
           <div class="pref" id="saveImportPref" hidden>
-            <div><div class="n">导入存档</div><div class="d">从联网版导出的文件恢复进度；导入前会下载当前离线档备份。</div></div>
+            <div><div class="n">导入存档</div><div class="d">支持加密备份和旧版明文备份。</div></div>
             <button type="button" class="btn ghost small" id="saveImportBtn">选择文件</button>
-            <input id="saveImportFile" type="file" accept="application/json,.json" hidden>
+            <input id="saveImportFile" type="file" accept=".fpsave,application/json,.json" hidden>
+          </div>
+          <div class="pref" id="saveVaultPref" hidden>
+            <div><div class="n">本机加密存档</div><div class="d" id="saveVaultStatus" role="status"></div></div>
+            <button type="button" class="btn ghost small" id="saveVaultNow">立即保存</button>
           </div>
           <div class="pref"><div><div class="n">重置进度</div><div class="d">清空全部卡片、升级和科技，无法恢复。</div></div><button class="btn danger small" id="resetBtn">重置</button></div>
         </div>
@@ -2344,6 +2350,16 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog id="saveRecoveryDialog" class="world-dialog notice-dialog" aria-labelledby="saveRecoveryTitle" aria-describedby="saveRecoveryDetail">
+  <header><h2 id="saveRecoveryTitle">本机存档无法读取</h2></header>
+  <div class="world-dialog-body">
+    <p class="note" id="saveRecoveryDetail"></p>
+    <div class="world-tools">
+      <button type="button" class="btn ghost" id="saveRecoveryDownload">下载原档</button>
+      <button type="button" class="btn" id="saveRecoveryReload" autofocus>重新载入</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="accountLock" class="world-dialog notice-dialog" aria-labelledby="accountLockTitle">
   <header><h2 id="accountLockTitle">云存档连接暂停</h2></header>
   <div class="world-dialog-body"><p class="notice-message" id="accountLockDetail"></p><p class="note notice-status" id="accountLockStatus" role="status"></p>
@@ -3283,6 +3299,9 @@ const UPGRADES = [
   { key: 'tokenPower', name: '战力倍增', desc: '每级评测战力翻倍。', base: 1e60, g: 1e4, max: null, eff: lv => `评测战力 ×${fmtMul(Math.pow(2, lv))}` }
 ];
 
+const HOTSPOT_FREQUENCY_COSTS = [40_000,100_000,250_000];
+const HOTSPOT_FREQUENCY_MULTIPLIERS = [1,1.5,2,2.5];
+const hotspotFrequencyMul = level => HOTSPOT_FREQUENCY_MULTIPLIERS[level] ?? 1;
 const TECH = [
   { key: 'luck', name: '量子采样', desc: '非标准变体概率提高 25%。', max: 10, cost: lv => 3 + 2 * lv, eff: lv => `变体概率 ×${(1 + 0.25 * lv).toFixed(2)}` },
   { key: 'offline', name: '离线推理', desc: '离线收益比例 +10%。', max: 8, cost: lv => 2 + lv, eff: lv => `离线收益 ${20 + 10 * lv}%` },
@@ -3304,7 +3323,7 @@ const TECH = [
   { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 4, cost: lv => 10000 * (lv >= 3 ? 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
   { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 4, cost: lv => 12000 * (lv >= 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
   { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
-  { key: 'hotspotFrequency', name: '热点追踪', desc: '热点出现间隔缩短，下一次排期按新频率重新计算。', max: 1, cost: () => 40000, eff: lv => lv ? '热点出现频率 ×1.5' : '未解锁' },
+  { key: 'hotspotFrequency', name: '热点追踪', desc: '热点出现间隔缩短，下一次排期按新频率重新计算。', max: HOTSPOT_FREQUENCY_COSTS.length, cost: lv => HOTSPOT_FREQUENCY_COSTS[lv], eff: lv => lv ? `热点出现频率 ×${hotspotFrequencyMul(lv)}` : '未解锁' },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
   { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力 ×10，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${Math.pow(10, lv)}` },
@@ -4381,7 +4400,7 @@ function buyTech(key) {
   toast('科技已研发', `${t.name} → ${t.eff(S.tech[key])}`);
   markDirty('research', 'pull', 'bench', 'hud');
   if (key === 'doublePower') cloudBump(false);
-  if (key === 'autoNews' || key === 'officialRush') saveLocal();
+  if (key === 'autoNews' || key === 'officialRush' || key === 'hotspotFrequency') saveLocal();
 }
 const researchBulk = gpu => gpu
   ? {items:TECH.filter(t => canResearchTech(t.key)), key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
@@ -4423,6 +4442,7 @@ function openResearchBulk(gpu) {
     S[group.currency] -= quote.cost;
     for (const {item,to} of quote.changes) levels[item.key] = to;
     if (gpu) invalidate();
+    if (gpu && quote.changes.some(({item}) => item.key === 'hotspotFrequency')) scheduleNews();
     if (gpu && quote.changes.some(({item}) => item.key === 'doublePower')) cloudBump(false);
     resetAutoPull(); playTick();
     markDirty('research','pull','bench','hud');
@@ -4518,7 +4538,7 @@ function runBench(auto) {
 /* =================== NEWS =================== */
 let news = null;
 let nextNewsAt = Date.now() + 40e3;
-function scheduleNews() { nextNewsAt = Date.now() + (90 + Math.random() * 110) * 1000 * (1 - 0.12 * S.tech.news) / (S.tech.hotspotFrequency ? 1.5 : 1); }
+function scheduleNews() { nextNewsAt = Date.now() + (90 + Math.random() * 110) * 1000 * (1 - 0.12 * S.tech.news) / hotspotFrequencyMul(S.tech.hotspotFrequency); }
 function spawnNews(render = true) {
   const tot = NEWS.reduce((a, n) => a + n.w, 0);
   let r = Math.random() * tot, def = NEWS[0];
@@ -4770,10 +4790,174 @@ const advanceAutoPull = (dt, background = document.hidden) => {
   }
 };
 
+const SAVE_SEAL_PREFIX = 'FPS3.';
+const SAVE_TEXT_LIMIT = 18 * 1024 * 1024;
+const SAVE_FILE_LIMIT = 25 * 1024 * 1024;
+const SAVE_SEAL_OVERHEAD = 1 + 2 * (12 + 16); // Compression flag, two IVs, two authentication tags.
+let saveSealKeys;
+
+function saveCrypto() {
+  if (!globalThis.crypto?.subtle) throw Error('当前环境不支持存档加密，请使用新版浏览器打开本地文件或 HTTPS 页面。');
+  return globalThis.crypto;
+}
+function getSaveSealKeys(subtle) {
+  // Public application keys make backups portable, not secret from someone with the game code.
+  return saveSealKeys ??= Promise.all(['inner','outer'].map(async layer => {
+    const material = await subtle.digest('SHA-256', new TextEncoder().encode(`Frontier Pull / save envelope 3 / ${layer}`));
+    return subtle.importKey('raw',material,'AES-GCM',false,['encrypt','decrypt']);
+  }));
+}
+function saveBase64Url(bytes) {
+  if (bytes.toBase64) return bytes.toBase64({alphabet:'base64url',omitPadding:true});
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x4000) binary += String.fromCharCode(...bytes.subarray(i,i + 0x4000));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function saveUnbase64Url(encoded) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const tail = encoded.length % 4, last = alphabet.indexOf(encoded.at(-1));
+  if (encoded.length > Math.ceil((SAVE_TEXT_LIMIT + SAVE_SEAL_OVERHEAD) * 4 / 3) || tail === 1 ||
+      /[^A-Za-z0-9_-]/.test(encoded) || (tail === 2 && (last & 15)) || (tail === 3 && (last & 3))) {
+    throw Error('加密存档封装损坏。');
+  }
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(encoded,{alphabet:'base64url'});
+  const binary = atob(encoded.replace(/-/g,'+').replace(/_/g,'/'));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+async function saveTransform(bytes, transform, limit = SAVE_TEXT_LIMIT) {
+  const reader = new Blob([bytes]).stream().pipeThrough(transform).getReader();
+  const chunks = [];
+  let length = 0;
+  while (true) {
+    const {done,value} = await reader.read();
+    if (done) break;
+    length += value.length;
+    if (length > limit) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const output = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) { output.set(chunk,offset); offset += chunk.length; }
+  return output;
+}
+const saveSealParams = (iv, flag) => ({name:'AES-GCM',iv,tagLength:128,
+  additionalData:Uint8Array.of(70,80,83,51,flag)});
+
+async function sealSaveText(text) {
+  const crypto = saveCrypto(), {subtle} = crypto;
+  let bytes = new TextEncoder().encode(text), flag = 0;
+  if (bytes.length > SAVE_TEXT_LIMIT) throw Error('存档过大，无法加密。');
+  if (bytes.length > 512 && typeof CompressionStream === 'function' && typeof DecompressionStream === 'function') {
+    const packed = await saveTransform(bytes,new CompressionStream('gzip'),bytes.length - 1);
+    if (packed) { bytes = packed; flag = 1; }
+  }
+  const [innerKey,outerKey] = await getSaveSealKeys(subtle);
+  const innerIv = crypto.getRandomValues(new Uint8Array(12)), outerIv = crypto.getRandomValues(new Uint8Array(12));
+  const inner = new Uint8Array(12 + bytes.length + 16);
+  inner.set(innerIv);
+  inner.set(new Uint8Array(await subtle.encrypt(saveSealParams(innerIv,flag),innerKey,bytes)),12);
+  const wrapped = new Uint8Array(1 + 12 + inner.length + 16);
+  wrapped[0] = flag;
+  wrapped.set(outerIv,1);
+  wrapped.set(new Uint8Array(await subtle.encrypt(saveSealParams(outerIv,flag),outerKey,inner)),13);
+  return SAVE_SEAL_PREFIX + saveBase64Url(wrapped);
+}
+async function openSaveText(raw) {
+  if (!raw.startsWith(SAVE_SEAL_PREFIX)) throw Error('不支持此存档格式或版本。');
+  const bytes = saveUnbase64Url(raw.slice(SAVE_SEAL_PREFIX.length)), flag = bytes[0];
+  if (bytes.length <= SAVE_SEAL_OVERHEAD || bytes.length > SAVE_TEXT_LIMIT + SAVE_SEAL_OVERHEAD ||
+      (flag !== 0 && flag !== 1)) throw Error('加密存档封装损坏。');
+  const {subtle} = saveCrypto(), [innerKey,outerKey] = await getSaveSealKeys(subtle);
+  let data;
+  try {
+    const inner = new Uint8Array(await subtle.decrypt(saveSealParams(bytes.subarray(1,13),flag),outerKey,bytes.subarray(13)));
+    data = new Uint8Array(await subtle.decrypt(saveSealParams(inner.subarray(0,12),flag),innerKey,inner.subarray(12)));
+  } catch { throw Error('存档校验失败，文件可能已损坏或被修改。'); }
+  if (flag) {
+    if (typeof DecompressionStream !== 'function') throw Error('当前浏览器不支持恢复压缩存档，请更新浏览器。');
+    data = await saveTransform(data,new DecompressionStream('gzip'));
+    if (!data) throw Error('存档解压后超过大小限制。');
+  }
+  return new TextDecoder('utf-8',{fatal:true}).decode(data);
+}
+
+const SAVE_VAULT_KEY = `${SAVE_KEY}:sealed-v3`;
+let saveVaultRaw = null, saveVaultLegacy = null, saveVaultWriter = null, saveVaultQueued = false, saveVaultBusy = false, saveVaultError = '';
+
+function saveVaultManagesLocal() {
+  return !WORLD_CONFIG && typeof globalThis.claude?.use !== 'function';
+}
+async function loadSaveVault() {
+  const raw = lsGet(SAVE_VAULT_KEY);
+  saveVaultLegacy = raw === null ? lsGet(SAVE_KEY) : null;
+  const state = raw !== null ? parseSave(await openSaveText(raw)) : saveVaultLegacy === null ? null : parseSave(saveVaultLegacy);
+  if (lsGet(SAVE_VAULT_KEY) !== raw) throw Error('另一页面刚更新了本机存档，请重新载入。');
+  saveVaultRaw = raw;
+  return state;
+}
+async function writeSaveVault(text) {
+  const expected = saveVaultRaw, raw = await sealSaveText(text);
+  const commit = () => {
+    if (lsGet(SAVE_VAULT_KEY) !== expected || (expected === null && lsGet(SAVE_KEY) !== saveVaultLegacy)) {
+      throw Error('另一页面已更新本机存档。请重新载入后再保存。');
+    }
+    if (!lsSet(SAVE_VAULT_KEY,raw)) throw Error('存档未写入，请检查浏览器存储空间。');
+    if (expected === null && saveVaultLegacy !== null) {
+      lsDel(SAVE_KEY);
+      if (lsGet(SAVE_KEY) !== null) {
+        lsDel(SAVE_VAULT_KEY);
+        throw Error('无法移除旧明文存档，已保留原进度。');
+      }
+      saveVaultLegacy = null;
+    }
+    saveVaultRaw = raw;
+  };
+  const locks = globalThis.navigator?.locks;
+  if (locks) await locks.request(SAVE_VAULT_KEY,commit);
+  else commit();
+}
+function setSaveVaultError(message) {
+  if (message === saveVaultError) return;
+  saveVaultError = message;
+  if (typeof renderSaveVaultPrefs === 'function') renderSaveVaultPrefs();
+}
+function reportSaveVaultError(error) {
+  const message = error.message || '无法写入本机加密存档。';
+  if (message !== saveVaultError && typeof toast === 'function') toast('本机存档未保存',message);
+  setSaveVaultError(message);
+}
+function queueSaveVault() {
+  if (saveVaultBusy) return;
+  if (saveVaultWriter) { saveVaultQueued = true; return; }
+  saveVaultWriter = persistOfflineSave(S).catch(reportSaveVaultError).finally(() => {
+    saveVaultWriter = null;
+    if (saveVaultQueued) { saveVaultQueued = false; queueSaveVault(); }
+  });
+}
+async function withSaveVaultWrite(task) {
+  if (saveVaultBusy) throw Error('正在处理另一项存档操作，请稍后重试。');
+  saveVaultBusy = true;
+  try { await saveVaultWriter; return await task(); }
+  finally { saveVaultBusy = false; }
+}
+async function persistOfflineSave(state) {
+  const stamp = Date.now(), text = JSON.stringify({...state,lastSave:stamp});
+  if (saveVaultManagesLocal()) await writeSaveVault(text);
+  else if (!lsSet(SAVE_KEY,text)) throw Error('存档未写入，请检查浏览器存储空间。');
+  state.lastSave = stamp;
+  setSaveVaultError('');
+}
+
 /* =================== SAVE =================== */
 function saveLocal(requireStorage = false) {
   if ((typeof moderation !== 'undefined' && moderation.level === 2) ||
       (typeof accountPaused === 'function' && accountPaused() && !account.uid && !account.pending)) return '';
+  if (typeof saveVaultManagesLocal === 'function' && saveVaultManagesLocal()) {
+    if (!requireStorage) queueSaveVault();
+    return ''; // The synchronous API never acknowledges an in-flight encrypted write.
+  }
   S.lastSave = Date.now();
   const json = JSON.stringify(S);
   const stored = lsSet(typeof activeSaveKey === 'function' ? activeSaveKey() : SAVE_KEY, json);
@@ -4793,8 +4977,9 @@ function cloudSaveSnapshot(state, stamp = Date.now()) {
     while (length && counts[length-1] === 0) length--;
     cards[id] = counts.slice(0,length);
   }
-  const expandedGpu = Object.entries(EXTRA_GPU_TECH_CAPS).some(([key,max]) => state.tech[key] === max);
-  return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,finaleSchema:1,...(expandedGpu ? {gpuResearchSchema:1} : {})});
+  const gpuResearchSchema = state.tech.hotspotFrequency >= 2 ? 2 : state.tech.hotspotFrequency === 1 ||
+    Object.entries(EXTRA_GPU_TECH_CAPS).some(([key,max]) => state.tech[key] === max) ? 1 : 0;
+  return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,finaleSchema:1,...(gpuResearchSchema ? {gpuResearchSchema} : {})});
 }
 
 function continueLocalSaveAfterCutover() {
@@ -4843,6 +5028,7 @@ function packetCharge(kind, balance, cost) {
   return Math.max(0,balance-bits.getFloat64(0));
 }
 function savePacketDebit(debit, settled = null) {
+  if (typeof saveVaultManagesLocal === 'function' && saveVaultManagesLocal()) return false;
   const key = debit.payload.p_kind;
   if (!validPacketDebitCost(key,debit.cost)) return false;
   const reserving = settled === null;
@@ -8279,6 +8465,7 @@ const PREFS = [
 ];
 function renderPrefs() {
   $('#saveImportPref').hidden = !!WORLD_CONFIG;
+  renderSaveVaultPrefs();
   const cine = S.set.cine ?? defaultCinePrefs();
   const tiers = CINE_TIERS.map(id => `<label><input type="checkbox" data-cine-tier="${id}" ${cine.tiers.includes(id) ? 'checked' : ''}>${id === 'LEAK' ? '权重泄露' : id}</label>`).join('');
   const mutes = Object.entries(INFO_GROUPS).map(([key, name]) => `<label><input type="checkbox" data-mute="${key}" ${isInfoMuted(key) ? 'checked' : ''}>${name}</label>`).join('');
@@ -8292,7 +8479,7 @@ function renderPrefs() {
     `<div class="pref"><div><div class="n">主题</div><div class="d">默认跟随系统</div></div><div class="seg" id="themeSeg">${[['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']].map(([k, n]) => `<button data-theme-opt="${k}" aria-pressed="${S.set.theme === k}">${n}</button>`).join('')}</div></div>`;
   $('#saveSide').textContent = account.uid
     ? '本机每 5 秒保存；账号云档每 30 秒同步一次'
-    : '每 5 秒自动保存到本机';
+    : saveVaultManagesLocal() ? '每 5 秒自动加密保存到本机' : '每 5 秒自动保存到本机';
   renderAccountPanel();
 }
 function applyTheme() {
@@ -12324,44 +12511,45 @@ document.addEventListener('pointerup', () => { setTimeout(() => { pointerDown = 
 document.addEventListener('pointercancel', () => { pointerDown = false; }, true);
 
 
-function makeSaveFile(state, suffix = 'export') {
-  const envelope = {
-    format: 'frontier-pull-save',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    save: cloudSaveSnapshot(state)
-  };
-  const blob = new Blob([JSON.stringify(envelope)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
+function downloadSaveFile(raw, suffix, extension = 'fpsave') {
+  const url = URL.createObjectURL(new Blob([raw], {type:extension === 'json' ? 'application/json' : 'application/octet-stream'}));
   const link = document.createElement('a');
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   link.href = url;
-  link.download = `frontier-pull-${suffix}-${stamp}.json`;
+  link.download = `frontier-pull-${suffix}-${new Date().toISOString().replace(/[:.]/g,'-')}.${extension}`;
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return true;
+  setTimeout(() => URL.revokeObjectURL(url),60_000);
 }
 
-function exportCurrentSave(suffix = 'export') {
-  if (!saveLocal(true)) {
-    toast('导出失败', '当前存档未能写入本机，请检查浏览器存储空间。');
-    return false;
-  }
-  makeSaveFile(S, suffix);
-  toast('存档已导出', '下载的 JSON 文件可在离线版导入。');
-  return true;
+async function exportCurrentSave() {
+  if (moderation.level === 2 || accountPaused()) return toast('无法导出', '当前进度不可用。');
+  const button = $('#saveExportBtn');
+  button.disabled = true;
+  try {
+    const raw = await sealSaveText(JSON.stringify(cloudSaveSnapshot(S)));
+    downloadSaveFile(raw,'backup');
+    toast('加密备份已下载');
+  } catch (error) {
+    toast('无法导出',error.message);
+  } finally { button.disabled = false; }
 }
 
 async function readOfflineSave(file) {
-  if (WORLD_CONFIG) throw new Error('联网版不支持导入存档，请在离线版操作。');
-  if (!file || file.size > 25 * 1024 * 1024) throw new Error('存档文件为空或超过 25 MB。');
-  const envelope = JSON.parse(await file.text());
-  if (envelope?.format !== 'frontier-pull-save' || envelope.version !== 1 || !envelope.save) {
-    throw new Error('文件格式不正确，请选择联网版导出的 Frontier 存档。');
+  if (WORLD_CONFIG) throw Error('联网版不支持导入存档，请在离线版操作。');
+  if (!file || !file.size || file.size > SAVE_FILE_LIMIT) throw Error('存档文件为空或超过 25 MB。');
+  const raw = (await file.text()).trim();
+  let text;
+  if (raw.startsWith(SAVE_SEAL_PREFIX)) text = await openSaveText(raw);
+  else {
+    let envelope;
+    try { envelope = JSON.parse(raw); } catch { throw Error('文件格式不正确，请选择算力祈愿存档。'); }
+    if (envelope?.format !== 'frontier-pull-save' || envelope.version !== 1 || !envelope.save) {
+      throw Error('文件格式不正确，请选择算力祈愿存档。');
+    }
+    text = JSON.stringify(envelope.save);
   }
-  const state = parseSave(JSON.stringify(envelope.save));
+  const state = parseSave(text);
   state.packetDebit = null;
   return state;
 }
@@ -12369,30 +12557,55 @@ async function readOfflineSave(file) {
 async function importOfflineSave(file) {
   let imported;
   try { imported = await readOfflineSave(file); }
-  catch (error) {
-    toast('无法导入', error instanceof Error ? error.message : '存档文件读取失败。');
-    return;
-  }
-  confirmModal('导入离线存档', '导入文件将替换当前离线进度。确认后会先下载当前进度备份。',
-    [`文件实验室：${imported.name}`, `抽卡次数：${fmt(imported.stats.pulls)}`], '备份并导入', () => {
-      const previous = parseSave(JSON.stringify(S));
-      if (!saveLocal(true)) return toast('导入失败', '当前进度无法保存，未进行替换。');
-      makeSaveFile(previous, 'before-import-backup');
-      installSave(imported);
-      if (!saveLocal(true)) {
-        installSave(previous);
-        saveLocal();
-        return toast('导入失败', '新存档无法写入本机，已恢复导入前进度。');
-      }
-      renderActive(true);
-      toast('存档已导入', '当前离线进度已替换。');
+  catch (error) { return toast('无法导入',error.message); }
+  confirmModal('导入离线存档', '导入会替换当前离线进度，并下载当前进度的加密备份。',
+    [`文件实验室：${imported.name}`, `抽卡次数：${fmt(imported.stats.pulls)}`], '备份并导入', async () => {
+      try {
+        await withSaveVaultWrite(async () => {
+          const backup = await sealSaveText(JSON.stringify(cloudSaveSnapshot(S)));
+          downloadSaveFile(backup,'before-import');
+          await persistOfflineSave(imported);
+          installSave(imported);
+        });
+        renderActive(true);
+        toast('存档已导入');
+      } catch (error) { toast('导入失败，当前进度未替换',error.message); }
     });
 }
 
-$('#saveExportBtn').addEventListener('click', () => exportCurrentSave());
-$('#saveImportBtn').addEventListener('click', () => {
-  if (!WORLD_CONFIG) $('#saveImportFile').click();
+function showSaveVaultLoadError(error) {
+  const raw = lsGet(SAVE_VAULT_KEY), legacy = raw === null ? lsGet(SAVE_KEY) : null;
+  $('#saveRecoveryDetail').textContent = `${error instanceof SyntaxError ? '存档数据损坏。' : error.message} 原存档未被覆盖。`;
+  $('#saveRecoveryDownload').hidden = raw === null && legacy === null;
+  $('#saveRecoveryDownload').onclick = () => {
+    if (raw !== null) downloadSaveFile(raw,'recovery');
+    else if (legacy !== null) downloadSaveFile(legacy,'legacy-recovery','json');
+  };
+  $('#saveRecoveryDialog').showModal();
+}
+
+function renderSaveVaultPrefs() {
+  $('#saveVaultPref').hidden = !saveVaultManagesLocal();
+  $('#saveVaultStatus').textContent = saveVaultError;
+}
+$('#saveVaultNow').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await withSaveVaultWrite(() => persistOfflineSave(S));
+    toast('本机存档已写入');
+  } catch (error) { reportSaveVaultError(error); }
+  finally { button.disabled = false; }
 });
+$('#saveRecoveryDialog').addEventListener('cancel', event => event.preventDefault());
+$('#saveRecoveryReload').addEventListener('click', () => location.reload());
+window.addEventListener('storage', event => {
+  if (saveVaultManagesLocal() && simulationReady && (event.key === SAVE_VAULT_KEY || event.key === null) &&
+      lsGet(SAVE_VAULT_KEY) !== saveVaultRaw) reportSaveVaultError(Error('另一页面已更新本机存档，请重新载入。'));
+});
+
+$('#saveExportBtn').addEventListener('click', () => void exportCurrentSave());
+$('#saveImportBtn').addEventListener('click', () => { if (!WORLD_CONFIG) $('#saveImportFile').click(); });
 $('#saveImportFile').addEventListener('change', event => {
   const file = event.currentTarget.files?.[0];
   event.currentTarget.value = '';
@@ -12497,7 +12710,7 @@ on('#prefList', 'click', e => {
     saveLocal(); return;
   }
   const t = e.target.closest('[data-theme-opt]');
-  if (t) { S.set.theme = t.dataset.themeOpt; applyTheme(); renderPrefs(); }
+  if (t) { S.set.theme = t.dataset.themeOpt; applyTheme(); renderPrefs(); saveLocal(); }
 });
 on('#prefList', 'change', e => {
   const { cineTier, mute } = e.target.dataset;
@@ -12518,8 +12731,12 @@ on('#resetBtn', 'click', () => {
       catch (error) { toast('清档未确认', error instanceof Error ? error.message : '请检查账号同步状态。'); return; }
     } else {
       if (accountPaused()) return;
-      const fresh = defaultState(); fresh.set = S.set; fresh.saveEpoch = S.saveEpoch; fresh.itemReceipts = S.itemReceipts; installSave(fresh);
-      saveLocal(); cloudTick(true); cloudBump(true);
+      const fresh = defaultState(); fresh.set = S.set; fresh.saveEpoch = S.saveEpoch; fresh.itemReceipts = S.itemReceipts;
+      if (saveVaultManagesLocal()) {
+        try { await withSaveVaultWrite(async () => { await persistOfflineSave(fresh); installSave(fresh); }); }
+        catch (error) { toast('未重置进度', error.message); return; }
+      } else { installSave(fresh); saveLocal(); }
+      cloudTick(true); cloudBump(true);
     }
     markDirty(...VIEWS, 'hud'); renderActive(true); toast('进度已重置', `从一张 N 级标准版 ${STARTER.n} 重新开始`);
   });
@@ -12560,7 +12777,7 @@ document.addEventListener('keydown', e => {
 /* =================== LOOP =================== */
 const simulationClock = performance.now.bind(performance);
 let lastT = Date.now(), lastSimulationTime = simulationClock(), lastAch = 0, lastLocalSave = lastSimulationTime, lastAfford = 0, nextAutoBench = 0, lastCloudTick = 0;
-let simulationWasHidden = document.hidden, simulationFrozen = false;
+let simulationWasHidden = document.hidden, simulationFrozen = false, simulationReady = false;
 function updateTimers() {
   if (currentView === 'pull') renderUpCooldown();
   if (currentView === 'bench' && benchCooldown && Date.now() >= benchCooldown) { benchCooldown = 0; markDirty('bench'); }
@@ -12597,7 +12814,7 @@ function advancePendingAccount(dt, now) {
   addTokens(lastYield * dt);
 }
 function tick(resuming = false) {
-  if (simulationFrozen && !resuming) return;
+  if (!simulationReady || (simulationFrozen && !resuming)) return;
   const frozen = simulationFrozen, background = !!(simulationWasHidden || document.hidden);
   simulationFrozen = false;
   simulationWasHidden = document.hidden;
@@ -12630,15 +12847,16 @@ function tick(resuming = false) {
 }
 
 document.addEventListener('visibilitychange', () => {
+  if (!simulationReady) return;
   if (document.hidden && pullFrame !== null) { cancelAnimationFrame(pullFrame); pullFrame = null; }
   tick();
   if (document.hidden) { saveLocal(); cloudTick(true); }
   else renderNews();
 });
-function freezeSimulation() { tick(); simulationFrozen = true; resetAutoPull(); saveLocal(); }
+function freezeSimulation() { if (simulationReady) { tick(); simulationFrozen = true; resetAutoPull(); saveLocal(); } }
 document.addEventListener('freeze', freezeSimulation);
 document.addEventListener('resume', () => tick(true));
-window.addEventListener('pagehide', e => { if (e.persisted) freezeSimulation(); else saveLocal(); });
+window.addEventListener('pagehide', e => { if (simulationReady) { if (e.persisted) freezeSimulation(); else saveLocal(); } });
 window.addEventListener('pageshow', e => { if (e.persisted) tick(true); });
 
 /* =================== INIT =================== */
@@ -12655,7 +12873,7 @@ function installSave(st) {
   $('#results').innerHTML = '<div class="results-empty">点击“抽卡”，你的第一个模型就会出现在这里。</div>';
   $('#resultSide').textContent = ''; markDirty(...VIEWS, 'hud');
 }
-function init() {
+function init(offlineSave = null) {
   initAdminCard();
   $('.shell').inert = moderation.booting;
   continueLocalSaveAfterCutover();
@@ -12667,7 +12885,7 @@ function init() {
       const raw = pendingUid && lsGet(`${ACCOUNT_KEY}:${pendingUid}`);
       if (raw) local = parseSave(raw);
     } catch { /* Keep the default state if the cached account save is unreadable. */ }
-  } else local = loadLocal();
+  } else local = saveVaultManagesLocal() ? offlineSave : loadLocal();
   if (local) {
     S = local;
     if (moderation.booting) moderation.offlineFrom = S.lastSave;
@@ -12696,12 +12914,20 @@ function init() {
   };
   $('#intro').addEventListener('click', go);
   $('#intro').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  $('#intro').inert = false;
+  lastLocalSave = lastSimulationTime = simulationClock();
+  simulationReady = true;
+  if (saveVaultManagesLocal() && saveVaultRaw === null) saveLocal();
   setInterval(tick, 100);
   renderModerationLock();
   initCloud();
   initDebugGuard();
 }
-init();
+if (saveVaultManagesLocal()) {
+  // Never start a new game over an unreadable save.
+  $('#intro').inert = true;
+  void loadSaveVault().then(init,showSaveVaultLoadError);
+} else init();
 
 })();
 </script>
