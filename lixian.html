@@ -4170,6 +4170,9 @@ function globalMul() {
     2 ** hiddenModelCount();
 }
 function perCard(m) { return modelBase(m) * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab) * eventMultiplier('labIncome'); }
+function cardProductionUnit(m) {
+  return isHiddenCard(m.id) || m.epsilonIndex !== undefined ? modelBase(m) * trainMul(m.id) : perCard(m);
+}
 function rawUnits(c) { let n = 0; for (let v = 0; v < VARIANTS.length; v++) n += (c[v] ?? 0) * VARIANTS[v].mul; return n; }
 function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] > 0) return v; return 0; }
 // Inventory, training and lab buffs affect the subtotal. Global multipliers
@@ -4200,11 +4203,11 @@ function production() {
     }
     for (const m of HIDDEN_MODELS) {
       const c = modelInventory(m);
-      if (total(c)) consider(m, c, modelBase(m) * trainMul(m.id));
+      if (total(c)) consider(m, c, cardProductionUnit(m));
     }
     for (const m of epsilonModels()) {
       const c = S.cards[m.id];
-      if (total(c)) consider(m, c, modelBase(m) * trainMul(m.id));
+      if (total(c)) consider(m, c, cardProductionUnit(m));
     }
   }
   // Sum in catalogue order, exactly like the original. Adding rounded deltas to a
@@ -4225,7 +4228,7 @@ function bestSingle() { return production().best; }
 function leakCopyTarget() { return production().bestTarget; }
 function hiddenCardBase(m = HIDDEN_CARD) {
   const c = modelInventory(m);
-  return c ? rawUnits(c) * m.base * trainMul(m.id) : 0;
+  return c ? rawUnits(c) * modelBase(m) * trainMul(m.id) : 0;
 }
 function computeYield() {
   const { sum, best } = production();
@@ -4233,7 +4236,7 @@ function computeYield() {
   for (const m of HIDDEN_MODELS) subtotal += hiddenCardBase(m);
   return subtotal * globalMul();
 }
-function modelOut(m) { const c = modelInventory(m); return total(c) ? (isHiddenCard(m.id) ? hiddenCardBase(m) : rawUnits(c) * (m.epsilonIndex !== undefined ? modelBase(m) * trainMul(m.id) : perCard(m))) * globalMul() * eventMultiplier('tokens') : 0; }
+function modelOut(m) { const c = modelInventory(m); return total(c) ? (isHiddenCard(m.id) ? hiddenCardBase(m) : rawUnits(c) * cardProductionUnit(m)) * globalMul() * eventMultiplier('tokens') : 0; }
 function offlineRate() { return Math.min(1, 0.2 + 0.1 * S.tech.offline); }
 function rebirthCost() { return 1e10 * 12 ** Math.min(14, S.rebirths) * 5 ** Math.max(0, S.rebirths - 14); }
 function rebirthGpu() { return 3 + 2 * S.rebirths; }
@@ -8034,9 +8037,9 @@ function renderModels() {
   list.push(...hidden.filter(m => vaultLab === 'all' || m.lab === vaultLab));
   list.push(...epsilonModels().filter(m => owned(m) && (vaultLab === 'all' || m.lab === vaultLab)));
   if (variant !== null) list = list.filter(m => modelInventory(m)[variant] > 0);
-  const prod = production(), mul = globalMul();
+  const prod = production(), mul = globalMul(), eventScale = eventMultiplier('tokens');
   const output = m => (m === LEAK_MODEL ? S.leaks * prod.best : isHiddenCard(m.id) ? hiddenCardBase(m) :
-    m.epsilonIndex !== undefined ? rawUnits(modelInventory(m)) * modelBase(m) * trainMul(m.id) : prod.amounts[m.idx-1]) * mul;
+    m.epsilonIndex !== undefined ? rawUnits(modelInventory(m)) * cardProductionUnit(m) : prod.amounts[m.idx-1]) * mul * eventScale;
   const countFor = c => variant === null ? total(c) : c[variant];
   if (vaultSort === 'out') list.sort((a, b) => output(b) - output(a));
   else if (vaultSort === 'tier') list.sort((a, b) => b.t - a.t || bestVar(modelInventory(b)) - bestVar(modelInventory(a)));
@@ -8091,15 +8094,21 @@ function bindCardReplay(el, m, variant) {
 function openDetail(id, initialVariant) {
   if (id === LEAK_MODEL.id && S.leaks > 0) {
     const target = leakCopyTarget();
+    const mul = globalMul(), eventScale = eventMultiplier('tokens');
+    const perCopy = target ? target.amount * mul * eventScale : 0;
+    const rate = target ? (S.leaks * target.amount) * mul * eventScale : 0;
     openModal(`<div class="modal-h"><h3>${esc(LEAK_MODEL.n)}</h3><button class="x-btn" aria-label="关闭">×</button></div>
       <div class="detail">${cardHTML(LEAK_MODEL,3,{count:S.leaks})}<div><p class="desc">${esc(LEAK_MODEL.d)}</p>
-        <dl class="kv"><dt>库存</dt><dd>${fmt(S.leaks)}</dd><dt>复制来源</dt><dd>${target ? `${modelNameHTML(target.m)} · ${VARIANTS[target.v].name}` : '暂无已拥有的卡'}</dd><dt>单份复制产出</dt><dd>${fmt(target?.amount ?? 0)}/s</dd><dt>当前总产出</dt><dd style="color:var(--ok)">+${fmt(S.leaks * production().best * globalMul() * eventMultiplier('tokens'))}/s</dd></dl>
+        <dl class="kv"><dt>库存</dt><dd>${fmt(S.leaks)}</dd><dt>复制来源</dt><dd>${target ? `${modelNameHTML(target.m)} · ${VARIANTS[target.v].name}` : '暂无已拥有的卡'}</dd><dt>单份复制产出</dt><dd>${fmt(perCopy)}/s</dd><dt>当前总产出</dt><dd style="color:var(--ok)">+${fmt(rate)}/s</dd></dl>
         ${replayCardButton}</div></div>`,el=>bindCardReplay(el,LEAK_MODEL));
     return;
   }
   const m = modelById(id), hidden = isHiddenCard(id); if (!m || (hidden && !owned(m))) return;
   const copies = modelInventory(m);
   let variant = validVariant(initialVariant) && copies?.[initialVariant] > 0 ? initialVariant : bestVar(copies);
+  const variantRate = () => modelInventory(m)?.[variant] > 0
+    ? `${fmt(cardProductionUnit(m) * VARIANTS[variant].mul * globalMul() * eventMultiplier('tokens'))}/s`
+    : '未拥有';
   const html = () => {
     const c = modelInventory(m) || [0, 0, 0, 0], has = owned(m), ls = labStats()[m.lab];
     return `<div class="modal-h"><h3>${modelNameHTML(m)}</h3><button class="x-btn" aria-label="关闭">×</button></div>
@@ -8122,8 +8131,9 @@ function openDetail(id, initialVariant) {
           ${SERIES_OF[m.id] ? `<dt>所属系列</dt><dd class="plain">${SERIES_OF[m.id].map(se => esc(se.n)).join('、')}</dd>` : ''}
           <dt>单卡基础产出</dt><dd>${fmt(modelBase(m))}/s</dd>
           ${hidden && has ? `<dt>永久持有加成</dt><dd>全局 Token 产出 ×${hiddenCardIncomeMul(m)}</dd>` : ''}
-          ${!hidden && ls ? `<dt>实验室羁绊</dt><dd>×${fmtMul(ls.mul)}（${ls.own}/${ls.total}${ls.full ? '，已集齐' : ''}）</dd>` : ''}
+          ${ls && m.epsilonIndex === undefined ? `<dt>实验室羁绊</dt><dd>${hidden ? '不适用' : `×${fmtMul(ls.mul)}（${ls.own}/${ls.total}${ls.full ? '，已集齐' : ''}）`}</dd>` : ''}
           <dt>微调等级</dt><dd>Lv.${trainLv(m.id)} · 产出 ×${fmtMul(trainMul(m.id))} · 战力 ×${fmtMul(benchTrainMul(m))}</dd>
+          ${has ? `<dt data-variant-rate-label>${VARIANTS[variant].name}单张产出</dt><dd data-variant-rate>${variantRate()}</dd>` : ''}
           <dt>当前总产出</dt><dd style="color:var(--ok)">+${fmt(modelOut(m))}/s</dd>
         </dl>
         <button class="btn ghost" type="button" data-act="sig" ${!has ? 'disabled' : ''}>${featuredModel() === m ? '已是镇馆模型' : '设为镇馆模型'}</button>
@@ -8148,6 +8158,8 @@ function openDetail(id, initialVariant) {
         variant = next;
         for (const option of choices) option.setAttribute('aria-pressed', String(option === choice));
         face.innerHTML = cardHTML(m, variant, {count:modelInventory(m)?.[variant]});
+        textIfChanged($('[data-variant-rate-label]',el), `${VARIANTS[variant].name}单张产出`);
+        textIfChanged($('[data-variant-rate]',el), variantRate());
         updateLabel();
       };
       updateLabel();
