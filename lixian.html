@@ -156,10 +156,11 @@ button { cursor: pointer; }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.hud-token { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.hud-token .big { font-family: var(--font-num); font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+.hud-token { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; max-width: 100%; }
+.hud-token .big { font-family: var(--font-num); font-size: 30px; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; }
+.hud-token .big.long-number { font-size: 22px; }
 .hud-token .unit { font-size: 12px; color: var(--ink-3); }
-.hud-rate { font-family: var(--font-num); font-size: 15px; color: var(--ok); font-weight: 600; }
+.hud-rate { font-family: var(--font-num); font-size: 15px; color: var(--ok); font-weight: 600; overflow-wrap: anywhere; }
 .hud-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px;
   background: var(--bg-3); font-size: 13px; white-space: nowrap;
@@ -589,7 +590,7 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .vault-item.offscreen .card::before, .vault-item.offscreen .card::after, .vault-item.offscreen .art::after, .vault-item.offscreen .card { animation-play-state: paused; }
 .vault-item > .card { flex: 1; }
 .vault-item > .card .body { flex: 1; }
-.vault-stat { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); padding: 0 2px; }
+.vault-stat { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 4px; font-size: 12px; color: var(--ink-2); padding: 0 2px; overflow-wrap: anywhere; }
 .vault-stat b { font-family: var(--font-num); color: var(--ok); }
 .empty { padding: 36px 16px; text-align: center; color: var(--ink-3); border: 1px dashed var(--line-2); border-radius: var(--r-l); }
 
@@ -1098,6 +1099,9 @@ html:not([data-static-cards]) :is(.cine.open .card,.card.fly):is(.v1,.v2,.v3) .a
 .pref:last-child { border-bottom: 0; }
 .pref .n { font-weight: 700; }
 .pref .d { font-size: 12.5px; color: var(--ink-3); }
+.number-format-pref { flex-wrap: wrap; gap: 8px 12px; }
+.number-format-pref .seg button { min-height: 44px; }
+.number-format-pref .seg button:focus-visible { outline-offset: -3px; }
 #accountPref { flex-wrap:wrap; gap:6px 16px; }
 #accountPref[hidden] { display:none; }
 #accountPref .d { overflow-wrap:anywhere; }
@@ -1217,6 +1221,7 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
   .chat-compose { scroll-margin-block-end:calc(80px + env(safe-area-inset-bottom, 0px)); }
   .hud { padding: 10px 14px; gap: 8px 10px; }
   .hud-token .big { font-size: 24px; }
+  .hud-token .big.long-number { font-size: 20px; }
   .view-title { font-size: 21px; }
   .packs { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .results { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
@@ -3624,26 +3629,58 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 function textIfChanged(el, value) { if (el.textContent !== value) el.textContent = value; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const UNITS = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载', '极',
-  '恒河沙', '阿僧祇', '那由他', '不可思议', '无量', '大数', '全仕祥',
-  // Compound labels for 10^80–10^96, followed by the googol at 10^100.
-  '万全仕祥', '亿全仕祥', '兆全仕祥', '京全仕祥', '垓全仕祥', '古戈尔'];
-const UNIT_SCALES = UNITS.map((_, i) => Number(`1e${i * 4}`));
-const SCIENTIFIC_FROM = Number(`1e${UNITS.length * 4}`);
+const UNITS = (() => {
+  const prefixes = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载', '极',
+    '恒河沙', '阿僧祇', '那由他', '不可思议', '无量', '大数', '全仕祥'];
+  const units = [...prefixes, ...prefixes.slice(1, 6).map(unit => unit + '全仕祥')];
+  // Anchor at 10^100, then prepend 10^76, 10^72, 10^68, etc. in order.
+  let tail = '古戈尔';
+  for (let next = prefixes.length - 1; next > 0; next--) {
+    for (let rank = 0; rank < next; rank++) units.push(prefixes[rank] + tail);
+    tail = prefixes[next] + tail;
+  }
+  return [...units, tail];
+})();
+const UNIT_SCALES = UNITS.slice(0, 78).map((_, i) => Number(`1e${i * 4}`)); // Last finite power of 10,000: 10^308.
+function normalizeNumberFormat(value) { return value === 'scientific' ? 'scientific' : 'chinese'; }
 function trim0(s) { return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; }
-function fmt(n) {
-  n = Number(n);
-  if (!isFinite(n)) return '∞';
-  if (n < 0) return '-' + fmt(-n);
-  if (n < 10) return trim0(n.toFixed(n < 1 && n > 0 ? 2 : 1));
-  if (n < 1e4) return Math.floor(n).toLocaleString('en-US');
-  if (n >= SCIENTIFIC_FROM) { const [mantissa, exponent] = n.toExponential(2).split('e+'); return trim0(mantissa) + 'e' + exponent; }
-  let e = 1;
-  while (e + 1 < UNIT_SCALES.length && n >= UNIT_SCALES[e + 1]) e++;
-  const v = n / UNIT_SCALES[e];
+function fmtUnit(v, rank) {
   // Division can round to 10000 just below the next unit's boundary.
   const s = v >= 1000 ? String(Math.min(9999, Math.floor(v))) : v >= 100 ? v.toFixed(1) : v.toFixed(2);
-  return trim0(s) + UNITS[e];
+  return trim0(s) + UNITS[rank];
+}
+function fmtScientific(n, shift = 0) {
+  const [mantissa, exponent] = n.toExponential(2).split('e');
+  return `${trim0(mantissa)}e${Number(exponent) + shift}`;
+}
+function fmtOverflow(value, scientific) {
+  // Display pre-scaled values without converting their full magnitude to a Number.
+  const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(String(value).trim());
+  if (!match) return '∞';
+  const [,sign,whole,frac = '',exp = '0'] = match;
+  const digits = whole + frac, first = digits.search(/[1-9]/);
+  const exponent = Number(exp) + whole.length - first - 1;
+  if (first < 0 || !Number.isSafeInteger(exponent)) return '∞';
+  const rank = Math.floor(exponent / 4);
+  const mantissa = Number(`${digits[first]}.${digits.slice(first + 1, first + 15)}`);
+  const label = !scientific && UNITS[rank] ? fmtUnit(mantissa * 10 ** (exponent % 4), rank) : fmtScientific(mantissa, exponent);
+  return (sign === '-' ? '-' : '') + label;
+}
+function fmt(value) {
+  const scientific = typeof S !== 'undefined' && S.set?.numberFormat === 'scientific';
+  const n = Number(value);
+  if (!Number.isFinite(n)) return typeof value === 'string' || typeof value === 'bigint' ? fmtOverflow(value, scientific) : '∞';
+  if (scientific) return n === 0 ? '0' : fmtScientific(n);
+  const mag = Math.abs(n);
+  if (mag < 10) return trim0(n.toFixed(mag > 0 && mag < 1 ? 2 : 1));
+  if (mag < 1e4) return Math.trunc(n).toLocaleString('en-US');
+  let rank = 1, hi = UNIT_SCALES.length;
+  while (hi - rank > 1) {
+    const mid = (rank + hi) >>> 1;
+    if (mag >= UNIT_SCALES[mid]) rank = mid;
+    else hi = mid;
+  }
+  return (n < 0 ? '-' : '') + fmtUnit(mag / UNIT_SCALES[rank], rank);
 }
 function fmtMul(x) { return x < 1000 ? trim0(x.toFixed(x < 10 ? 2 : 1)) : fmt(x); }
 function fmtProb(p) {
@@ -3710,7 +3747,7 @@ function defaultState() {
     stats: { pulls: 0, maxTier: 0, maxVar: 0, news: 0, spent: 0, topPack: 0, byTier: TIERS.map(() => 0) },
     ach: {}, daily: { last: '', streak: 0 }, redeemed: [],
     name: randomLabName(), sig: null, adminCardProgress: null, hiddenCard: null, log: [], rare: [], saveEpoch: '', itemReceipts: [], packetDebit: null,
-    set: { sfx: true, rareSfx: true, fx: true, toast: true, autoCine: true, hideCompleteDex: false, theme: 'auto', cardSkin: 'modern', ultraSkin: 'modern', cine: undefined, mutedInfo: undefined }
+    set: { sfx: true, rareSfx: true, fx: true, toast: true, autoCine: true, hideCompleteDex: false, theme: 'auto', cardSkin: 'modern', ultraSkin: 'modern', numberFormat: 'chinese', cine: undefined, mutedInfo: undefined }
   };
 }
 function mergeState(base, saved) {
@@ -3739,6 +3776,7 @@ function sanitizeState(st) {
   st.set.hideCompleteDex = st.set.hideCompleteDex === true;
   st.set.cardSkin = normalizeCardSkin(st.set.cardSkin);
   st.set.ultraSkin = normalizeCardSkin(st.set.ultraSkin);
+  st.set.numberFormat = normalizeNumberFormat(st.set.numberFormat);
   const cine = st.set.cine;
   st.set.cine = Array.isArray(cine?.tiers) ? {custom: cine.custom === true, tiers: CINE_TIERS.filter(id => cine.tiers.includes(id))} : undefined;
   st.set.mutedInfo = Array.isArray(st.set.mutedInfo) ? Object.keys(INFO_GROUPS).filter(k => st.set.mutedInfo.includes(k)) : undefined;
@@ -7555,7 +7593,9 @@ function renderHUD(force = false) {
   if (!force && now - lastHudRender < 250) return;
   lastHudRender = now;
   hud ??= Object.fromEntries(['hudTokens','hudRate','hudGpu','hudMul','hudBuffs','dotFeats','dotResearch'].map(id => [id, document.getElementById(id)]));
-  textIfChanged(hud.hudTokens, fmt(S.tokens));
+  const balance = fmt(S.tokens);
+  textIfChanged(hud.hudTokens, balance);
+  hud.hudTokens.classList.toggle('long-number', balance.length > 11);
   textIfChanged(hud.hudRate, '+' + fmt(lastYield*eventMultiplier('tokens')) + '/s');
   textIfChanged(hud.hudGpu, fmt(S.gpu));
   textIfChanged(hud.hudMul, '×' + fmtMul(globalMul()));
@@ -7834,9 +7874,11 @@ function renderModels() {
       const old = row; row = makeVaultRow(m, v, count); vaultRows.set(m.id, row);
       if (old) { vaultObserver?.unobserve(old.el); old.el.replaceWith(row.el); if (old.el === next) next = row.el; }
     }
-    if (row.count !== count) { row.count = count; textIfChanged(row.badge, '×' + fmt(count)); }
+    const formatChanged = row.numberFormat !== S.set.numberFormat;
+    row.numberFormat = S.set.numberFormat;
+    if (formatChanged || row.count !== count) { row.count = count; textIfChanged(row.badge, '×' + fmt(count)); }
     const rate = output(m);
-    if (row.output !== rate) { row.output = rate; textIfChanged(row.rate, '+' + fmt(rate) + '/s'); }
+    if (formatChanged || row.output !== rate) { row.output = rate; textIfChanged(row.rate, '+' + fmt(rate) + '/s'); }
     const target = leak ? leakCopyTarget() : null;
     const label = leak ? (target ? `复制 ${target.m.n} · ${VARIANTS[target.v].name}` : '复制 · 暂无来源') : `Lv.${trainLv(m.id)}${featuredModel() === m ? ' · 镇馆' : ''}`;
     if (row.lastLabel !== label) { row.lastLabel = label; row.label.textContent = label; }
@@ -8067,11 +8109,12 @@ function syncDex() {
   hiddenCount.hidden = !hidden;
   textIfChanged(hiddenCount, hidden ? `${hidden}/${VARIANTS.length * HIDDEN_MODELS.length}` : '');
   const di = dexInfo(), si = seriesInfo(), ls = labStats();
-  if (dexGrid.snapshot === di) {
+  if (dexGrid.snapshot === di && dexGrid.numberFormat === S.set.numberFormat) {
     if (dexGrid.hideComplete !== S.set.hideCompleteDex) filterDexTier();
     return;
   }
   dexGrid.snapshot = di;
+  dexGrid.numberFormat = S.set.numberFormat;
   textIfChanged($('#dexCount'), `${di.n}/${DEX_TOTAL}+`);
   textIfChanged($('#dexBonus'), '×' + fmtMul(di.mul));
   textIfChanged($('#dexSetBonus'), '×' + fmtMul(si.mul));
@@ -8245,6 +8288,7 @@ function renderPrefs() {
     <div class="pref cine-pref"><div class="n" id="muteLabel">屏蔽次要信息</div><div class="pref-checks" role="group" aria-labelledby="muteLabel">${mutes}</div></div>` +
     skinPref('普通卡面皮肤', 'cardSkin', 'data-card-skin-opt') +
     skinPref('Ultra 卡面', 'ultraSkin', 'data-ultra-skin-opt') +
+    `<div class="pref number-format-pref"><div class="n" id="numberFormatLabel">数字显示</div><div class="seg" role="group" aria-labelledby="numberFormatLabel">${[['chinese', '中文计数法'], ['scientific', '科学计数法']].map(([key,label]) => `<button type="button" data-number-format="${key}" aria-pressed="${S.set.numberFormat === key}">${label}</button>`).join('')}</div></div>` +
     `<div class="pref"><div><div class="n">主题</div><div class="d">默认跟随系统</div></div><div class="seg" id="themeSeg">${[['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']].map(([k, n]) => `<button data-theme-opt="${k}" aria-pressed="${S.set.theme === k}">${n}</button>`).join('')}</div></div>`;
   $('#saveSide').textContent = account.uid
     ? '本机每 5 秒保存；账号云档每 30 秒同步一次'
@@ -12440,6 +12484,16 @@ on('#prefList', 'click', e => {
     S.set[ultra ? 'ultraSkin' : 'cardSkin'] = normalizeCardSkin(ultra ? skin.dataset.ultraSkinOpt : skin.dataset.cardSkinOpt);
     applyCardSkin();
     for (const b of $$('button', skin.parentElement)) b.setAttribute('aria-pressed', b === skin);
+    saveLocal(); return;
+  }
+  const format = e.target.closest('[data-number-format]');
+  if (format) {
+    const next = normalizeNumberFormat(format.dataset.numberFormat);
+    if (S.set.numberFormat === next) return;
+    S.set.numberFormat = next;
+    for (const button of $$('[data-number-format]', format.parentElement)) button.setAttribute('aria-pressed', button === format);
+    renderHUD(true);
+    renderNews();
     saveLocal(); return;
   }
   const t = e.target.closest('[data-theme-opt]');
