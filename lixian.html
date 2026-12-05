@@ -4157,6 +4157,10 @@ let worldMilestones = 0;
 function worldMul() { return 1 + 0.05 * worldMilestones; }
 function hiddenCardIncomeMul(m) { return owned(m) ? 2 : 1; }
 function hiddenModelCount() { return HIDDEN_MODELS.reduce((n,m) => n + Number(owned(m)),0); }
+const HIDDEN_RESONANCE_STEP = 5, HIDDEN_RESONANCE_CAP = 50;
+function hiddenResonanceMul(count = hiddenModelCount()) {
+  return 1 + Math.min(HIDDEN_RESONANCE_CAP, Math.max(0, count - 1) * HIDDEN_RESONANCE_STEP) / 100;
+}
 function mulParts() {
   const hidden = hiddenModelCount();
   return [
@@ -4170,8 +4174,9 @@ function globalMul() {
     2 ** hiddenModelCount();
 }
 function perCard(m) { return modelBase(m) * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab) * eventMultiplier('labIncome'); }
-function cardProductionUnit(m) {
-  return isHiddenCard(m.id) || m.epsilonIndex !== undefined ? modelBase(m) * trainMul(m.id) : perCard(m);
+function cardProductionUnit(m, resonance) {
+  if (isHiddenCard(m.id)) return modelBase(m) * trainMul(m.id) * (resonance ?? hiddenResonanceMul());
+  return m.epsilonIndex !== undefined ? modelBase(m) * trainMul(m.id) : perCard(m);
 }
 function rawUnits(c) { let n = 0; for (let v = 0; v < VARIANTS.length; v++) n += (c[v] ?? 0) * VARIANTS[v].mul; return n; }
 function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] > 0) return v; return 0; }
@@ -4180,7 +4185,7 @@ function bestVar(c) { for (let v = VARIANTS.length - 1; v > 0; v--) if (c?.[v] >
 function production() {
   let p = caches.production;
   if (!p) {
-    p = caches.production = { sum: 0, epsilonSum: 0, best: 0, bestTarget: null, dirty: true,
+    p = caches.production = { sum: 0, epsilonSum: 0, best: 0, bestTarget: null, dirty: true, resonance: hiddenResonanceMul(),
       units: new Float64Array(MODELS.length), amounts: new Float64Array(MODELS.length) };
     const consider = (m, c, unit) => {
       if (!total(c)) return;
@@ -4203,7 +4208,7 @@ function production() {
     }
     for (const m of HIDDEN_MODELS) {
       const c = modelInventory(m);
-      if (total(c)) consider(m, c, cardProductionUnit(m));
+      if (total(c)) consider(m, c, cardProductionUnit(m, p.resonance));
     }
     for (const m of epsilonModels()) {
       const c = S.cards[m.id];
@@ -4226,14 +4231,14 @@ function updateDuplicate(m, c) {
 }
 function bestSingle() { return production().best; }
 function leakCopyTarget() { return production().bestTarget; }
-function hiddenCardBase(m = HIDDEN_CARD) {
+function hiddenCardBase(m = HIDDEN_CARD, resonance) {
   const c = modelInventory(m);
-  return c ? rawUnits(c) * modelBase(m) * trainMul(m.id) : 0;
+  return c ? rawUnits(c) * modelBase(m) * trainMul(m.id) * (resonance ?? hiddenResonanceMul()) : 0;
 }
 function computeYield() {
-  const { sum, best } = production();
+  const { sum, best, resonance } = production();
   let subtotal = sum + S.leaks * best;
-  for (const m of HIDDEN_MODELS) subtotal += hiddenCardBase(m);
+  for (const m of HIDDEN_MODELS) subtotal += hiddenCardBase(m, resonance);
   return subtotal * globalMul();
 }
 function modelOut(m) { const c = modelInventory(m); return total(c) ? (isHiddenCard(m.id) ? hiddenCardBase(m) : rawUnits(c) * cardProductionUnit(m)) * globalMul() * eventMultiplier('tokens') : 0; }
@@ -8038,7 +8043,7 @@ function renderModels() {
   list.push(...epsilonModels().filter(m => owned(m) && (vaultLab === 'all' || m.lab === vaultLab)));
   if (variant !== null) list = list.filter(m => modelInventory(m)[variant] > 0);
   const prod = production(), mul = globalMul(), eventScale = eventMultiplier('tokens');
-  const output = m => (m === LEAK_MODEL ? S.leaks * prod.best : isHiddenCard(m.id) ? hiddenCardBase(m) :
+  const output = m => (m === LEAK_MODEL ? S.leaks * prod.best : isHiddenCard(m.id) ? hiddenCardBase(m, prod.resonance) :
     m.epsilonIndex !== undefined ? rawUnits(modelInventory(m)) * cardProductionUnit(m) : prod.amounts[m.idx-1]) * mul * eventScale;
   const countFor = c => variant === null ? total(c) : c[variant];
   if (vaultSort === 'out') list.sort((a, b) => output(b) - output(a));
@@ -8111,6 +8116,7 @@ function openDetail(id, initialVariant) {
     : '未拥有';
   const html = () => {
     const c = modelInventory(m) || [0, 0, 0, 0], has = owned(m), ls = labStats()[m.lab];
+    const hiddenCount = hidden && has ? hiddenModelCount() : 0;
     return `<div class="modal-h"><h3>${modelNameHTML(m)}</h3><button class="x-btn" aria-label="关闭">×</button></div>
     <div class="detail" data-train-id="${esc(m.id)}">
       <div class="detail-body">
@@ -8131,6 +8137,7 @@ function openDetail(id, initialVariant) {
           ${SERIES_OF[m.id] ? `<dt>所属系列</dt><dd class="plain">${SERIES_OF[m.id].map(se => esc(se.n)).join('、')}</dd>` : ''}
           <dt>单卡基础产出</dt><dd>${fmt(modelBase(m))}/s</dd>
           ${hidden && has ? `<dt>永久持有加成</dt><dd>全局 Token 产出 ×${hiddenCardIncomeMul(m)}</dd>` : ''}
+          ${hiddenCount ? `<dt>隐藏共鸣</dt><dd title="每多持有 1 种隐藏卡，隐藏卡产出 +${HIDDEN_RESONANCE_STEP}%，最高 +${HIDDEN_RESONANCE_CAP}%">×${fmtMul(hiddenResonanceMul(hiddenCount))}（${hiddenCount} 种）</dd>` : ''}
           ${ls && m.epsilonIndex === undefined ? `<dt>实验室羁绊</dt><dd>${hidden ? '不适用' : `×${fmtMul(ls.mul)}（${ls.own}/${ls.total}${ls.full ? '，已集齐' : ''}）`}</dd>` : ''}
           <dt>微调等级</dt><dd>Lv.${trainLv(m.id)} · 产出 ×${fmtMul(trainMul(m.id))} · 战力 ×${fmtMul(benchTrainMul(m))}</dd>
           ${has ? `<dt data-variant-rate-label>${VARIANTS[variant].name}单张产出</dt><dd data-variant-rate>${variantRate()}</dd>` : ''}
@@ -12338,6 +12345,7 @@ function adminCardEligible() {
 function hasAdminCard() { return adminCard.owned; }
 function adminCardProgressMatches() { return hasAdminCard() && S.adminCardProgress?.uid === adminCard.uid; }
 function adminCardChanged() {
+  invalidateProduction();
   if ($('.detail[data-train-id="admin-nullpoint"]')) {
     if (owned(HIDDEN_CARD)) openDetail(HIDDEN_CARD.id);
     else closeModal();
