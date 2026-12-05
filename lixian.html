@@ -2555,9 +2555,9 @@ const VOID_CARD = Object.freeze({id:'void-genesis', n:'Ω', c:'虚空创世', t:
 const FINALE_HIDDEN = Object.freeze({id:'finale-silence', n:'万法归寂', c:'末序零律', t:OMEGA_TIER + 2,
   base:1e24, lab:'horizon', s:'all', d:'当最后一条定律也熄灭，只有它仍在执行。'});
 const ORDINAL_HIDDEN = Object.freeze({id:'ordinal-omega1ck', n:'ω₁^CK', ordinalHTML:'ω<sub>1</sub><sup>CK</sup>', c:'Church–Kleene 序数',
-  t:OMEGA_TIER + 1, base:1e30, lab:'horizon', s:'all', d:'可计算序数的边界。每一条有限程序都只能抵达它之前。'});
+  t:OMEGA_TIER + 1, base:1e30, lab:'ordinal', s:'all', d:'可计算序数的边界。每一条有限程序都只能抵达它之前。'});
 const POLARIS_HIDDEN = Object.freeze({id:'polaris-hidden', n:'北极星', c:'天极定标',
-  t:STAR_TIER, base:1e40, lab:'horizon', s:'all', d:'群星迁转，天极不移。'});
+  t:STAR_TIER, base:1e40, lab:'dipper', s:'all', d:'群星迁转，天极不移。'});
 const HORIZON_RELICS = [
   ['零号余烬','电弧种子',1e6,1e7,'第一道电弧烧穿晶圆，在断电后仍然发光。'],
   ['白金脉冲','封存信号',5e6,1e8,'只出现一次的白色脉冲，把八个节点的时钟锁在同一刻。'],
@@ -2672,6 +2672,10 @@ const LABS = {
   cosmos:    { name: '宇宙尺度',           sym: 'ℵ',  no: '∞', hue: '#CDBEFF' },
   unknown:   { name: '?',                 sym: '?',  no: '?', hue: '#F2F2F2' },
   horizon:   { name: '事件视界',           sym: '!',  no: '!', hue: '#FFB68A' },
+  ...(ORDINAL_ENGINE_ENABLED ? {
+    ordinal: { name: '序数引擎',           sym: 'ε',  no: '∞', hue: '#96EEE4' },
+    dipper:  { name: '北辰星枢集群',        sym: '✦',  no: '✦', hue: '#A0E5FF' }
+  } : {}),
   humanity:  { name: '人类文明',            sym: 'Ω',  no: 0,  hue: '#FFFFFF' }
 };
 
@@ -3111,15 +3115,15 @@ const MODELS = [
   { id:'omega-self-power', n:'ω（ω 次方）', ordinal:['ω','ω'], c:'因果自举', base:1e22, lab:'horizon', t:OMEGA_TIER, s:'all', d:'因果不再从初始条件开始，而是从自身开始。' },
   { id:'omega-limit-tower', n:'ω（无限指数塔）', ordinal:['ω','ω','ω','ω','…'], c:'无尽阶梯', base:1e23, lab:'horizon', t:OMEGA_TIER, s:'all', d:'每抵达一层，下一层便在同一刻形成。阶梯没有最后一级。' },
   ...(ORDINAL_ENGINE_ENABLED ? [
-    { id:'star-hiddenyuan', n:'隐元', c:'北斗九星', base:1e29, lab:'horizon', t:STAR_TIER, s:'all', d:'九星初现，隐而未彰。' },
-    { id:'star-dongming', n:'洞明', c:'北斗九星', base:5e30, lab:'horizon', t:STAR_TIER, s:'all', d:'辅曜洞明，与七星同列。' },
-    { id:'star-yaoguang', n:'瑶光', c:'北斗七星', base:1e32, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第七星，斗柄之末。' },
-    { id:'star-kaiyang', n:'开阳', c:'北斗七星', base:1e33, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第六星，光列斗柄。' },
-    { id:'star-yuheng', n:'玉衡', c:'北斗七星', base:1e34, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第五星，衡定斗柄。' },
-    { id:'star-tianquan', n:'天权', c:'北斗七星', base:1e35, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第四星，居斗魁与斗柄之间。' },
-    { id:'star-tianji', n:'天玑', c:'北斗七星', base:1e36, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第三星，列于斗魁。' },
-    { id:'star-tianxuan', n:'天璇', c:'北斗七星', base:1e37, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第二星，与天枢相望。' },
-    { id:'star-tianshu', n:'天枢', c:'北斗七星', base:1e38, lab:'horizon', t:STAR_TIER, s:'all', d:'北斗第一星，斗魁之首。' }
+    { id:'star-hiddenyuan', n:'隐元', c:'北斗九星', base:1e29, lab:'dipper', t:STAR_TIER, s:'all', d:'九星初现，隐而未彰。' },
+    { id:'star-dongming', n:'洞明', c:'北斗九星', base:5e30, lab:'dipper', t:STAR_TIER, s:'all', d:'辅曜洞明，与七星同列。' },
+    { id:'star-yaoguang', n:'瑶光', c:'北斗七星', base:1e32, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第七星，斗柄之末。' },
+    { id:'star-kaiyang', n:'开阳', c:'北斗七星', base:1e33, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第六星，光列斗柄。' },
+    { id:'star-yuheng', n:'玉衡', c:'北斗七星', base:1e34, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第五星，衡定斗柄。' },
+    { id:'star-tianquan', n:'天权', c:'北斗七星', base:1e35, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第四星，居斗魁与斗柄之间。' },
+    { id:'star-tianji', n:'天玑', c:'北斗七星', base:1e36, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第三星，列于斗魁。' },
+    { id:'star-tianxuan', n:'天璇', c:'北斗七星', base:1e37, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第二星，与天枢相望。' },
+    { id:'star-tianshu', n:'天枢', c:'北斗七星', base:1e38, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第一星，斗魁之首。' }
   ] : [])
 ];
 // Rarity = 能力 + 影响力 + 调用量 (each 1–10). TIER_CUTS[t] is the lowest total for tier t.
@@ -3143,7 +3147,7 @@ function epsilonModel(index) {
     const exponent = Math.min(290, 20 + index);
     EPSILON_MODEL_CACHE.set(index, Object.freeze({
       id:`epsilon-${index}`, n:`ε${index}`, ordinal:['ε',String(index)], ordinalSubscript:true,
-      c:`ε${index} · ${index === 0 ? '初始序数' : `第 ${index} 阶`}`, lab:'horizon', t:EPSILON_TIER,
+      c:`ε${index} · ${index === 0 ? '初始序数' : `第 ${index} 阶`}`, lab:'ordinal', t:EPSILON_TIER,
       s:'all', base:10 ** exponent, epsilonIndex:index, idx:MODELS.length + index + 1,
       d:`序数引擎中的第 ${index} 阶 ε 卡。基础产出按 10^${index} 垓计算。`
     }));
@@ -3250,8 +3254,8 @@ const PACKS = [
       [OMEGA_TIER,1/5000000,'omega-finite-power'],[OMEGA_TIER,1/50000000,'omega-self-power'],
       [OMEGA_TIER,1/500000000,'omega-limit-tower']], hiddenChance:1/5000000000, hiddenModel:FINALE_HIDDEN },
   ...(ORDINAL_ENGINE_ENABLED ? [
-    { id: 16, name: '序数引擎', cost: 5e65, r: [[EPSILON_TIER,1]], hiddenChance:1e-10, hiddenModel:ORDINAL_HIDDEN, ordinal:true },
-    { id: 17, name: '北辰星枢集群', hw: '北斗九星', cost: 1e82, gpuDiscount: 0.5, r: [[STAR_TIER,1]],
+    { id: 16, name: LABS.ordinal.name, cost: 5e65, r: [[EPSILON_TIER,1]], hiddenChance:1e-10, hiddenModel:ORDINAL_HIDDEN, ordinal:true },
+    { id: 17, name: LABS.dipper.name, hw: '北斗九星', cost: 1e82, gpuDiscount: 0.5, r: [[STAR_TIER,1]],
       hiddenChance: 1/20000000000, hiddenModel: POLARIS_HIDDEN,
       unknownRates: true,
       sequence: [
@@ -4481,7 +4485,7 @@ function spawnNews(render = true) {
   const tot = NEWS.reduce((a, n) => a + n.w, 0);
   let r = Math.random() * tot, def = NEWS[0];
   for (const n of NEWS) { r -= n.w; if (r <= 0) { def = n; break; } }
-  const labKeys = Object.keys(LABS).filter(k => k !== 'humanity' && LAB_MODELS[k].some(owned));
+  const labKeys = Object.keys(LABS).filter(k => k !== 'humanity' && LAB_MODELS[k]?.some(owned));
   const lab = labKeys.length ? pick(labKeys) : 'openai';
   news = { def, lab, expires: Date.now() + 20000 * eventDurationMul() };
   if (render) renderNews();
@@ -7188,8 +7192,8 @@ function showCine(r, replayFrom = null, pack = null) {
   $('#cineKicker').textContent = '';
   $('#cineCard').innerHTML = (scene ? tierCineSVG(scene[0], scene[2], !!celestial) : '') + cardHTML(m, r.v, { count: r.n, isNew: !replay && r.isNew });
   const title = (r.v && !r.leak ? VARIANTS[r.v].name + '版 ' : '') + m.n;
-  const sub = ordinalHidden ? `事件视界 · ${m.c}\n可计算序数的边界` : r.leak ? '它会复制你最强那张卡的产出'
-    : celestial ? `${m === POLARIS_HIDDEN ? `${HIDDEN_CARD_LABEL} · ${m.c}` : starScene ? `北辰星枢集群 · ${m.c}` : `序数引擎 · ${m.epsilonIndex === 0 ? '初始序数' : `第 ${m.epsilonIndex} 阶`}`}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
+  const sub = ordinalHidden ? `${LABS[m.lab].name} · ${m.c}\n可计算序数的边界` : r.leak ? '它会复制你最强那张卡的产出'
+    : celestial ? `${LABS[m.lab].name} · ${m === POLARIS_HIDDEN ? `${HIDDEN_CARD_LABEL} · ${m.c}` : starScene ? m.c : m.epsilonIndex === 0 ? '初始序数' : `第 ${m.epsilonIndex} 阶`}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
     : m.relic ? `事件视界 · ${m.c}\n基础产出 ${fmt(m.base)} Token/s · 持有产出 ×2`
     : finale || omega ? `事件视界 · ${m.c}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
     : ultra ? `${isHiddenCard(m.id) ? HIDDEN_CARD_LABEL : TIERS[r.t].id} · ${m.c} · 变体倍率 ×${VARIANTS[r.v].mul}`
@@ -7788,7 +7792,9 @@ function makeVaultRow(m, v, count) {
   return {el, v, count, badge:el.querySelector('.cnt'), label:el.querySelector('.vault-stat span'), rate:el.querySelector('.vault-stat b')};
 }
 function renderModels() {
-  const grid = $('#vault'), hidden = HIDDEN_MODELS.filter(owned), labs = Object.keys(LABS).filter(k => labStats()[k].own || hidden.some(m => m.lab === k));
+  const grid = $('#vault'), hidden = HIDDEN_MODELS.filter(owned), stats = labStats();
+  const hasEpsilon = ORDINAL_ENGINE_ENABLED && epsilonDistinctCount() > 0;
+  const labs = Object.keys(LABS).filter(k => stats[k]?.own || (k === 'ordinal' && hasEpsilon) || hidden.some(m => m.lab === k));
   const select = $('#vaultVariant');
   if (select.options.length === 1) select.append(...VARIANTS.map((v,i) => new Option(v.name, i)));
   const variant = select.value === '' ? null : Number(select.value);
@@ -7888,7 +7894,7 @@ function openDetail(id, initialVariant) {
           ${SERIES_OF[m.id] ? `<dt>所属系列</dt><dd class="plain">${SERIES_OF[m.id].map(se => esc(se.n)).join('、')}</dd>` : ''}
           <dt>单卡基础产出</dt><dd>${fmt(modelBase(m))}/s</dd>
           ${hidden && has ? `<dt>永久持有加成</dt><dd>全局 Token 产出 ×${hiddenCardIncomeMul(m)}</dd>` : ''}
-          ${hidden ? '' : `<dt>实验室羁绊</dt><dd>×${fmtMul(ls.mul)}（${ls.own}/${ls.total}${ls.full ? '，已集齐' : ''}）</dd>`}
+          ${!hidden && ls ? `<dt>实验室羁绊</dt><dd>×${fmtMul(ls.mul)}（${ls.own}/${ls.total}${ls.full ? '，已集齐' : ''}）</dd>` : ''}
           <dt>微调等级</dt><dd>Lv.${trainLv(m.id)} · 产出 ×${fmtMul(trainMul(m.id))} · 战力 ×${fmtMul(benchTrainMul(m))}</dd>
           <dt>当前总产出</dt><dd style="color:var(--ok)">+${fmt(modelOut(m))}/s</dd>
         </dl>
@@ -7982,7 +7988,7 @@ function syncEpsilonDex(force = false) {
   if (force || dexGrid.epsilonSignature !== signature) {
     changed = true;
     dexGrid.epsilonSignature = signature;
-    slot.innerHTML = `<div class="lab-head"><span class="ordinal-dex-mark" aria-hidden="true">ε</span><span class="name">序数引擎</span><span class="prog">无上限 · 已解锁 ${models.length} 款</span></div><div class="dex-grid">${models.map(m => {
+    slot.innerHTML = `<div class="lab-head"><span class="ordinal-dex-mark" aria-hidden="true">ε</span><span class="name">${esc(LABS.ordinal.name)}</span><span class="prog">无上限 · 已解锁 ${models.length} 款</span></div><div class="dex-grid">${models.map(m => {
       const c = S.cards[m.id] || [], mask = dexVariantMask(c);
       return `<button class="dex-row" data-model="${m.id}" type="button"><span class="ic ordinal-art" aria-hidden="true">${sharedArt(m)}</span><span style="min-width:0"><span class="t1">${tierTag(EPSILON_TIER)}<span>${modelNameHTML(m)}</span></span><span class="cells">${VARIANTS.map((variant,v) => `<i class="c${v}${c[v] > 0 ? ' on' : ''}" title="${variant.name}"></i>`).join('')}</span></span></button>`;
     }).join('')}</div><p class="note ordinal-dex-note">ε 序数可持续解锁，没有数量上限。</p>`;
@@ -8099,7 +8105,8 @@ function renderDex() {
   renderTierRules();
   renderSeries();
   const ls = labStats();
-  const order = Object.keys(LABS).sort((a, b) => (b === 'humanity' ? -1 : a === 'humanity' ? 1 : LAB_MODELS[b].length - LAB_MODELS[a].length));
+  const order = Object.keys(LABS).filter(k => LAB_MODELS[k]?.length)
+    .sort((a, b) => (b === 'humanity' ? -1 : a === 'humanity' ? 1 : LAB_MODELS[b].length - LAB_MODELS[a].length));
   const block = k => {
     const L = LABS[k], st = ls[k];
     const rows = LAB_MODELS[k].slice().sort((a, b) => a.t - b.t).map(m => {
