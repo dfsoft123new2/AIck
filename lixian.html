@@ -4269,7 +4269,10 @@ function bestSingle() { return production().best; }
 function leakCopyTarget() { return production().bestTarget; }
 function hiddenCardBase(m = HIDDEN_CARD, resonance) {
   const c = modelInventory(m);
-  return c ? rawUnits(c) * modelBase(m) * trainMul(m.id) * (resonance ?? hiddenResonanceMul()) : 0;
+  // Hidden cards are outside the ordinary lab catalogue, but still belong to
+  // their declared lab for temporary lab hotspot effects.
+  return c ? rawUnits(c) * modelBase(m) * trainMul(m.id) * (resonance ?? hiddenResonanceMul()) *
+    buffMul('lab', m.lab) * eventMultiplier('labIncome') : 0;
 }
 function computeYield() {
   const { sum, best, resonance } = production();
