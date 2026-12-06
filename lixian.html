@@ -4405,9 +4405,7 @@ function buyUpgrade(key) {
   playTick();
   markDirty('research', 'pull', 'hud');
 }
-function canResearchTech(key) { return key !== 'onlineGpu' || (typeof account !== 'undefined' && !!account.uid); }
 function buyTech(key) {
-  if (!canResearchTech(key)) return;
   const t = TECH.find(x => x.key === key);
   const lv = S.tech[key];
   if (t.max !== null && lv >= t.max) return;
@@ -4425,7 +4423,7 @@ function buyTech(key) {
   if (['autoNews','officialRush','hotspotFrequency','onlineGpu','tokenSurge','omniResearch'].includes(key)) saveLocal();
 }
 const researchBulk = gpu => gpu
-  ? {items:TECH.filter(t => canResearchTech(t.key)), key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
+  ? {items:TECH, key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
   : {items:UPGRADES, key:'up', currency:'tokens', price:(item,level) => item.base * item.g ** level};
 function nextResearchUpgrade(group, levels) {
   let best = null;
@@ -4458,7 +4456,7 @@ function openResearchBulk(gpu) {
   const cost = `${fmt(quote.cost)} ${gpu ? 'GPU' : 'Token'}`;
   confirmModal(label, `合计 ${cost}`, quote.changes.map(({item,from,to}) => `${esc(item.name)}：Lv.${from} → Lv.${to}`), '确认', () => {
     if (accountPaused() || moderation.level === 2 || S[group.key] !== levels || !Number.isFinite(S[group.currency]) ||
-        S[group.currency] < quote.cost || quote.changes.some(({item,from}) => levels[item.key] !== from || (gpu && !canResearchTech(item.key)))) {
+        S[group.currency] < quote.cost || quote.changes.some(({item,from}) => levels[item.key] !== from)) {
       toast('未执行', '余额或研发进度已变化，请重新确认。'); return;
     }
     S[group.currency] -= quote.cost;
@@ -8469,10 +8467,9 @@ function renderResearch() {
     <button class="btn" id="rebirthBtn" data-cost="${rc}" ${S.tokens < rc ? 'disabled' : ''}>发布 v${S.rebirths + 2}.0<span class="cost">${fmt(rc)}</span></button></div>`;
   $('#techGrid').innerHTML = TECH.map(t => {
     const lv = S.tech[t.key], maxed = t.max !== null && lv >= t.max, c = t.cost(lv);
-    const locked = !maxed && !canResearchTech(t.key);
     const pins = t.max === null ? '' : `<span class="pins">${Array.from({ length: Math.min(t.max, 10) }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span>`;
     return `<div class="tech">${pins}<div class="n">${esc(t.name)}${t.max === null ? ` <span class="muted num" style="font-weight:500">Lv.${lv}</span>` : ''}</div><div class="d">${esc(t.desc)}</div><div class="e">${esc(t.eff(lv))}${maxed ? '' : ' → ' + esc(t.eff(lv + 1))}</div>
-      <button class="btn small ghost" data-tech="${t.key}" ${maxed || locked || S.gpu < c ? 'disabled' : ''} data-gpu="${maxed || locked ? '' : c}">${maxed ? '已完成' : `${locked ? '需登录' : '研发'}<span class="cost">${c} GPU</span>`}</button></div>`;
+      <button class="btn small ghost" data-tech="${t.key}" ${maxed || S.gpu < c ? 'disabled' : ''} data-gpu="${maxed ? '' : c}">${maxed ? '已完成' : `研发<span class="cost">${c} GPU</span>`}</button></div>`;
   }).join('');
 }
 
