@@ -3289,7 +3289,7 @@ const PACKS = [
 ].map((p,i) => i < HORIZON_RELICS.length ? {...p,hiddenModel:HORIZON_RELICS[i],hiddenChance:1/HORIZON_RELICS[i].odds} : p);
 
 const UPGRADES = [
-  { key: 'multi', name: '并行推理', desc: '每级增加基础抽数，费用同比增加。', base: 1e8, g: 20, max: 99, eff: lv => `每批 ${(lv + 1) * techDouble('doubleDraw')} 抽` },
+  { key: 'multi', name: '并行推理', desc: '每级增加基础抽数，费用同比增加。', base: 1e8, g: 20, max: 99, eff: lv => `每批 ${(lv + 1) * techDouble('doubleDraw') * omniResearchMul()} 抽` },
   { key: 'speed', name: '推理加速', desc: '自动抽卡间隔 ×0.95。', base: 1e6, g: 12, max: 60, eff: lv => `间隔 ${basePullInterval(lv).toFixed(3)}s` },
   { key: 'clone', name: '数据增强', desc: '每级增加 1 张基础卡片份数。', base: 1e12, g: 100, max: null, eff: lv => `每张 ×${(lv + 1) * techDouble('doubleCopies')}` },
   { key: 'price', name: 'API 商业化', desc: '全局产出 ×1.2。', base: 1e9, g: 20, max: null, eff: lv => `产出 ×${fmtMul(Math.pow(1.2, lv))}` },
@@ -3302,6 +3302,8 @@ const UPGRADES = [
 const HOTSPOT_FREQUENCY_COSTS = [40_000,100_000,250_000];
 const HOTSPOT_FREQUENCY_MULTIPLIERS = [1,1.5,2,2.5];
 const hotspotFrequencyMul = level => HOTSPOT_FREQUENCY_MULTIPLIERS[level] ?? 1;
+const ONLINE_GPU_COSTS = [15_000,50_000,100_000,180_000];
+const onlineGpuMul = level => 1 + 0.5 * level;
 const TECH = [
   { key: 'luck', name: '量子采样', desc: '非标准变体概率提高 25%。', max: 10, cost: lv => 3 + 2 * lv, eff: lv => `变体概率 ×${(1 + 0.25 * lv).toFixed(2)}` },
   { key: 'offline', name: '离线推理', desc: '离线收益比例 +10%。', max: 8, cost: lv => 2 + lv, eff: lv => `离线收益 ${20 + 10 * lv}%` },
@@ -3325,7 +3327,9 @@ const TECH = [
   { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
   { key: 'hotspotFrequency', name: '热点追踪', desc: '热点出现间隔缩短，下一次排期按新频率重新计算。', max: HOTSPOT_FREQUENCY_COSTS.length, cost: lv => HOTSPOT_FREQUENCY_COSTS[lv], eff: lv => lv ? `热点出现频率 ×${hotspotFrequencyMul(lv)}` : '未解锁' },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
-  { key: 'onlineGpu', name: '算力常驻', desc: '在线 GPU 基础产出 ×1.5。', max: 1, cost: () => 15000, eff: lv => `在线 GPU 基础产出 ×${lv ? 1.5 : 1}` },
+  { key: 'onlineGpu', name: '算力常驻', desc: '每级在线 GPU 基础产出倍率 +0.5。', max: ONLINE_GPU_COSTS.length, cost: lv => ONLINE_GPU_COSTS[lv], eff: lv => `在线 GPU 基础产出 ×${onlineGpuMul(lv)}` },
+  { key: 'tokenSurge', name: '百倍推理', desc: '全局 Token 产出 ×100，含离线收益。', max: 1, cost: () => 80_000, eff: lv => `Token 产出 ×${lv ? 100 : 1}` },
+  { key: 'omniResearch', name: '全方位升级', desc: '每批抽数、游戏内热点强度、Token 产出和评测战力各 ×2。单抽价格不变。', max: 1, cost: () => 250000, eff: lv => lv ? '四项倍率 ×2' : '未解锁' },
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力 ×10，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${Math.pow(10, lv)}` },
   { key: 'officialRush', name: '连点超频', desc: '官方连点也享受自动抽卡速度热点。', max: 1, cost: () => 30000, eff: lv => lv ? '热点加速已启用' : '未解锁' }
 ];
@@ -3744,7 +3748,7 @@ const LEGACY_PULL_MUTES = ['newCard', 'rareCard', 'autoBench'];
 const DEFAULT_UP_LAB = 'anthropic';
 const UP_SWITCH_COOLDOWN = 10 * 60_000;
 const DOUBLE_TECH_KEYS = ['doubleDraw', 'doubleCopies', 'doubleOdds', 'doubleSpeed', 'doubleNews'];
-const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'doublePower', 'autoNews', 'officialRush', 'hotspotFrequency']
+const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'tokenSurge', 'omniResearch', 'doublePower', 'autoNews', 'officialRush', 'hotspotFrequency']
   .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)]));
 function normalizeCardSkin(skin) { return skin === 'classic' ? 'classic' : 'modern'; }
 function validPacketDebitCost(kind, cost) {
@@ -3813,7 +3817,7 @@ function sanitizeState(st) {
   st.cards = clean;
   for (const k of ['tokens', 'lifetime', 'gpu', 'leaks', 'rebirths', 'stage']) st[k] = Math.max(0, Number(st[k]) || 0);
   if (!Number.isFinite(st.localGpuMs) || st.localGpuMs < 0 || st.localGpuMs >= 60000 ||
-      !Number.isFinite(st.localGpuCredit) || st.localGpuCredit < 0 || st.localGpuCredit >= 1500) {
+      !Number.isFinite(st.localGpuCredit) || st.localGpuCredit < 0 || st.localGpuCredit >= 3000) {
     st.localGpuMs = st.localGpuCredit = 0;
   }
   if (!PACKS.some(p => p.id === st.pack)) st.pack = 1;
@@ -3994,7 +3998,14 @@ function addBuff(b) {
   markDirty('hud');
 }
 function techDouble(key) { return 1 + S.tech[key]; }
-function multi(event = activeGameplayEvent()) { return pullTest.count() ?? event?.effects.batch ?? Math.max(1,Math.floor((1 + S.up.multi)*techDouble('doubleDraw')*(1 + 0.1*(S.up.tokenBatch || 0))*eventMultiplier('count',event))); }
+function omniResearchMul() { return S.tech.omniResearch ? 2 : 1; }
+function gpuTokenMul() { return (S.tech.tokenSurge ? 100 : 1) * omniResearchMul(); }
+function multi(event = activeGameplayEvent()) {
+  const testCount = pullTest.count();
+  if (testCount != null) return testCount;
+  const size = event?.effects.batch ?? Math.max(1, Math.floor((1 + S.up.multi) * techDouble('doubleDraw') * (1 + 0.1 * (S.up.tokenBatch || 0)) * eventMultiplier('count',event)));
+  return size * omniResearchMul();
+}
 function cloneN(event = activeGameplayEvent()) { return (1 + S.up.clone) * techDouble('doubleCopies') * (1 + 0.1*(S.up.tokenCopies || 0)) * eventMultiplier('copies',event); }
 function basePullInterval(lv = S.up.speed) { return Math.max(0.05, Math.pow(0.95, lv)) / techDouble('doubleSpeed'); }
 function interval() { return basePullInterval() / (1 + 0.1*(S.up.tokenSpeed || 0)) / buffMul('rush'); }
@@ -4166,12 +4177,13 @@ function mulParts() {
   return [
     ['版本迭代', rebirthMul()], ['图鉴', dexInfo().mul], ['系列收藏', seriesMul()], ['评测', benchMul()], ['API 商业化', priceMul()],
     ['算力复利', compoundMul()], ['全服奇点', worldMul()], ['热点', buffMul('frenzy')],
-    ...(hidden ? [[`隐藏持有（${hidden} 种）`, 2 ** hidden]] : [])
+    ...(hidden ? [[`隐藏持有（${hidden} 种）`, 2 ** hidden]] : []),
+    ...(S.tech.tokenSurge ? [['百倍推理', 100]] : []), ...(S.tech.omniResearch ? [['全方位升级', 2]] : [])
   ];
 }
 function globalMul() {
   return rebirthMul() * dexInfo().mul * seriesMul() * benchMul() * priceMul() * compoundMul() * worldMul() * buffMul('frenzy') * eventMultiplier('income') *
-    2 ** hiddenModelCount();
+    2 ** hiddenModelCount() * gpuTokenMul();
 }
 function perCard(m) { return modelBase(m) * trainMul(m.id) * labStats()[m.lab].mul * buffMul('lab', m.lab) * eventMultiplier('labIncome'); }
 function cardProductionUnit(m, resonance) {
@@ -4403,12 +4415,14 @@ function buyTech(key) {
   if (S.gpu < c) return;
   S.gpu -= c; S.tech[key]++;
   if (key === 'hotspotFrequency') scheduleNews();
+  if (key === 'omniResearch') resetAutoPull();
   invalidate();
   playTick();
   toast('科技已研发', `${t.name} → ${t.eff(S.tech[key])}`);
   markDirty('research', 'pull', 'bench', 'hud');
-  if (key === 'doublePower') cloudBump(false);
-  if (key === 'autoNews' || key === 'officialRush' || key === 'hotspotFrequency') saveLocal();
+  if (key === 'omniResearch' || key === 'tokenSurge') markDirty('models');
+  if (key === 'doublePower' || key === 'omniResearch' || key === 'tokenSurge') cloudBump(false);
+  if (['autoNews','officialRush','hotspotFrequency','onlineGpu','tokenSurge','omniResearch'].includes(key)) saveLocal();
 }
 const researchBulk = gpu => gpu
   ? {items:TECH.filter(t => canResearchTech(t.key)), key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
@@ -4451,7 +4465,8 @@ function openResearchBulk(gpu) {
     for (const {item,to} of quote.changes) levels[item.key] = to;
     if (gpu) invalidate();
     if (gpu && quote.changes.some(({item}) => item.key === 'hotspotFrequency')) scheduleNews();
-    if (gpu && quote.changes.some(({item}) => item.key === 'doublePower')) cloudBump(false);
+    if (gpu && quote.changes.some(({item}) => ['doublePower','omniResearch','tokenSurge'].includes(item.key))) cloudBump(false);
+    if (gpu && quote.changes.some(({item}) => item.key === 'omniResearch' || item.key === 'tokenSurge')) markDirty('models');
     resetAutoPull(); playTick();
     markDirty('research','pull','bench','hud');
     saveLocal(); renderActive(true);
@@ -4499,7 +4514,7 @@ function benchInfo(stage) {
 }
 function benchTrainMul(m) { return m.t >= 9 ? 1.3 ** trainLv(m.id) : trainMul(m.id); }
 function cardPower(m, v, count, spec) {
-  return modelBase(m) * VARIANTS[v].mul * benchTrainMul(m) * (1 + 0.5 * Math.log10(Math.max(1, count))) * ((m.s === spec || m.s === 'all') ? 2 : 1) * Math.pow(1.25, S.tech.redteam) * buffMul('bench') * Math.pow(10,S.tech.doublePower) * Math.pow(2,S.up.tokenPower || 0);
+  return modelBase(m) * VARIANTS[v].mul * benchTrainMul(m) * (1 + 0.5 * Math.log10(Math.max(1, count))) * ((m.s === spec || m.s === 'all') ? 2 : 1) * Math.pow(1.25, S.tech.redteam) * buffMul('bench') * Math.pow(10,S.tech.doublePower) * Math.pow(2,S.up.tokenPower || 0) * omniResearchMul();
 }
 function bestTeam(spec, powerFactor = 1) {
   const cand = [], epsilon = epsilonModels();
@@ -4567,18 +4582,19 @@ function advanceNews(now, visible) {
   if (news && automatic) claimNews(visible);
 }
 function newsText(s, lab) { return s.replace(/\{lab\}/g, LABS[lab].name); }
-function newsCash() { return Math.max(1000, lastYield * 180) * techDouble('doubleNews'); }
+function newsStrength() { return techDouble('doubleNews') * omniResearchMul(); }
+function newsCash() { return Math.max(1000, lastYield * 180) * newsStrength(); }
 function newsBuffMul(def) {
-  const factor = techDouble('doubleNews');
+  const factor = newsStrength();
   return def.mul < 1 ? def.mul / factor : def.mul * factor;
 }
 function newsPity(p) {
   const pc = S.pity[p.id] || 0, goal = pityN(p);
   if (p.noPityNews || pc >= goal - 1) return pc;
-  return Math.min(goal - 1, pc + Math.ceil(goal * 0.25 * techDouble('doubleNews')));
+  return Math.min(goal - 1, pc + Math.ceil(goal * 0.25 * newsStrength()));
 }
 function newsEffect({ def, lab }) {
-  const factor = techDouble('doubleNews'), mul = newsBuffMul(def);
+  const factor = newsStrength(), mul = newsBuffMul(def);
   const strength = def.dur ? (mul < 1 ? Math.round((1 - mul) * 100) : mul)
     : factor * ({cash: 3, gpu: 1, pity: 25}[def.type]);
   const effect = newsText(def.desc, def.type === 'uplab' ? S.upLab : lab).replace('{strength}', strength);
@@ -4598,7 +4614,7 @@ function claimNews(visible = true) {
   const title = newsText(def.title, lab);
   const desc = visible ? newsEffect(news) + (def.dur ? ' · ' + newsTiming(def) : '') : '';
   if (def.type === 'cash') addTokens(newsCash());
-  else if (def.type === 'gpu') S.gpu += techDouble('doubleNews');
+  else if (def.type === 'gpu') S.gpu += newsStrength();
   else if (def.type === 'pity') { const p = curPack(); S.pity[p.id] = newsPity(p); }
   else {
     const mul = newsBuffMul(def), targetLab = def.type === 'uplab' ? S.upLab : def.type === 'lab' ? lab : null;
@@ -4985,7 +5001,8 @@ function cloudSaveSnapshot(state, stamp = Date.now()) {
     while (length && counts[length-1] === 0) length--;
     cards[id] = counts.slice(0,length);
   }
-  const gpuResearchSchema = state.tech.hotspotFrequency >= 2 ? 2 : state.tech.hotspotFrequency === 1 ||
+  const gpuResearchSchema = state.tech.onlineGpu >= 2 || state.tech.tokenSurge || state.tech.omniResearch ? 3 :
+    state.tech.hotspotFrequency >= 2 ? 2 : state.tech.onlineGpu === 1 || state.tech.hotspotFrequency === 1 ||
     Object.entries(EXTRA_GPU_TECH_CAPS).some(([key,max]) => state.tech[key] === max) ? 1 : 0;
   return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,finaleSchema:1,...(gpuResearchSchema ? {gpuResearchSchema} : {})});
 }
@@ -10072,7 +10089,7 @@ function onlineGpuBase(tps, hidden) {
   let tier = tps >= 10 ? Math.min(300, Math.floor(Math.log10(tps))) : 0;
   if (tier > 0 && tps < Number(`1e${tier}`)) tier--;
   else if (tier < 300 && tps >= Number(`1e${tier + 1}`)) tier++;
-  return (1 + tier / 10 + hidden * 0.5) * (S.tech.onlineGpu === 1 ? 1.5 : 1);
+  return (1 + tier / 10 + hidden * 0.5) * onlineGpuMul(S.tech.onlineGpu);
 }
 
 function onlineGpuEvent() {
