@@ -3072,7 +3072,7 @@ const MODELS = [
   { id: 'dsv5', n: 'DeepSeek V5', c: 'V5', lab: 'deepseek', s: 'ef', d: '有供应链消息称 DeepSeek 计划用华为昇腾芯片训练 V5，官方没有确认。', st: 'rumor' },
   { id: 'kimik4', n: 'Kimi K4', c: 'x4', lab: 'moonshot', s: 'rs', d: '有爆料称月之暗面下一代旗舰内部代号 x4，已完成预训练、还在后训练。消息只有单一来源。', st: 'rumor' },
   { id: 'glm6', n: 'GLM-6', c: '6', lab: 'zhipu', s: 'cd', d: '智谱的下一代旗舰，已出现在多家模型追踪网站的观察名单上，还没有发布日期。', st: 'rumor' },
-  { id: 'minimaxm4', n: 'MiniMax M4', c: 'M4', lab: 'minimax', s: 'ag', d: 'MiniMax 的下一代模型，同样只出现在追踪名单上，还没有发布日期。', st: 'rumor' },
+  { id: 'minimaxm4', n: 'MiniMax M4', c: '原生多模态 MoE', lab: 'minimax', a: [10, 7, 6], s: 'mm', d: 'MiniMax 正式发布的原生多模态旗舰。总参数 2.74 万亿，每个 Token 激活 660 亿参数，支持 100 万 Token 上下文。' }, // Keep its existing catalogue number.
   { id: 'composer3', n: 'Cursor Composer 3', c: '从零训练', lab: 'cursor', s: 'cd', d: '据报道是 Cursor 从零训练的模型，用的是 SpaceX 的 Colossus 集群。', st: 'rumor' },
   // MR 封印
   { id: 'mythos52', n: 'Claude Mythos 5.2', c: 'Mythos', lab: 'anthropic', t: 6, s: 'cd', d: '和 Fable 5.2 是同一个模型，只向通过验证的机构开放。', st: 'limited' },
@@ -3247,7 +3247,7 @@ const SERIES = [
   { id: 'periodic', n: '传闻周期表', d: '只在泄露里出现过的元素代号，按原子序数排', b: 0.3, ids: ['gemhelium', 'gemlithium', 'gemoxygen', 'gemsodium', 'magnesium', 'gempotassium', 'gemcobalt', 'zinc', 'gemkrypton', 'gemxenon', 'gembarium'] },
   { id: 'mythosline', n: 'Mythos 全系', d: 'Mythos 级的每一个版本，含传闻', b: 0.25, ids: ['mythos', 'mythos5', 'mythos51', 'mythos52', 'mythos55'] },
   { id: 'claudeleak', n: 'Claude 代号档案', d: '泄露过、却没以这个名字发布的 Claude', b: 0.2, ids: ['capybara', 'onigiri', 'fable55', 'model4'] },
-  { id: 'nextgen', n: '下一代预定', d: '各家已经被点名、还没上线的下一代', b: 0.2, ids: ['gpt65', 'grok49', 'dsv5', 'kimik4', 'glm6', 'minimaxm4', 'composer3'] },
+  { id: 'nextgen', n: '下一代前瞻', d: '各家曾被提前点名的下一代模型，含已上线型号', b: 0.2, ids: ['gpt65', 'grok49', 'dsv5', 'kimik4', 'glm6', 'minimaxm4', 'composer3'] },
   { id: 'roots', n: '深度学习之根', d: '今天所有模型都站在它们肩上', b: 0.1, ids: ['perceptron', 'lenet', 'gan', 'alexnet', 'resnet', 'yolo', 'ddpm', 'transformer'] },
   { id: 'flash', n: 'Flash 编年史', d: 'Gemini 快速档的每一代', b: 0.075, ids: ['gemini25flash', 'gemini35flash', 'gemini35fl', 'flash38', 'hydrogen'] },
   { id: 'traffic', n: '调用量之王', d: '巅峰调用量最高的一批模型', b: 0.125, ids: ['chatgpt', 'gpt4o', 'gpt4omini', 'doubao15', 'gemini25flash', 'hydrogen', 'dsv41f', 'grokcodefast'] },
@@ -3537,6 +3537,7 @@ const RELEASE_DATES = {
   terra61: ["2026-10-26","上线","https://openai.com/index/introducing-gpt-6-1-terra"],
   doubao21: ["2026-06-23","上线","https://seed.bytedance.com/en/blog/seed2-1-officially-released-advancing-ai-productivity"],
   minimaxm3: ["2026-06-01","上线","https://www.minimax.io/blog/minimax-m3"],
+  minimaxm4: ["2026-12-03","上线","https://platform.minimax.io/docs/release-notes/models"],
   sol62: ["2026-11-17","上线","https://openai.com/index/introducing-gpt-6-2-astra-sol"],
   fable5: ["2026-06-09","上线","https://www.anthropic.com/news/claude-fable-5-mythos-5"],
   seedance25: ["2026-07-31","上线","https://seed.bytedance.com/en/seed_model_portfolio"],
