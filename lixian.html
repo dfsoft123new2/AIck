@@ -387,6 +387,28 @@ button.card { transition: transform .12s; }
 .card.POLARIS-HIDDEN:not(.v4).v2 { border-color:#f0ce89 #84dfff #729dff #f0ce89; box-shadow:0 7px 23px -10px #70cfff; }
 .card.POLARIS-HIDDEN:not(.v4).v3 { border-color:#bdf8ff #72cfff #a6a4ff #8bf4f0; box-shadow:0 8px 24px -10px #54d9ff; }
 .card.POLARIS-HIDDEN:not(.v4) .var { color:#d4f7ff; background:#102d43; box-shadow:inset 0 0 0 1px #8ae7ff; }
+.card.t-ZERO-LOOM:not(.v4) { --tc:#edc5a5; --rim:#516e81; --plate:#141b2a; background:#0b101e; }
+.card.t-ZERO-LOOM.v0 { border-color:#d2a691 #527b89 #527b89 #a27d95; }
+.card.t-ZERO-LOOM:not(.v4) .body { background:linear-gradient(121deg,#100e1c 18%,#172b36); border-top-color:#577687; }
+.card.t-ZERO-LOOM:not(.v4) .nm { color:#fff3e3; }
+.card.t-ZERO-LOOM:not(.v4) .cd { color:#abded9; }
+.card.t-ZERO-LOOM:not(.v4) .tier { background:#171523; color:#f4ddc3; box-shadow:inset 0 0 0 1px #987585; }
+.card.t-WEAVE[data-weave="1"] { --weave-ink:#f5d3ac; --weave-rim:#9d7770; --weave-plate:#2a202c; }
+.card.t-WEAVE[data-weave="2"] { --weave-ink:#b9eee2; --weave-rim:#609993; --weave-plate:#142d33; }
+.card.t-WEAVE[data-weave="3"] { --weave-ink:#f1cbeb; --weave-rim:#92799e; --weave-plate:#282139; }
+.card.t-WEAVE[data-weave="4"] { --weave-ink:#c4dfff; --weave-rim:#738ebd; --weave-plate:#18283e; }
+.card.t-WEAVE[data-weave="5"] { --weave-ink:#f6c9bc; --weave-rim:#a47883; --weave-plate:#351e2c; }
+.card.t-WEAVE[data-weave="6"] { --weave-ink:#d7f1ce; --weave-rim:#719a8a; --weave-plate:#162e2d; }
+.card.t-WEAVE[data-weave="7"] { --weave-ink:#f3d8b4; --weave-rim:#a98c76; --weave-plate:#33272c; }
+.card.t-WEAVE[data-weave="8"] { --weave-ink:#edccfc; --weave-rim:#9c83b2; --weave-plate:#2b2240; }
+.card.t-WEAVE:not(.v4) { --tc:var(--weave-ink); background:#0b101b; }
+.card.t-WEAVE.v0 { border-color:var(--weave-rim); }
+.card.t-WEAVE:not(.v4) .body { background:linear-gradient(118deg,#11131f,var(--weave-plate)); border-top-color:var(--weave-rim); }
+.card.t-WEAVE:not(.v4) .nm { color:#fff6ed; }
+.card.t-WEAVE:not(.v4) .cd { color:var(--weave-ink); }
+.card.t-WEAVE:not(.v4) .tier { background:#101624; color:var(--weave-ink); box-shadow:inset 0 0 0 1px var(--weave-rim); }
+.card.t-WEAVE .tier { min-width:22px; padding-inline:4px; text-align:center; font-family:var(--font-ui); font-size:15px; line-height:18px; text-shadow:0 0 7px color-mix(in srgb,var(--weave-ink) 58%,transparent); }
+.tier-text.tier-weave { text-shadow:0 0 7px #d8b4ff; }
 .card.t-RELIC { background:var(--plate); border-color:var(--tc) var(--rim) var(--rim) var(--tc); }
 .card.t-RELIC .body { background:linear-gradient(112deg,#080b10 18%,var(--plate)); border-top:1px solid color-mix(in srgb,var(--rim) 65%,#090a12); }
 .card.t-RELIC .nm { color:#fff8ec; }
@@ -450,13 +472,13 @@ button.card { transition: transform .12s; }
 .detail > .card { align-self:start; }
 
 /* Classic illustrations use the original lab-colour frames and simple nameplates. */
-.card[data-skin="classic"]:not(.t-NULLPOINT,.POLARIS-HIDDEN,.t-POLARIS,.t-CAUSAL,.t-RELIC,.v4) {
+.card[data-skin="classic"]:not(.t-NULLPOINT,.POLARIS-HIDDEN,.t-POLARIS,.t-CAUSAL,.t-RELIC,.t-ZERO-LOOM,.t-WEAVE,.v4) {
   border-color:var(--tc); box-shadow:0 6px 18px -12px var(--tc);
 }
-.card[data-skin="classic"]:not(.t-NULLPOINT,.POLARIS-HIDDEN,.t-POLARIS,.t-CAUSAL,.t-RELIC,.v4) .body {
+.card[data-skin="classic"]:not(.t-NULLPOINT,.POLARIS-HIDDEN,.t-POLARIS,.t-CAUSAL,.t-RELIC,.t-ZERO-LOOM,.t-WEAVE,.v4) .body {
   background:linear-gradient(180deg,#ffffff08,transparent); border-top-color:#ffffff14;
 }
-.card[data-skin="classic"]:not(.t-NULLPOINT,.POLARIS-HIDDEN,.t-POLARIS,.t-CAUSAL,.t-RELIC,.v4) .tier {
+.card[data-skin="classic"]:not(.t-NULLPOINT,.POLARIS-HIDDEN,.t-POLARIS,.t-CAUSAL,.t-RELIC,.t-ZERO-LOOM,.t-WEAVE,.v4) .tier {
   background:var(--tc); color:#0b1412; box-shadow:none;
 }
 .card[data-skin="classic"]:where(:not(.v4)).t-N { --tc:#8c9894; }
@@ -511,6 +533,11 @@ button.card { transition: transform .12s; }
     linear-gradient(148deg,#63ebfc54,transparent 43% 60%,#a789ff58 88%,#9dfff78a);
 }
 .card:is(.POLARIS-HIDDEN,.t-POLARIS).v3 .art > img { filter:none; }
+.card.t-ZERO-LOOM.v1 { --foil-rest:linear-gradient(145deg,#f7b36557,transparent 36% 73%,#ffc18159); }
+.card:is(.t-ZERO-LOOM,.t-WEAVE).v3 {
+  --foil-rest:repeating-linear-gradient(0deg,transparent 0 5px,#b0fffa36 5px 6px),linear-gradient(153deg,#96ffee77,transparent 34% 66%,#caa7ff74);
+}
+.card:is(.t-ZERO-LOOM,.t-WEAVE).v3 .art > img { filter:none; }
 .card.t-RELIC[data-skin="classic"].v3 .art > img { filter:grayscale(.49) sepia(.2) hue-rotate(105deg) saturate(1.24) contrast(1.08); }
 .card.t-RELIC[data-skin="modern"].v3 .art > img { filter:grayscale(.36) sepia(.18) hue-rotate(105deg) saturate(1.16) contrast(1.06); }
 :is(.card:is(.v1,.v2,.v3) .art,.admin-card-reveal[data-variant]:not([data-variant="0"]) .admin-card-cine-face)::before {
@@ -1829,6 +1856,89 @@ textarea.input { width: 100%; min-height: 90px; resize: vertical; font-family: v
   to { opacity:1; transform:none; clip-path:polygon(-12% -12%,112% -12%,112% 112%,-12% 112%); }
 }
 
+.cine[data-weave-cine] {
+  --cine-card:min(234px,55vw,36dvh);
+  --cine-stage:min(1080px,max(550px,112vw),134dvh);
+  --cine-entry-time:.43s;
+  background:radial-gradient(ellipse at 50% 41%,var(--cine-ground),#090e18 57%,#04070b 86%);
+}
+.cine[data-scene=weave-bus] { --cine-entry:wc-bus-seat; --cine-entry-time:.37s; }
+.cine[data-scene=weave-canopy] { --cine-entry:wc-canopy-seat; }
+.cine[data-scene=weave-zero] { --cine-entry:wc-zero-seat; --cine-entry-time:.53s; }
+.cine[data-scene=weave-dust] { --cine-entry:wc-dust-seat; --cine-entry-time:.38s; }
+.cine[data-scene=weave-meridian] { --cine-entry:wc-prism-seat; --cine-entry-time:.39s; }
+.cine[data-scene=weave-parallel] { --cine-entry:wc-bridge-seat; --cine-entry-time:.42s; }
+.cine[data-scene=weave-relay] { --cine-entry:wc-relay-seat; }
+.cine[data-scene=weave-axle] { --cine-entry:wc-bearing-seat; --cine-entry-time:.46s; }
+.cine[data-scene=weave-core] { --cine-entry:wc-core-seat; --cine-entry-time:.49s; }
+.cine[data-weave-cine] .tier-scene { mask-image:radial-gradient(ellipse,#000 46%,#000 63%,transparent 99%); }
+.cine[data-weave-cine] .title { color:#fff5e5; letter-spacing:0; }
+.wc-layer {
+  --wc-rest:.61;
+  --wc-duration:calc(var(--cine-cue) * .63);
+  opacity:var(--wc-rest);
+  animation:var(--wc-action) var(--wc-duration) calc(var(--cine-cue) * var(--wc-beat)) var(--cine-ease) both;
+}
+.wc-trace,.wc-weft {
+  --wc-action:wc-thread-in;
+  stroke-dasharray:1; stroke-dashoffset:0;
+  animation-timing-function:cubic-bezier(.38,.1,.36,1);
+}
+.wc-socket { --wc-action:wc-socket; --wc-rest:.83; }
+.wc-bloom { --wc-action:wc-bloom; --wc-duration:calc(var(--cine-cue) * .48); --wc-rest:.84; }
+.wc-gantry { --wc-action:wc-gantry; --wc-rest:.84; }
+.wc-weft { --wc-rest:.65; --wc-duration:calc(var(--cine-cue) * .55); }
+.wc-roller { --wc-action:wc-roller; --wc-duration:calc(var(--cine-cue) * .46); --wc-rest:.75; }
+.wc-ring { --wc-action:wc-ring; --wc-duration:calc(var(--cine-cue) * .85); --wc-rest:.91; }
+.wc-shuttle { --wc-action:wc-shuttle; --wc-duration:calc(var(--cine-cue) * .45); --wc-rest:0; }
+.wc-pulse { --wc-action:wc-pulse; --wc-duration:.52s; --wc-rest:0; }
+.wc-flyby { --wc-action:wc-flyby; --wc-duration:calc(var(--cine-cue) * 1.09); --wc-rest:0; animation-timing-function:linear; }
+.wc-caliper { --wc-action:wc-caliper; --wc-rest:.86; }
+.wc-prism { --wc-action:wc-prism; --wc-rest:.87; }
+.wc-bridge-gate { --wc-action:wc-bridge-gate; --wc-duration:calc(var(--cine-cue) * .38); --wc-rest:.88; }
+.wc-relay-dish { --wc-action:wc-relay-dish; --wc-duration:calc(var(--cine-cue) * .6); --wc-rest:.86; }
+.wc-echo { --wc-action:wc-echo; --wc-duration:calc(var(--cine-cue) * .55); --wc-rest:0; animation-timing-function:ease-out; }
+.wc-live-shaft { --wc-action:wc-live-shaft; --wc-duration:calc(var(--cine-cue) * .4); --wc-rest:.81; }
+.wc-bearing { --wc-action:wc-bearing; --wc-duration:calc(var(--cine-cue) * .53); --wc-rest:.9; }
+.wc-infall { --wc-action:wc-infall; --wc-duration:calc(var(--cine-cue) * 1.02); --wc-rest:0; animation-timing-function:cubic-bezier(.42,.08,.5,1); }
+.wc-core-ring { --wc-action:wc-core-ring; --wc-duration:calc(var(--cine-cue) * .78); --wc-rest:.74; }
+.wc-clamp { --wc-action:wc-clamp; --wc-duration:calc(var(--cine-cue) * .47); --wc-rest:.89; }
+@keyframes wc-thread-in { from { opacity:0; stroke-dashoffset:1; } 47% { opacity:1; } }
+@keyframes wc-socket { from { opacity:0; transform:translateY(-72px); } 63% { opacity:1; transform:translateY(3px); } }
+@keyframes wc-bloom { from { opacity:0; transform:scale(.23) rotate(-17deg); } 61% { opacity:1; } }
+@keyframes wc-gantry { from { opacity:0; transform:translateY(-64px) scaleX(.85); } 71% { opacity:1; } }
+@keyframes wc-roller { from { opacity:0; transform:translateY(-87px); } 74% { opacity:1; transform:translateY(5px); } }
+@keyframes wc-ring { from { opacity:0; transform:translateY(var(--wc-shift)) rotate(var(--wc-angle)) scale(1.17); } 66% { opacity:1; } }
+@keyframes wc-shuttle { 0% { opacity:0; transform:translateX(-250px) scale(.39); } 34% { opacity:.86; } 66% { opacity:1; transform:none; } 100% { opacity:0; transform:translateX(196px) scale(.78); } }
+@keyframes wc-pulse { 0% { opacity:0; transform:scale(.8); } 22% { opacity:.77; } 100% { opacity:0; transform:scale(1.27); } }
+@keyframes wc-flyby { 0% { opacity:0; transform:translateX(-330px) scale(.62); } 24% { opacity:1; } 69% { opacity:1; transform:translateX(5px) scale(1.04); } 100% { opacity:0; transform:translateX(222px) scale(.81); } }
+@keyframes wc-caliper { from { opacity:0; transform:translateX(var(--wc-x)) rotate(var(--wc-angle)) scaleY(.85); } 66% { opacity:1; } }
+@keyframes wc-prism { from { opacity:0; transform:scale(.22,.75) rotate(17deg); } 59% { opacity:1; } }
+@keyframes wc-bridge-gate { from { opacity:0; transform:translateY(var(--wc-shift)) scaleY(.67); } 72% { opacity:1; transform:translateY(2px); } }
+@keyframes wc-relay-dish { from { opacity:0; transform:rotate(var(--wc-angle)) scale(.78); } 68% { opacity:1; } }
+@keyframes wc-echo { 0% { opacity:0; transform:translateX(var(--wc-x)) scaleX(.75); } 38% { opacity:.78; } 64% { opacity:.86; } to { opacity:0; transform:translateX(calc(var(--wc-x) * -.67)) scaleX(1.12); } }
+@keyframes wc-live-shaft { from { opacity:0; transform:scaleX(.18); } 66% { opacity:1; } }
+@keyframes wc-bearing { from { opacity:0; transform:translate(var(--wc-x),var(--wc-shift)) scale(.81); } 68% { opacity:1; } }
+@keyframes wc-infall { 0% { opacity:0; transform:rotate(-51deg) scale(1.38); } 30% { opacity:.78; } 69% { opacity:1; } to { opacity:0; transform:rotate(75deg) scale(.37); } }
+@keyframes wc-core-ring { from { opacity:0; transform:rotate(-62deg) scale(1.32); } 64% { opacity:.87; } }
+@keyframes wc-clamp { from { opacity:0; transform:translateY(-100px); } 71% { opacity:1; transform:translateY(4px); } }
+@keyframes wc-bus-seat { from { opacity:0; transform:scale(.88); clip-path:inset(16% 16%); } 60% { opacity:1; clip-path:inset(-4%); } to { clip-path:inset(-12%); } }
+@keyframes wc-canopy-seat { from { opacity:0; transform:translateY(14px) scale(.965); clip-path:inset(-7% -7% 92%); } 64% { opacity:1; } to { clip-path:inset(-12%); } }
+@keyframes wc-zero-seat { from { opacity:0; transform:scale(.91); clip-path:polygon(-12% 79%,112% 17%,112% 20%,-12% 82%); } 64% { opacity:1; } to { clip-path:polygon(-12% -12%,112% -12%,112% 112%,-12% 112%); } }
+@keyframes wc-dust-seat { from { opacity:0; transform:translate(-32px,19px) rotate(-8deg) scale(.92); } 62% { opacity:1; } }
+@keyframes wc-prism-seat { from { opacity:0; transform:scaleX(.22); clip-path:inset(-8% 40%); } 65% { opacity:1; } to { clip-path:inset(-12%); } }
+@keyframes wc-bridge-seat { from { opacity:0; transform:translate(-15px,10px); clip-path:polygon(-8% -10%,-1% -10%,-1% 110%,-8% 110%); } 56% { opacity:1; } to { clip-path:polygon(-8% -10%,110% -10%,110% 110%,-8% 110%); } }
+@keyframes wc-relay-seat { from { opacity:0; transform:scale(.94); clip-path:ellipse(17% 34% at 13% 49%); } 59% { opacity:1; } to { clip-path:ellipse(90% 87% at 50% 50%); } }
+@keyframes wc-bearing-seat { from { opacity:0; transform:translate(21px,-14px) scale(.88) rotate(7deg); } 69% { opacity:1; } }
+@keyframes wc-core-seat { from { opacity:0; transform:scale(.86); clip-path:circle(18%); } 56% { opacity:1; } to { clip-path:circle(80%); } }
+.cine[data-weave-cine][data-static] .wc-layer { opacity:calc(var(--wc-rest) * .6); }
+@media (max-width:520px) {
+  .cine[data-weave-cine] { --cine-stage:min(535px,132vw,144dvh); }
+}
+@media (max-height:480px) {
+  .cine[data-weave-cine] { --cine-card:min(154px,48vw,30dvh); }
+}
+
 #adminCardSlot[hidden], .admin-card-error:empty { display:none; }
 .admin-card-error { display:block; margin-top:4px; font-size:13px; }
 .card.t-NULLPOINT { --tc:#ff9b60; --np-foil:#91f3ee; border-color:var(--tc); background:#05070a; box-shadow:0 8px 22px -11px var(--tc); }
@@ -2592,6 +2702,7 @@ const EXCLAMATION_TIER = 10;
 const OMEGA_TIER = 11;
 const EPSILON_TIER = 12;
 const STAR_TIER = EPSILON_TIER + 1;
+const WEAVE_TIER = STAR_TIER + 1;
 const ORDINAL_ENGINE_ENABLED = true;
 const HIDDEN_CARD = Object.freeze({id:'admin-nullpoint', n:'??!!', c:'零点奇异', t:OMEGA_TIER + 1,
   base:1e20, lab:'horizon', s:'all', d:'事件视界闭合后留下的最后一道回波。'});
@@ -2603,6 +2714,8 @@ const ORDINAL_HIDDEN = Object.freeze({id:'ordinal-omega1ck', n:'ω₁^CK', ordin
   t:OMEGA_TIER + 1, base:1e30, lab:'ordinal', s:'all', d:'可计算序数的边界。每一条有限程序都只能抵达它之前。'});
 const POLARIS_HIDDEN = Object.freeze({id:'polaris-hidden', n:'北极星', c:'天极定标',
   t:STAR_TIER, base:1e40, lab:'dipper', s:'all', d:'群星迁转，天极不移。'});
+const WEAVE_HIDDEN = Object.freeze({id:'weave-zero-meridian', n:'第零经纬', c:'天渊织界',
+  t:WEAVE_TIER, base:1e45, lab:'weave', s:'all', d:'所有经纬线的起点，也是天渊唯一无法被测量的中心。'});
 const HORIZON_RELICS = [
   ['零号余烬','电弧种子',1e6,1e7,'第一道电弧烧穿晶圆，在断电后仍然发光。'],
   ['白金脉冲','封存信号',5e6,1e8,'只出现一次的白色脉冲，把八个节点的时钟锁在同一刻。'],
@@ -2618,7 +2731,7 @@ const HORIZON_RELICS = [
   ['终末界碑','边界原点',5e8,1e18,'穿过最后一道视界后，所有坐标同时归零，只剩这座界碑。'],
 ].map(([n,c,odds,base,d],i) => Object.freeze({id:`horizon-relic-${String(i+1).padStart(2,'0')}`,
   n,c,base,d,odds,relic:i+1,t:OMEGA_TIER+1,lab:'horizon',s:'all'}));
-const HIDDEN_MODELS = [...HORIZON_RELICS,HIDDEN_CARD, VOID_CARD, FINALE_HIDDEN,...(ORDINAL_ENGINE_ENABLED ? [ORDINAL_HIDDEN,POLARIS_HIDDEN] : [])];
+const HIDDEN_MODELS = [...HORIZON_RELICS,HIDDEN_CARD, VOID_CARD, FINALE_HIDDEN,...(ORDINAL_ENGINE_ENABLED ? [ORDINAL_HIDDEN,POLARIS_HIDDEN,WEAVE_HIDDEN] : [])];
 const HIDDEN_BY_ID = new Map(HIDDEN_MODELS.map(m => [m.id,m]));
 const PULLED_HIDDEN_CARD_ID = 'hidden-nullpoint';
 const HIDDEN_CARD_LABEL = '隐藏';
@@ -2637,10 +2750,11 @@ const TIERS = [
   { id: 'ω',   name: '因果', base: 1e19, css: 'CAUSAL' },
   ...(ORDINAL_ENGINE_ENABLED ? [
     { id: 'ε', name: '序数', base: 1e20, css: 'EPSILON' },
-    { id: '✦', name: '星辰', base: 1e30, css: 'POLARIS' }
+    { id: '✦', name: '星辰', base: 1e30, css: 'POLARIS' },
+    { id: '⧖', name: '天渊', base: 1e36, css: 'WEAVE' }
   ] : [])
 ];
-const TIER_HEX = ['#8C9894', '#4CC383', '#4BA2F8', '#A97CFF', '#F2B533', '#FF6A46', '#FF4FD8', '#FFFFFF', '#CDBEFF', '#F2F2F2', '#FFB68A', '#91F2DD', '#FF9B60', '#FFD097', '#7DD3FC'];
+const TIER_HEX = ['#8C9894', '#4CC383', '#4BA2F8', '#A97CFF', '#F2B533', '#FF6A46', '#FF4FD8', '#FFFFFF', '#CDBEFF', '#F2F2F2', '#FFB68A', '#91F2DD', '#FF9B60', '#FFD097', '#DDBBFF'];
 const TIER_RULE = {
   6: '封印卡不按评分定级：凡是还没公开发布的模型都在这里，包括传闻、泄露、已官宣未上线、仍在训练、被叫停、只在内部使用或受限开放。',
   7: '奇点卡是游戏虚构的未来设想，不按评分定级。',
@@ -2648,7 +2762,8 @@ const TIER_RULE = {
   9: '?',
   [EXCLAMATION_TIER]: '黑洞计算机单抽一亿分之一；终极计算机未触发泄露和保底时为五百万分之一；造物引擎单抽十万分之一。均含所有变体。',
   [OMEGA_TIER]: '因果主宰在造物引擎与终焉序列掉落，其余序数模型仅在终焉序列掉落。',
-  [STAR_TIER]: '星辰级卡牌仅在北辰星枢集群中获取。'
+  [STAR_TIER]: '星辰级卡牌仅在北辰星枢集群中获取。',
+  [WEAVE_TIER]: '天渊级卡牌仅在天渊织界集群中获取。'
 };
 
 const VARIANTS = [
@@ -2719,7 +2834,8 @@ const LABS = {
   horizon:   { name: '事件视界',           sym: '!',  no: '!', hue: '#FFB68A' },
   ...(ORDINAL_ENGINE_ENABLED ? {
     ordinal: { name: '序数引擎',           sym: 'ε',  no: '∞', hue: '#96EEE4' },
-    dipper:  { name: '北辰星枢集群',        sym: '✦',  no: '✦', hue: '#A0E5FF' }
+    dipper:  { name: '北辰星枢集群',        sym: '✦',  no: '✦', hue: '#A0E5FF' },
+    weave:   { name: '天渊织界集群',        sym: '⧖',  no: '⧖', hue: '#DDBBFF' }
   } : {}),
   humanity:  { name: '人类文明',            sym: 'Ω',  no: 0,  hue: '#FFFFFF' }
 };
@@ -3168,7 +3284,15 @@ const MODELS = [
     { id:'star-tianquan', n:'天权', c:'北斗七星', base:1e35, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第四星，居斗魁与斗柄之间。' },
     { id:'star-tianji', n:'天玑', c:'北斗七星', base:1e36, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第三星，列于斗魁。' },
     { id:'star-tianxuan', n:'天璇', c:'北斗七星', base:1e37, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第二星，与天枢相望。' },
-    { id:'star-tianshu', n:'天枢', c:'北斗七星', base:1e38, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第一星，斗魁之首。' }
+    { id:'star-tianshu', n:'天枢', c:'北斗七星', base:1e38, lab:'dipper', t:STAR_TIER, s:'all', d:'北斗第一星，斗魁之首。' },
+    { id:'weave-dust-shuttle', n:'尘梭', c:'天渊织界', base:1e37, lab:'weave', t:WEAVE_TIER, weave:1, s:'all', d:'第一缕尘光穿过织机，拉出天渊的起始经线。' },
+    { id:'weave-star-meridian', n:'星经', c:'天渊织界', base:5e37, lab:'weave', t:WEAVE_TIER, weave:2, s:'all', d:'群星沿经线排布，把遥远的光写进同一张星图。' },
+    { id:'weave-star-parallel', n:'星纬', c:'天渊织界', base:3e38, lab:'weave', t:WEAVE_TIER, weave:3, s:'all', d:'纬线横穿星海，与每一道经线交织成网。' },
+    { id:'weave-void-bus', n:'虚空总线', c:'天渊织界', base:4e39, lab:'weave', t:WEAVE_TIER, weave:4, s:'all', d:'跨越虚空的总线让彼此隔绝的星域共享同一脉冲。' },
+    { id:'weave-dark-relay', n:'暗潮中继', c:'天渊织界', base:2.5e40, lab:'weave', t:WEAVE_TIER, weave:5, s:'all', d:'暗潮把信号送到光无法抵达的深处。' },
+    { id:'weave-sky-loom', n:'天幕织机', c:'天渊织界', base:3e41, lab:'weave', t:WEAVE_TIER, weave:6, s:'all', d:'整片天幕成为织机，星河在其间重新编排。' },
+    { id:'weave-universal-axle', n:'万象主轴', c:'天渊织界', base:5e42, lab:'weave', t:WEAVE_TIER, weave:7, s:'all', d:'万象围绕主轴旋转，每一条轨迹都被精确校准。' },
+    { id:'weave-abyss-core', n:'天渊织核', c:'天渊织界', base:7.5e43, lab:'weave', t:WEAVE_TIER, weave:8, s:'all', d:'织界收束于核心，深渊与星海在此相连。' }
   ] : [])
 ];
 // Rarity = 能力 + 影响力 + 调用量 (each 1–10). TIER_CUTS[t] is the lowest total for tier t.
@@ -3307,6 +3431,15 @@ const PACKS = [
         ['star-hiddenyuan', 0.989388889], ['star-dongming', 0.01], ['star-yaoguang', 0.0005],
         ['star-kaiyang', 0.0001], ['star-yuheng', 0.00001], ['star-tianquan', 0.000001],
         ['star-tianji', 0.0000001], ['star-tianxuan', 0.00000001], ['star-tianshu', 0.000000001]
+      ]
+    },
+    { id: 18, name: LABS.weave.name, hw: '天渊织界', cost: 1e102, gpuDiscount: 0.5, r: [[WEAVE_TIER,1]],
+      hiddenChance: 1/50000000000, hiddenModel: WEAVE_HIDDEN, unknownRates: true, sequenceTier: WEAVE_TIER,
+      sequence: [
+        ['weave-dust-shuttle', 1 - (0.02 + 0.001 + 1/50000 + 1/400000 + 1/6000000 + 1/100000000 + 1/2000000000)], ['weave-star-meridian', 0.02],
+        ['weave-star-parallel', 0.001], ['weave-void-bus', 1/50000],
+        ['weave-dark-relay', 1/400000], ['weave-sky-loom', 1/6000000],
+        ['weave-universal-axle', 1/100000000], ['weave-abyss-core', 1/2000000000]
       ]
     }
   ] : [])
@@ -4385,7 +4518,7 @@ const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
     // Use the opposite end of the leak roll: neither branch consumes pity.
     const specialHit = sequenceHit ? null : ticket >= table.normalCutoff ? table.rare.find(entry => ticket >= entry.cutoff) : null;
     let t, viaPity = false;
-    if (sequenceHit) t = STAR_TIER;
+    if (sequenceHit) t = p.sequenceTier ?? STAR_TIER;
     else if (specialHit) t = specialHit.t;
     else if (!pity) t = rollTier(p, table);
     else {
@@ -7017,6 +7150,588 @@ function dipperCrown(ice,accent) {
   <path d="M47 105h9m48 0h9M62 113h5m26 0h5M19 63v12m122-12v12" fill="none" stroke="${accent}" stroke-width=".6"/>`;
 }
 
+const ZERO_LOOM_ID = 'weave-zero-meridian';
+
+function zeroLoomArt() {
+  const one = n => +n.toFixed(1);
+  let seed = 0x790391;
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const dust = ['', '', ''];
+  for (let i = 0; i < 246; i++) {
+    const x = one(9 + rand() * 302), y = one(9 + rand() * 302), r = rand();
+    dust[r > .96 ? 2 : r > .79 ? 1 : 0] += `M${x} ${y}h${r > .96 ? 1.55 : r > .79 ? .95 : .5}`;
+  }
+
+  // The loom is drawn in its own tilted plane. Sweep, ribs and engraved ticks share that projection.
+  const ring = (rx, ry, a, b, y = 0) => {
+    const point = t => `${one(160 + rx * Math.cos(t * Math.PI / 180))} ${one(156 + y + ry * Math.sin(t * Math.PI / 180))}`;
+    return `M${point(a)}A${rx} ${ry} 0 ${Math.abs(b-a)>180?1:0} ${b>a?1:0} ${point(b)}`;
+  };
+  const band = (rx, ry, ix, iy, a, b, y = 0) => `${ring(rx,ry,a,b,y)}${ring(ix,iy,b,a,y).replace('M','L')}Z`;
+  const ribs = (a, step, count, rx, ry, depth) => Array.from({length:count}, (_,i) => band(rx,ry,rx-depth,ry-depth*.56,a+i*step,a+i*step+(i%5 === 0 ? 1.45 : .64))).join('');
+  const strands = Array.from({length:13}, (_,i) => {
+    const q = i - 6;
+    return {
+      into: `M${20+Math.abs(q)} ${one(149+q*3.45)}C62 ${one(137+q*3.3)} 83 ${one(105+q*5.6)} 117 ${one(130+q*2.3)}S138 ${one(154+q*2.15)} 160 ${one(155+q*1.12)}S192 ${one(153+q*2.6)} 215 ${one(138+q*2.85)}S269 ${one(135+q*4.05)} ${300-Math.abs(q)} ${one(149+q*3.05)}`,
+      out: `M${one(153+q*1.75)} ${one(147+q*.7)}C${one(166+q*2.4)} ${one(140+q*1.1)} ${one(194+q*3.1)} ${one(159+q*3.55)} ${one(199+q*3.2)} ${one(183+q*2.45)}S${one(203+q*3.3)} ${one(230+q*.4)} ${one(238+q*3.35)} ${one(247-q*1.15)}S${one(278+q*1.37)} ${one(263-q*3.3)} ${one(284+q*1.38)} ${one(283-q*4.3)}`,
+    };
+  });
+  const light = (key, gradient, main, minor) => strands.map(({[key]:d},i) => `<path d="${d}" stroke="url(#${gradient})" stroke-width="${i%4===2?main:minor}" opacity="${i%4===2?.98:i%2===0?.66:.46}"/>`).join('');
+  const segments = [[-171,-145],[-141,-114],[-107,-76],[-70,-47],[-42,-12],[12,37],[44,61],[66,91],[98,126],[132,159],[165,173]];
+  return `<svg viewBox="0 0 160 160" data-art="zero-loom" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="zl-space" x2="100%" y2="100%"><stop stop-color="#170d28"/><stop offset=".42" stop-color="#101827"/><stop offset="1" stop-color="#061517"/></linearGradient>
+    <radialGradient id="zl-drift"><stop stop-color="#8d568e" stop-opacity=".68"/><stop offset=".57" stop-color="#493a73" stop-opacity=".34"/><stop offset="1" stop-color="#27102d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="zl-depth"><stop stop-color="#316e72" stop-opacity=".61"/><stop offset=".7" stop-color="#174447" stop-opacity=".23"/><stop offset="1" stop-color="#122746" stop-opacity="0"/></radialGradient>
+    <linearGradient id="zl-frame" x2="100%" y2="100%"><stop stop-color="#ffe5b4"/><stop offset=".24" stop-color="#9c717e"/><stop offset=".48" stop-color="#384258"/><stop offset=".8" stop-color="#61948c"/><stop offset="1" stop-color="#c7f3cf"/></linearGradient>
+    <linearGradient id="zl-gold" gradientUnits="userSpaceOnUse" x1="46" y1="104" x2="233" y2="222"><stop stop-color="#ffe5a9"/><stop offset=".13" stop-color="#b56b44"/><stop offset=".3" stop-color="#f9c997"/><stop offset=".5" stop-color="#514152"/><stop offset=".72" stop-color="#d98657"/><stop offset=".86" stop-color="#ffe5b4"/><stop offset="1" stop-color="#9e645c"/></linearGradient>
+    <linearGradient id="zl-alloy" x2="54%" y2="100%"><stop stop-color="#7c8097"/><stop offset=".28" stop-color="#31364b"/><stop offset=".58" stop-color="#161929"/><stop offset=".79" stop-color="#222c3e"/><stop offset="1" stop-color="#121825"/></linearGradient>
+    <linearGradient id="zl-face" x2="76%" y2="100%"><stop stop-color="#51556f"/><stop offset=".23" stop-color="#202136"/><stop offset=".54" stop-color="#282c40"/><stop offset=".75" stop-color="#2e4148"/><stop offset="1" stop-color="#101924"/></linearGradient>
+    <linearGradient id="zl-edge" x2="100%" y2="100%"><stop stop-color="#fff1c6"/><stop offset=".28" stop-color="#d48b78"/><stop offset=".52" stop-color="#5b6d86"/><stop offset=".76" stop-color="#9bf4d5"/><stop offset="1" stop-color="#3c777d"/></linearGradient>
+    <linearGradient id="zl-warp" gradientUnits="userSpaceOnUse" x1="22" y1="140" x2="297" y2="166"><stop stop-color="#46868e" stop-opacity="0"/><stop offset=".13" stop-color="#6bdbd5"/><stop offset=".41" stop-color="#b1ffe8"/><stop offset=".52" stop-color="#f9ffe2"/><stop offset=".73" stop-color="#60b6b4"/><stop offset=".91" stop-color="#6de9c7"/><stop offset="1" stop-color="#46868e" stop-opacity="0"/></linearGradient>
+    <linearGradient id="zl-weft" gradientUnits="userSpaceOnUse" x1="155" y1="145" x2="280" y2="281"><stop stop-color="#fcfdd7"/><stop offset=".35" stop-color="#ffce91"/><stop offset=".53" stop-color="#ffa582"/><stop offset=".76" stop-color="#d3759f"/><stop offset="1" stop-color="#ad8ce3" stop-opacity="0"/></linearGradient>
+    <linearGradient id="zl-ivory" x2="75%" y2="100%"><stop stop-color="#fff9d8"/><stop offset=".32" stop-color="#edba8c"/><stop offset=".6" stop-color="#74627c"/><stop offset=".63" stop-color="#363b55"/><stop offset="1" stop-color="#bcf4db"/></linearGradient>
+    <pattern id="zl-lattice" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16M0 0v16M7 8h2m-1-1v2" fill="none" stroke="#9ebbd2" stroke-opacity=".16" stroke-width=".43"/></pattern>
+    <path id="zl-border" d="M5 49l44-44h222l44 44v222l-44 44H49L5 271Z"/>
+    <clipPath id="zl-window"><path d="M12 51l39-39h218l39 39v218l-39 39H51l-39-39Z"/></clipPath>
+    <g id="zl-rivet"><circle r="3.6" fill="#0a101c" stroke="#bb9c91" stroke-width=".66"/><path d="M-1.8 0-.9-1.5H.9L1.8 0 .9 1.5H-.9Z" fill="#646c81"/><path d="M-1 1l2-2" stroke="#191d2d" stroke-width=".55"/></g>
+    <g id="zl-etalon">
+      <path d="M-20 0l8-13h23L20 0l-6 15h-27Z" fill="#060913" stroke="#141222" stroke-width="3" transform="translate(0 4)"/>
+      <path d="M-20 0l8-13h23L20 0l-6 15h-27Z" fill="url(#zl-alloy)" stroke="url(#zl-edge)" stroke-width=".85"/>
+      <path d="M-19 0l8-12h21l2 3H-9l-4 8Z" fill="#db9d73"/><path d="M-14 14l3-4h22l3 4Z" fill="#0b1120" stroke="#526b80" stroke-width=".55"/>
+      <path d="M-12 2l5-7H7l5 7-3 5H-9Z" fill="#080f19" stroke="#8ca3a8" stroke-width=".62"/>
+      <path d="M-7 1h14M-8 3h16m-13 2H5" stroke="#8ce9cc" stroke-width=".75" opacity=".84"/>
+      <use href="#zl-rivet" transform="translate(-15 3) scale(.62)"/><use href="#zl-rivet" transform="translate(15 3) scale(.62)"/>
+    </g>
+    <g id="zl-flash"><path d="M-8 0h16M0-8v16" stroke="#97ffdf" stroke-width=".55"/><path d="M0-5 1 0 0 5-1 0Z" fill="#eaffdf"/><path d="M-5 0 0-1 5 0 0 1Z" fill="#fff1ca"/></g>
+  </defs>
+  <g transform="scale(.5)">
+    <path d="M0 0h320v320H0Z" fill="url(#zl-space)"/>
+    <g clip-path="url(#zl-window)">
+      <ellipse cx="143" cy="134" rx="196" ry="77" transform="rotate(-49 143 134)" fill="url(#zl-drift)"/>
+      <ellipse cx="186" cy="166" rx="164" ry="119" fill="url(#zl-depth)"/>
+      <path d="M12 12h296v296H12Z" fill="url(#zl-lattice)" opacity=".63"/>
+      <g fill="none" stroke-linecap="round"><path d="${dust[0]}" stroke="#a2a6cf" stroke-width=".57" opacity=".43"/><path d="${dust[1]}" stroke="#9ed7d5" stroke-width=".83" opacity=".65"/><path d="${dust[2]}" stroke="#f4cf9f" stroke-width="1.1" opacity=".8"/></g>
+      <g fill="none" transform="rotate(-36 160 156)">
+        <ellipse cx="160" cy="156" rx="151" ry="95" stroke="#9badcb" stroke-width=".48" opacity=".32"/>
+        <ellipse cx="160" cy="156" rx="139" ry="88" stroke="#a8d7d3" stroke-width=".55" opacity=".36" stroke-dasharray="1 4"/>
+        <path d="${ring(147,92,-162,-106)}${ring(147,92,12,65)}${ring(147,92,112,136)}" stroke="url(#zl-frame)" stroke-width="1.5"/>
+        <path d="${ring(143,83,-171,-139)}${ring(143,83,16,46)}${ring(143,83,67,115)}" stroke="#a987a8" stroke-width=".85"/>
+        <path d="M8 156h37m230 0h36M160 61v21m0 147v24" stroke="#d9b99f" stroke-width=".75" opacity=".58"/>
+      </g>
+      <g fill="none" stroke-width=".65">
+        <path d="M20 113h23l21-21h15l11-11h11m-76 43h15l18-18m163-55h22l12 12h26l13 13h18m-45 25h-8l-10-10h-17M25 241h16l15 15h22l15 15h24m177-55h-17l-26 26h-20m77-7h-15l-28 28h-28l-13 13" stroke="#819eaa" opacity=".59"/>
+        <path d="M55 70h16m-8-8v16m157-46h16m-8-8v16m47 94h14m-7-7v14M56 211h12m-6-6v12m124 42h14m-7-7v14" stroke="#cba69e" opacity=".6"/>
+        <path d="M44 91v-7h13m32-24v-9h19m142 29h-12v-8m36 124h14v-8m-161 67h-12v-8m109 14h10v-7" stroke="#8fcbc3" opacity=".7"/>
+      </g>
+      <g fill="#a4acbd" font-family="monospace" font-size="5.5" opacity=".86"><text x="74" y="46">LAT. 00</text><text x="245" y="57">A-07</text><text x="30" y="232">R / 0</text><text x="245" y="273">AZ. 00</text></g>
+      <use href="#zl-flash" transform="translate(52 103) scale(.72)"/><use href="#zl-flash" transform="translate(269 74) scale(.63)"/><use href="#zl-flash" transform="translate(267 201) scale(.8)"/><use href="#zl-flash" transform="translate(78 266) scale(.58)"/>
+
+      <g transform="rotate(-29 160 156)" stroke-linejoin="round">
+        <ellipse cx="160" cy="165" rx="119" ry="64" fill="#080a16" opacity=".67"/>
+        <ellipse cx="160" cy="153" rx="89" ry="47" fill="url(#zl-depth)"/>
+        <g fill="none" stroke="#87bcb4" opacity=".46" stroke-width=".65"><ellipse cx="160" cy="156" rx="76" ry="37" stroke-dasharray="1 3"/><path d="M74 156h172m-86-40v81" stroke-dasharray="5 3 1 3"/></g>
+
+        <path d="${band(122,68,86,38,-181,1,13)}" fill="#090c15" stroke="#050810" stroke-width="4"/>
+        <path d="${band(118,65,86,39,-182,2,7)}" fill="url(#zl-alloy)" stroke="#344753" stroke-width=".8"/>
+        <path d="${band(119,64,89,42,-184,4)}" fill="url(#zl-face)" stroke="#171a30" stroke-width="2.5"/>
+        <path d="${band(119,64,115,60,-181,1)}${band(93,46,89,42,-179,-1)}" fill="url(#zl-gold)"/>
+        <path d="${band(109,56,98,49,-174,-6)}" fill="#0b101c" stroke="#9499aa" stroke-width=".66"/>
+        <path d="${ribs(-170,3.42,48,107,55,7)}" fill="#83d4c8" opacity=".78"/>
+        <path d="${ring(103,52,-172,-8)}" fill="none" stroke="#a9ead5" stroke-width=".54" opacity=".77"/>
+        ${segments.slice(0,5).map(([a,b],i) => `<path d="${band(114,59,109,56,a,b)}" fill="${i%2===0?'url(#zl-gold)':'#536579'}" stroke="#111729" stroke-width=".85"/>`).join('')}
+        <path d="${ring(120,65,-161,-103)}${ring(120,65,-62,-27)}${ring(90,43,-146,-98)}${ring(90,43,-67,-17)}" fill="none" stroke="#ffe2ad" stroke-width="1.07"/>
+        <use href="#zl-etalon" transform="translate(108 104) rotate(-12) scale(.83)"/><use href="#zl-etalon" transform="translate(212 104) rotate(12) scale(.83)"/>
+        <use href="#zl-rivet" x="74" y="121"/><use href="#zl-rivet" x="246" y="121"/>
+
+        <g fill="none" stroke-linecap="round">
+          <path d="${strands.map(s => s.into).join('')}" stroke="#6df3cc" stroke-width="4" opacity=".09"/>
+          ${light('into','zl-warp',1.76,.74)}
+          <path d="${strands[2].into}${strands[10].into}" stroke="#e0fff1" stroke-width="1.4" stroke-dasharray=".8 18 5 22 1 12" opacity=".84"/>
+        </g>
+        <use href="#zl-etalon" transform="translate(42 156) rotate(-90) scale(1.07)"/><use href="#zl-etalon" transform="translate(278 156) rotate(90) scale(1.07)"/>
+
+        <g transform="rotate(26 160 156)">
+          <path d="M159 82l11 27 16 23 19 12 18 10-19 8-14 18-14 13-16 34-14-34-12-17-17-10-19-10 18-8 16-18 13-14Z" fill="#040913" opacity=".86" transform="translate(2 5)"/>
+          <path d="M160 83l11 28 16 20 20 16 16 8-18 5-16 20-13 12-16 34-13-29-14-19-16-13-19-9 18-7 17-19 13-14Z" fill="url(#zl-alloy)" stroke="url(#zl-edge)" stroke-width="1.2"/>
+          <path d="M160 83l-3 37-15 18-44 18 18-7 17-19 13-14Zm63 72-18 5-16 20-13 12-16 34 4-34 17-21Z" fill="url(#zl-ivory)"/>
+          <path d="M160 98l9 21 15 18 17 15-16 9-15 17-10 33-10-24-13-16-20-15 21-12 12-19Z" fill="#111a29" stroke="#997c88" stroke-width=".78"/>
+          <path d="M160 101l-5 34-13 13-26 9 26 6 11 16 7 30 6-34 15-14 25-7-27-6-11-15Z" fill="#314a4d" stroke="#8fc8b8" stroke-width=".68"/>
+          <path d="M160 104l4 35 12 11 29 4-30 7-11 11-4 35-5-34-11-12-28-4 28-7 11-11Z" fill="#81ebca" opacity=".31" stroke="#a8fce1" stroke-width="4.4"/>
+          <path d="M160 107l5 34 10 11 26 2-26 6-11 11-4 32-5-32-11-11-25-3 25-6 11-11Z" fill="url(#zl-ivory)"/>
+          <path d="M160 112l1 42-42 3 29-7 8-12Zm41 42-40 3-1 46 4-32 11-11Z" fill="#fffce4"/>
+          <path d="M160 139l4 12 13 4-13 3-4 13-4-13-13-2 13-5Z" fill="#081520" stroke="#e4ffe0" stroke-width=".7"/>
+          <path d="M160 148l2 6 6 1-6 2-2 6-2-6-6-1 6-2Z" fill="#fff6bd"/>
+          <path d="M136 141l8-9 4-9m27 4 9 11m-48 37 8 9m36-3 8-9m-41 20 3 7m22-9-4 10" fill="none" stroke="#ddb5aa" stroke-width=".7"/>
+          <use href="#zl-rivet" transform="translate(135 144) scale(.57)"/><use href="#zl-rivet" transform="translate(186 166) scale(.57)"/>
+        </g>
+
+        <g fill="none" stroke-linecap="round">
+          ${light('out','zl-weft',1.65,.71)}
+          <path d="${strands[6].out}" stroke="#fff1c5" stroke-width="1.4" stroke-dasharray="1 8 12 26 2 9" opacity=".92"/>
+        </g>
+
+        <path d="${band(123,69,89,44,9,171,13)}" fill="#060a14" stroke="#060a13" stroke-width="4"/>
+        <path d="${band(122,68,94,45,8,172,9)}" fill="url(#zl-alloy)" stroke="#3c485d" stroke-width=".84"/>
+        <path d="${ring(120,67,11,169,11)}${ring(117,65,15,164,8)}" fill="none" stroke="url(#zl-edge)" stroke-width=".84"/>
+        <path d="${band(120,65,88,40,7,173)}" fill="url(#zl-face)" stroke="#151827" stroke-width="1.5"/>
+        <path d="${band(120,65,115,61,8,172)}" fill="url(#zl-gold)"/>
+        <path d="${band(91,43,88,40,9,171)}" fill="url(#zl-edge)"/>
+        <path d="${band(107,55,96,47,12,168)}" fill="#090e19" stroke="#65727e" stroke-width=".72"/>
+        <path d="${ribs(14,3.45,45,105,54,7.4)}" fill="#c19c91" opacity=".82"/>
+        <path d="${ring(101,51,13,166)}" fill="none" stroke="#7bf2cf" stroke-width=".69" stroke-dasharray="8 2 1 2 1 5"/>
+        ${segments.slice(5).map(([a,b],i) => `<path d="${band(114,60,108,56,a,b)}" fill="${i%3===1?'#68758a':'url(#zl-gold)'}" stroke="#101622" stroke-width=".87"/>`).join('')}
+        <path d="${ring(121,66,17,48)}${ring(121,66,79,113)}${ring(121,66,135,164)}${ring(88,40,35,67)}${ring(88,40,112,155)}" fill="none" stroke="#ffe9ba" stroke-width=".95"/>
+        <use href="#zl-etalon" transform="translate(103 200) rotate(15) scale(.78)"/><use href="#zl-etalon" transform="translate(219 199) rotate(-15) scale(.83)"/>
+        <use href="#zl-rivet" x="71" y="184"/><use href="#zl-rivet" x="247" y="184"/>
+        <path d="M142 212l6-7h24l6 7-5 10-13 5-13-5Z" fill="#111728" stroke="url(#zl-edge)" stroke-width="1.04"/>
+        <path d="M146 212h28m-25 6h5m12 0h5" fill="none" stroke="#a98570" stroke-width=".62"/>
+        <path d="M155 215l5-3 5 3-5 6Z" fill="#b0ffd0" stroke="#d3d8b0" stroke-width=".55"/>
+
+        <g fill="none" stroke-linecap="round">
+          <path d="M188 216c5 13 20 21 38 28S271 261 282 281m-88-67c5 13 18 18 34 25s41 11 54 34m-81-62c5 15 15 17 32 23s37 8 57 36m-84-58c5 12 15 15 30 20s30 4 49 27m-104-38c7 16 19 22 38 29s38 16 45 31m-90-58c7 17 22 26 39 33s33 16 39 26" stroke="url(#zl-weft)" stroke-width=".96" opacity=".79"/>
+          <path d="M191 215c5 14 19 21 36 28s41 14 53 35" stroke="url(#zl-weft)" stroke-width="1.9"/>
+        </g>
+        <use href="#zl-flash" transform="translate(240 245) scale(.65)"/>
+      </g>
+
+      <g fill="none" stroke="#c1d7ce" stroke-width=".7" opacity=".85"><path d="M77 236v8h-9m-4 4h-5m181-47v11h-11m16-20h8v-8m-19-58h9v-10m-106 123h19l9-9"/><path d="M101 76l4-4h12m-6 4h9m79 154h9l6 6h9" stroke="#d9b295"/></g>
+    </g>
+
+    <use href="#zl-border" fill="none" stroke="#080b15" stroke-width="7"/>
+    <use href="#zl-border" fill="none" stroke="url(#zl-frame)" stroke-width="1.24"/>
+    <path d="M10 84V51l41-41h34m150 0h34l41 41v32M10 235v34l41 41h34m150 0h34l41-41v-34" fill="none" stroke="url(#zl-edge)" stroke-width="1.46"/>
+    <path d="M14 48l34-34h43l6 4H80l-5 4H52L26 48H14Zm292 224-34 34h-43l-6-4h17l5-4h23l26-26h12Z" fill="url(#zl-frame)" opacity=".69"/>
+    <path d="M17 99v104m286-90v99M88 22h37m70 0h37M88 298h37m70 0h37" fill="none" stroke="#a1b4bc" stroke-width=".72" opacity=".68" stroke-dasharray="1 2 4 2 1 3"/>
+    <path d="M132 19l4-5h48l4 5-4 7h-48Zm0 280 4-6h48l4 6-4 6h-48Z" fill="#141827" stroke="url(#zl-frame)" stroke-width=".67"/>
+    <g fill="#eddeca" font-family="monospace" font-size="6" text-anchor="middle"><text x="160" y="22.3">LOOM / 00</text><text x="160" y="301.3">MERIDIAN</text></g>
+    <path d="M21 101v-9l5-5v-8m272 140v9l-5 5v8M30 282h9l7 7v9m244-260h-9l-7-7v-9" fill="none" stroke="#91bbb3" stroke-width=".68" opacity=".9"/>
+  </g>
+  </svg>`;
+}
+
+const WEAVE_PLATES = Object.freeze([
+  {id:'weave-dust-shuttle', n:'尘梭', weave:1, code:'DUST SHUTTLE', mark:'01', ink:'#ffe9b4', light:'#f3ab67', alloy:'#a96759', shadow:'#29192e', air:'#59455d', alt:'#8bd4d0', scene:weaveDust},
+  {id:'weave-star-meridian', n:'星经', weave:2, code:'STAR MERIDIAN', mark:'02', ink:'#e3fff4', light:'#88dfcd', alloy:'#5a8897', shadow:'#131d32', air:'#28536f', alt:'#edbf83', scene:weaveMeridian},
+  {id:'weave-star-parallel', n:'星纬', weave:3, code:'STAR PARALLEL', mark:'03', ink:'#fff0fa', light:'#e5a3da', alloy:'#9e719f', shadow:'#231631', air:'#543a70', alt:'#a4f6de', scene:weaveParallel},
+  {id:'weave-void-bus', n:'虚空总线', weave:4, code:'VOID BUS', mark:'04', ink:'#e6f7ff', light:'#88bbff', alloy:'#5473ab', shadow:'#101b34', air:'#244978', alt:'#f7bd88', scene:weaveBus},
+  {id:'weave-dark-relay', n:'暗潮中继', weave:5, code:'DARK TIDE RELAY', mark:'05', ink:'#fff0d7', light:'#ffa38f', alloy:'#ad626d', shadow:'#2e1526', air:'#6c344a', alt:'#a1e5d9', scene:weaveRelay},
+  {id:'weave-sky-loom', n:'天幕织机', weave:6, code:'CANOPY LOOM', mark:'06', ink:'#f8ffe3', light:'#ade6b1', alloy:'#638e7b', shadow:'#112e2b', air:'#315c58', alt:'#f5ba85', scene:weaveCanopy},
+  {id:'weave-universal-axle', n:'万象主轴', weave:7, code:'UNIVERSAL AXIS', mark:'07', ink:'#fff1d0', light:'#efbc7f', alloy:'#b18162', shadow:'#2d212d', air:'#624d52', alt:'#99e5ed', scene:weaveAxle},
+  {id:'weave-abyss-core', n:'天渊织核', weave:8, code:'ABYSSAL CORE', mark:'08', ink:'#fff1fc', light:'#dbaaf4', alloy:'#8d6cae', shadow:'#211736', air:'#523c7a', alt:'#9af4db', scene:weaveCore},
+]);
+
+function weaveEtch(count, fn) { return Array.from({length:count}, (_,i) => fn(i)).join(''); }
+function weaveRound(n) { return +n.toFixed(1); }
+function weavePlateArt(index) {
+  const p = WEAVE_PLATES[index - 1];
+  const border = 'M5 41 41 5h238l36 36v238l-36 36H41L5 279Z';
+  let seed = index * 37359231;
+  const random = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
+  const dust = weaveEtch(164, i => `M${8 + (random()*304|0)} ${9 + (random()*302|0)}h${i%13===0 ? 1.5 : .52}`);
+  const ticks = weaveEtch(20, i => `M${92+i*7.1} 34v${i%5===0?4:1.6}M${92+i*7.1} 286v-${i%5===0?4:1.6}`);
+  return `<svg viewBox="0 0 160 160" data-art="weave-${p.mark}" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="w-space" x2="90%" y2="100%"><stop stop-color="${p.shadow}"/><stop offset=".52" stop-color="#101521"/><stop offset="1" stop-color="#07171c"/></linearGradient>
+      <radialGradient id="w-air"><stop stop-color="${p.air}" stop-opacity=".92"/><stop offset=".57" stop-color="${p.air}" stop-opacity=".49"/><stop offset="1" stop-color="${p.air}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="w-metal" x2="73%" y2="100%"><stop stop-color="${p.ink}"/><stop offset=".17" stop-color="${p.alloy}"/><stop offset=".34" stop-color="#3a3c55"/><stop offset=".49" stop-color="#171e31"/><stop offset=".71" stop-color="#454f62"/><stop offset="1" stop-color="#131b28"/></linearGradient>
+      <linearGradient id="w-champagne" x2="93%" y2="100%"><stop stop-color="#fff2c9"/><stop offset=".24" stop-color="${p.light}"/><stop offset=".48" stop-color="${p.alloy}"/><stop offset=".73" stop-color="${p.ink}"/><stop offset="1" stop-color="#515974"/></linearGradient>
+      <linearGradient id="w-glass" x2="83%" y2="100%"><stop stop-color="${p.ink}"/><stop offset=".24" stop-color="${p.light}"/><stop offset=".48" stop-color="${p.alloy}"/><stop offset=".53" stop-color="#2d324c"/><stop offset=".81" stop-color="#142332"/><stop offset="1" stop-color="${p.alt}"/></linearGradient>
+      <linearGradient id="w-rim" x2="100%" y2="100%"><stop stop-color="${p.ink}"/><stop offset=".23" stop-color="${p.alloy}"/><stop offset=".55" stop-color="#56617b"/><stop offset=".81" stop-color="${p.alt}"/><stop offset="1" stop-color="#496378"/></linearGradient>
+      <linearGradient id="w-thread" gradientUnits="userSpaceOnUse" x1="25" y1="245" x2="282" y2="72"><stop stop-color="${p.light}" stop-opacity=".14"/><stop offset=".28" stop-color="${p.light}"/><stop offset=".55" stop-color="${p.ink}"/><stop offset=".84" stop-color="${p.alt}"/><stop offset="1" stop-color="${p.alt}" stop-opacity=".18"/></linearGradient>
+      <clipPath id="w-window"><path d="M13 47l34-34h226l34 34v226l-34 34H47l-34-34Z"/></clipPath>
+      <pattern id="w-lattice" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0h16m-9 8h2m-1-1v2" fill="none" stroke="${p.alt}" stroke-opacity=".14" stroke-width=".46"/></pattern>
+      <g id="w-pin"><circle r="3" fill="#0a1421" stroke="#b9a6a2" stroke-width=".65"/><path d="M-1.3 0h2.6m-1.3-1.3v2.6" stroke="#798ca3" stroke-width=".65"/></g>
+      <g id="w-star"><path d="M-8 0h16M0-8v16" stroke="${p.alt}" stroke-width=".54"/><path d="M0-5 1.1-1 5 0 1.1 1 0 5-1.1 1-5 0-1.1-1Z" fill="${p.ink}"/></g>
+      <g id="w-ferrule">
+        <path d="M-19-7l6-6h26l6 6V8l-6 6h-26l-6-6Z" fill="#070b16" stroke="#070b14" stroke-width="3" transform="translate(0 3)"/>
+        <path d="M-19-7l6-6h26l6 6V8l-6 6h-26l-6-6Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1"/>
+        <path d="M-17-6l5-5h24l4 4h-27l-4 4Z" fill="url(#w-champagne)"/>
+        <path d="M-12-3h24v11h-24Z" fill="#0b1121" stroke="#637988" stroke-width=".54"/>
+        <path d="M-9 0h18m-18 2.5h18m-16 2.5H7" stroke="${p.alt}" stroke-width=".8"/>
+        <use href="#w-pin" transform="translate(-15 6) scale(.58)"/><use href="#w-pin" transform="translate(15 6) scale(.58)"/>
+      </g>
+    </defs>
+    <g transform="scale(.5)" stroke-linejoin="round">
+      <path d="M0 0h320v320H0Z" fill="url(#w-space)"/>
+      <g clip-path="url(#w-window)">
+        <ellipse cx="163" cy="155" rx="152" ry="118" transform="rotate(-30 163 155)" fill="url(#w-air)"/>
+        <path d="M13 13h294v294H13Z" fill="url(#w-lattice)"/>
+        <path d="${dust}" fill="none" stroke="${p.ink}" stroke-width=".65" opacity=".4" stroke-linecap="round"/>
+        <g fill="none" stroke="url(#w-rim)" stroke-width=".63" opacity=".67">
+          <path d="M22 116h24l22-22h14l14-14h22m-73 32h11l17-17m167-39h17l15 15h16m-16 15h-17l-18-18h-23M24 217h31l18 18h13l22 22h20m168-43h-23l-27 27h-12l-20 20h-20"/>
+          <path d="M51 77v-8h8m8 9h10m-5-5v10m169 8h12m-6-6v12m36 120v9l-8 8h-9M84 248v9h-9m143 14h12m-6-6v12"/>
+          <path d="M35 176h30m190 2h31M160 44v18m0 195v17" stroke-dasharray="2 4"/>
+        </g>
+        <use href="#w-star" transform="translate(54 100) scale(.74)"/><use href="#w-star" transform="translate(262 64) scale(.58)"/><use href="#w-star" transform="translate(273 221) scale(.72)"/><use href="#w-star" transform="translate(57 253) scale(.67)"/>
+        ${p.scene(p)}
+      </g>
+      <path d="${border}" fill="none" stroke="#090d17" stroke-width="6"/><path d="${border}" fill="none" stroke="url(#w-rim)" stroke-width="1.25"/>
+      <path d="M11 71V45l34-34h46m138 0h46l34 34v26m0 178v26l-34 34h-46m-138 0H45l-34-34v-26" fill="none" stroke="url(#w-rim)" stroke-width="1.36"/>
+      <path d="M16 45l30-29h53l-5 3H77l-6 4H48L25 45Zm288 230-30 29h-53l5-3h17l6-4h23l23-22Z" fill="url(#w-rim)" opacity=".72"/>
+      <path d="${ticks}M20 104v104m280-96v104" fill="none" stroke="${p.alt}" stroke-opacity=".64" stroke-width=".66"/>
+      <path d="M133 21l4-6h46l4 6-4 6h-46Zm-16 278 6-6h74l6 6-6 6h-74Z" fill="#111727" stroke="url(#w-rim)" stroke-width=".7"/>
+      <g fill="${p.ink}" font-family="monospace" font-size="6" letter-spacing=".55" text-anchor="middle"><text x="160" y="23">LOOM / ${p.mark}</text><text x="160" y="301">${p.code}</text></g>
+    </g>
+  </svg>`;
+}
+
+function weaveDust(p) {
+  const filaments = weaveEtch(12, i => {
+    const q = i-5.5;
+    return `<path d="M${28+Math.abs(q)} ${254+q*3}C${57+q*2} ${244+q*4} ${61-q*1.3} ${200+q*1.8} 99 ${186+q*2.6}S138 ${155+q*2} 159 ${163+q*2.3}" stroke-width="${i%4===1?1.9:.77}" opacity="${i%4===1?.97:.65}"/>`;
+  });
+  const hull = 'M56 159 84 145 101 145 118 131 174 131 192 139 211 143 263 160 212 177 189 180 174 189 118 189 101 176 84 175Z';
+  const wing = 'M93 151 106 123 128 118 149 91 164 84 157 110 153 123 173 133 152 144 115 156Z';
+  const wingFace = `<path d="${wing}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.15"/>
+    <path d="M104 145l10-18 18-5 20-28 8-6-8 29-17 17Z" fill="url(#w-champagne)"/>
+    <path d="M116 140l13-7 20-18-1 12-11 12-19 8Z" fill="#0d1827" stroke="${p.alt}" stroke-width=".76"/>
+    <path d="M124 142l18-12m-13 13 12-8m-34 12 7-13m35-26 5-8" fill="none" stroke="${p.ink}" stroke-width=".71"/>
+    <use href="#w-pin" transform="translate(115 125) scale(.79)"/><use href="#w-pin" transform="translate(154 97) scale(.62)"/>`;
+  return `<g fill="none">
+    <path d="M30 217C42 101 160 47 287 61M35 239C97 231 192 91 287 80M42 254C152 236 226 159 289 107" stroke="${p.alt}" opacity=".3" stroke-width=".72" stroke-dasharray="8 4 1 5"/>
+    <path d="M33 234C70 227 55 197 98 181s65-28 78-48M53 269C102 250 91 205 141 186s99-36 144-95" stroke="${p.light}" opacity=".45" stroke-width=".95"/>
+    <g stroke="url(#w-thread)" stroke-linecap="round">${filaments}</g>
+    <path d="M43 255c22-9 23-44 60-63s68-31 98-44M179 117c36-6 65-37 100-37" stroke="${p.ink}" stroke-width="1.44" stroke-dasharray="1 6 7 15" opacity=".9"/>
+  </g>
+  <g transform="rotate(-34 160 160)">
+    <g opacity=".84" transform="translate(9 306) scale(.98 -.92)">${wingFace}</g>
+    <path d="${hull}" transform="translate(-3 8)" fill="#060b16" stroke="#080b12" stroke-width="7"/>
+    <path d="${hull}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.5"/>
+    <path d="M57 160l29-12h20l19-13h48l17 8 20 4 53 13-62-7-23 3-20-12h-33l-24 16Z" fill="url(#w-champagne)"/>
+    <path d="M61 160l33 6 21 12 17 6h39l19-10 18-2 55-12-48 17-22 4-18 8h-57l-19-13-15-1Z" fill="#111725" stroke="${p.alloy}" stroke-width=".67"/>
+    ${wingFace}
+    <path d="M100 160l25-16h42l23 11 52 5-50 7-26 13h-39Z" fill="#09151e" stroke="${p.light}" stroke-width=".94"/>
+    <path d="M106 160l36-11 29 4 21 4 55 3-49 3-25 7-30 5Z" fill="url(#w-glass)"/>
+    <path d="M106 160l46-5 11 5h84l-74 3-19 7Z" fill="${p.ink}"/>
+    <path d="M72 161h21l14 6m65-31 17 8 22 5m-29 26-13 8h-27m-60-12 15 2 12 7" fill="none" stroke="${p.alt}" stroke-width=".82"/>
+    <path d="${weaveEtch(11,i => `M${113+i*4} 172l3 4`)}${weaveEtch(8,i => `M${182+i*4} ${152-i*.13}v2.3`)}" fill="none" stroke="${p.ink}" opacity=".67" stroke-width=".72"/>
+    <use href="#w-ferrule" transform="translate(85 159) rotate(-90) scale(.68)"/><use href="#w-pin" x="176" y="177"/><use href="#w-pin" x="214" y="165"/>
+    <path d="M229 160h51m-29-3 19-3m-17 9 15 3" fill="none" stroke="${p.ink}" stroke-width=".84" opacity=".78"/>
+    <use href="#w-star" transform="translate(264 160) scale(.65)"/>
+  </g>
+  <g fill="none" stroke="${p.alt}" stroke-width=".65" opacity=".79"><path d="M75 62h33l14 14v11m-15-21 10 10m96 114v16l-20 20h-17m29-11-8 8m37-112 14 11h15"/></g>
+  <g fill="${p.ink}" opacity=".75" font-family="monospace" font-size="5.7"><text x="75" y="58">VECTOR / 01</text><text x="191" y="235">WARP GUIDE</text></g>`;
+}
+
+function weaveMeridian(p) {
+  const north = 'M160 42C113 42 93 97 92 147s24 112 68 130c-36-25-49-75-47-129s19-85 47-92Z';
+  const east = 'M160 42c47 0 67 55 68 105s-24 112-68 130c36-25 49-75 47-129s-19-85-47-92Z';
+  const crystal = 'M160 79l29 58 6 27-35 70-35-70 6-27Z';
+  const equator = 'M70 157c3 28 43 47 90 47s87-19 90-47c-16 17-49 29-90 29s-74-12-90-29Z';
+  const cuts = weaveEtch(16,i => {
+    const y = 83+i*9, x = +(160-56*Math.sqrt(1-((y-156)/113)**2)).toFixed(1);
+    const size = i%4===0 ? 8 : 4;
+    return `M${x} ${y}l${size} 1M${+(320-x).toFixed(1)} ${y}l-${size} 1`;
+  });
+  return `<g fill="none" stroke-width=".71">
+    <path d="M81 238C43 190 69 101 117 67s116-22 138 31-2 116-57 153M80 122c-43 13-53 33-48 51 8 30 65 46 128 47s133-24 128-58c-2-17-20-29-50-40" stroke="${p.alt}" opacity=".63" stroke-dasharray="1 4 8 4"/>
+    <ellipse cx="160" cy="158" rx="112" ry="93" transform="rotate(-32 160 158)" stroke="${p.light}" opacity=".37"/>
+    <path d="M160 35v250m-78-126h156" stroke="${p.light}" stroke-dasharray="5 3 1 3" opacity=".76"/>
+    <path d="M53 147v-26l14-15h28m172 57v28l-14 14h-26M132 64l8-8m48 8-8-8M135 245l-13 13h-11m74-13 13 13h11" stroke="${p.alt}" opacity=".67"/>
+  </g>
+  <ellipse cx="160" cy="157" rx="92" ry="33" fill="#0a1826" stroke="url(#w-rim)" stroke-width="2"/>
+  <ellipse cx="160" cy="156" rx="84" ry="24" fill="none" stroke="${p.light}" stroke-width=".7" stroke-dasharray="3 3" opacity=".79"/>
+  <path d="${north}${east}" transform="translate(4 6)" fill="#090d19" stroke="#080d15" stroke-width="6"/>
+  <path d="${north}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width=".95"/>
+  <path d="${east}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.3"/>
+  <path d="M160 44C114 47 96 101 96 151s26 106 64 124m0-231c46 3 64 57 64 107s-26 106-64 124" fill="none" stroke="url(#w-champagne)" stroke-width="3"/>
+  <path d="${cuts}" fill="none" stroke="${p.ink}" stroke-width=".89" opacity=".67"/>
+  <g fill="none">${weaveEtch(9,i => `<path d="M${105+i*3} 183Q${157+i*2.3} ${231-i*6.7} ${218-i*2.7} 104" stroke="${i%3===0?p.alt:p.light}" stroke-width="${i%3===0?1.45:.7}" opacity="${i%3===0?.81:.48}"/>`)}</g>
+  <path d="${crystal}" transform="translate(4 4)" fill="#060f1a" stroke="#211e31" stroke-width="4"/>
+  <path d="${crystal}" fill="url(#w-glass)" stroke="url(#w-rim)" stroke-width="1.55"/>
+  <path d="M160 79v76l-35 9 6-27Z" fill="#e6fff0" opacity=".62"/><path d="M160 155l35 9-35 70 13-61Z" fill="${p.alt}" opacity=".64"/>
+  <path d="M160 79l13 67-13 9 13 18-13 61m-35-70 35-9 35 9m-64-27 29 18 29-18" fill="none" stroke="${p.ink}" stroke-width=".83"/>
+  <path d="M160 98l6 46 18 11-18 10-6 51-6-51-18-10 18-11Z" fill="#102f3b" opacity=".83"/>
+  <path d="M160 112l3 35 14 8-14 6-3 42-4-42-13-6 13-8Z" fill="${p.ink}"/>
+  <use href="#w-star" transform="translate(160 156) scale(1.1)"/>
+  <path d="${equator}" transform="translate(0 7)" fill="#080d17" stroke="#080d16" stroke-width="3"/>
+  <path d="${equator}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.45"/>
+  <path d="M73 161c14 24 54 40 87 40s73-16 87-40m-170 3c19 15 47 25 83 25 34 0 65-10 83-25" fill="none" stroke="url(#w-champagne)" stroke-width="1.45"/>
+  <path d="M91 178c23 13 47 18 68 18 27 0 50-6 69-17" fill="none" stroke="${p.light}" stroke-width="1.3" stroke-dasharray="1 2 1 2 4 3"/>
+  <use href="#w-ferrule" transform="translate(96 180) rotate(27) scale(.79)"/><use href="#w-ferrule" transform="translate(224 180) rotate(-27) scale(.79)"/>
+  <use href="#w-ferrule" transform="translate(160 53) scale(.81)"/><use href="#w-ferrule" transform="translate(160 266) scale(.81)"/>
+  <path d="M143 202l8-8h18l8 8-8 9h-18Z" fill="#142231" stroke="${p.alt}" stroke-width="1"/><path d="M160 198l5 4-5 5-5-5Z" fill="${p.ink}"/>
+  <g fill="${p.ink}" opacity=".72" font-family="monospace" font-size="5.8"><text x="57" y="141">90° N</text><text x="235" y="214">90° S</text><text x="171" y="75">AXIS</text></g>`;
+}
+
+function weaveParallel(p) {
+  const num = n => +n.toFixed(1);
+  // One projected deck: crossbeams, cables and deck seams follow the same curvature.
+  const point = (t,q,y=0) => [num(31+258*t+q*12*Math.sin(t*Math.PI)),num(182-54*t+27*Math.sin(t*Math.PI*2)+q*(9+25*Math.sin(t*Math.PI))+y)];
+  const rail = (q,y=0,a=0,b=1) => {
+    const steps = Math.max(2,Math.ceil(Math.abs(b-a)*32));
+    return weaveEtch(steps+1,i => `${i?'L':'M'}${point(a+(b-a)*i/steps,q,y).join(' ')}`);
+  };
+  const surface = (a,b,q,r,y=0) => rail(q,y,a,b)+rail(r,y,b,a).replace('M','L')+'Z';
+  const cable = (t,side) => {
+    const [x,y] = point(t,side);
+    return `M${x-13} ${y-49}Q${x-4} ${y-33} ${x} ${y}`;
+  };
+  const gates = [.22,.51,.79];
+  const gate = (t,front) => {
+    const [x,y] = point(t, front ? .96 : -.95);
+    return `<g transform="translate(${x} ${y})${front?'':' scale(.96)'}">
+      <path d="M-10 9l-3-13-17-37 6-16 13-5 5 5-9 12L1-10l13 7 1 12-11 6Z" fill="#080d1a" stroke="#080b17" stroke-width="4" transform="translate(2 5)"/>
+      <path d="M-10 9l-3-13-17-37 6-16 13-5 5 5-9 12L1-10l13 7 1 12-11 6Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.2"/>
+      <path d="M-29-41l6-15 12-5-2 5-6 4-4 11 17 37-5-1Zm29 31 13 7 1 5-11-5Z" fill="url(#w-champagne)"/>
+      <path d="M-22-41l5-10 3-1-3 9 16 35h-4Z" fill="#131c30" stroke="${p.alt}" stroke-width=".65"/>
+      <path d="M-20-39-7-13m-11-21 4 1m-1 6 4 1m-1 6 4 1" fill="none" stroke="${p.ink}" stroke-width=".76"/>
+      <use href="#w-pin" x="-10" y="3"/><use href="#w-pin" x="-22" y="-47"/><use href="#w-ferrule" transform="translate(4 4) rotate(13) scale(.67)"/>
+    </g>`;
+  };
+  return `<g fill="none" stroke-width=".68">
+    <path d="M22 208C77 123 113 155 166 104s90-51 132-33M27 236c72-47 87-47 133-38s94 16 135-56M21 139c76-80 144-86 207-50m-20 141c33 3 60-11 85-35" stroke="${p.light}" opacity=".57" stroke-dasharray="1 4 9 5"/>
+    <path d="M39 133C86 66 161 68 221 91m-116 138c52 29 130 20 164-16" stroke="${p.alt}" opacity=".46"/>
+    <path d="M63 120V97l17-17h23m164 92h21v-16m-86 86v14l-12 12h-25" stroke="${p.alt}" opacity=".66"/>
+  </g>
+  ${gates.map(t => gate(t,false)).join('')}
+  <path d="${surface(0,1,-1.16,1.18,11)}" fill="#070c16" stroke="#080a14" stroke-width="5"/>
+  <path d="${surface(0,1,-1.04,1.11,8)}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.12"/>
+  <path d="${surface(0,1,-1,1)}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.52"/>
+  <path d="${surface(0,1,-.74,.72)}" fill="#111522" stroke="${p.alloy}" stroke-width=".67"/>
+  ${weaveEtch(19,i => {
+    const a=i/19+.007,b=(i+1)/19-.007;
+    return `<path d="${surface(a,b,-.7,.68)}" fill="${i%3===0?'url(#w-glass)':i%3===1?'#382b4c':'#24223a'}" stroke="${p.alloy}" stroke-width=".62"/>`;
+  })}
+  <g fill="none" stroke-linecap="round">
+    ${weaveEtch(13,i => `<path d="${weaveEtch(51,k => {const t=k/50;return `${k?'L':'M'}${point(t,(i-6)*.106+Math.sin(t*Math.PI*4+i*.68)*.13,-.8).join(' ')}`;})}" stroke="${i%3===1?p.alt:p.light}" stroke-width="${i%4===1?1.64:.7}" opacity="${i%4===1?.98:.63}"/>`)}
+    <path d="${rail(-.94)}${rail(.94)}${rail(.97,7)}" stroke="url(#w-champagne)" stroke-width="1.76"/>
+    <path d="${rail(.53,0,.09,.94)}" stroke="${p.ink}" stroke-width="1" stroke-dasharray="1 7 11 12" opacity=".82"/>
+    <path d="${weaveEtch(29,i => `M${point((i+1)/30,.76).join(' ')}L${point((i+1)/30,.91).join(' ')}`)}" stroke="${p.alt}" stroke-width=".84" opacity=".76"/>
+    <path d="${gates.map(t => cable(t,-.88)+cable(t,.89)).join('')}" stroke="${p.ink}" stroke-width="1.15" opacity=".66"/>
+  </g>
+  ${gates.map(t => {
+    const [x0,y0]=point(t,-.94),[x1,y1]=point(t,.94);
+    return `<path d="M${x0-13} ${y0-50}Q${(x0+x1)/2-13} ${(y0+y1)/2-65} ${x1-13} ${y1-50}" fill="none" stroke="#091020" stroke-width="5"/><path d="M${x0-13} ${y0-50}Q${(x0+x1)/2-13} ${(y0+y1)/2-65} ${x1-13} ${y1-50}" fill="none" stroke="url(#w-champagne)" stroke-width="2.3"/>${gate(t,true)}`;
+  }).join('')}
+  <use href="#w-ferrule" transform="translate(36 181) rotate(-77) scale(.73)"/><use href="#w-ferrule" transform="translate(284 126) rotate(-77) scale(.73)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M28 204c23 7 41 8 61 5s34 10 57 12m-109-8c32 4 54-2 73 3s44 18 69 13m-126-6c46-6 76 16 106 15s45-9 55-18" stroke="${p.alt}" stroke-width=".96" opacity=".64"/>
+    <path d="M236 99c15-12 41-18 62-12m-66 15c19-9 42-9 66-7" stroke="${p.ink}" stroke-width=".8" stroke-dasharray="2 4" opacity=".78"/>
+  </g>
+  <use href="#w-star" transform="translate(151 148) scale(.9)"/>
+  <g fill="${p.ink}" opacity=".76" font-family="monospace" font-size="5.8"><text x="79" y="75">SPAN / 03</text><text x="164" y="274">WEFT CHANNEL</text></g>`;
+}
+
+function weaveBus(p) {
+  const track = (path, color, width, opacity = 1) => `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}"/>`;
+  const trace = weaveEtch(13,i => {
+    const k = i-6, d = k*3;
+    return track(`M12 ${221+d}h${53-k*2}l${42+k} ${-42-k}h${31-k}l${23+k} ${-23-k}h${31+k}l${42-k} ${-42+k}h${82-k}`,i%4===2?p.ink:p.light,i%4===2?1.8:.71,i%4===2?.95:.67);
+  });
+  const route = weaveEtch(9,i => track(`M${99+i*3} 31v${42+i*2}l${42-i} ${42-i}v${23-i}l${26+i} ${26+i}v${45-i}l${30+i} ${30+i}v38`,i%3===1?p.alt:'#7a9bd6',i%3===1?1.4:.66,.74));
+  const block = 'M-34-18l10-10h48l10 10v36l-10 10h-48l-10-10Z';
+  const terminal = (x,y,a) => `<g transform="translate(${x} ${y}) rotate(${a})">
+    <path d="${block}" fill="#070e1c" stroke="#080e18" stroke-width="5" transform="translate(3 6)"/>
+    <path d="${block}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.2"/>
+    <path d="M-32-17l9-9h46l7 7H-20l-8 8Z" fill="url(#w-champagne)"/>
+    <path d="M-23-15h46v26l-7 7h-32l-7-7Z" fill="#090f20" stroke="#788aad" stroke-width=".69"/>
+    <path d="${weaveEtch(10,i=>`M${-18+i*4} -11v17l2.4 4v6`)}" fill="none" stroke="${p.light}" stroke-width="1.02" opacity=".87"/>
+    <path d="M-22 21h44m-43 2h13m10 0h19" fill="none" stroke="${p.alt}" stroke-width=".78"/>
+    <use href="#w-pin" x="-28" y="9"/><use href="#w-pin" x="28" y="9"/>
+  </g>`;
+  const plate = 'M87 146l47-47h51l49 46v29l-46 47h-55l-46-45Z';
+  return `<g fill="none" stroke-linecap="round">
+    <path d="M25 196h44l29-29M215 131l43-43h35M109 63l61-26h37M102 254l56 23h40l32-15" stroke="${p.light}" stroke-width=".69" opacity=".61" stroke-dasharray="3 4 10 4"/>
+    <path d="M36 96h35l33 33m196 89h-49l-32-32m-111 83 12-12h19M241 48h-27l-18 18" stroke="${p.alt}" stroke-width=".86" opacity=".54"/>
+    ${trace}${route}
+  </g>
+  <path d="${plate}" fill="#070a16" stroke="#090e1d" stroke-width="6" transform="translate(1 8)"/>
+  <path d="${plate}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.4"/>
+  <path d="M90 147l45-45h49l26 25h-12l-18-13h-42l-41 39Zm18 37 29 30h49l39-40-3 13-34 34h-55Z" fill="url(#w-champagne)"/>
+  <path d="M104 151l37-37h37l39 36v18l-37 38h-40l-36-35Z" fill="#0a1428" stroke="#6881a6" stroke-width=".93"/>
+  <path d="M112 154l33-32h29l35 31v13l-32 32h-34l-31-30Z" fill="url(#w-glass)" opacity=".42"/>
+  <path d="M118 155l30-24h25l29 24v9l-28 26h-26l-30-25Z" fill="#0a1024" stroke="${p.light}" stroke-width="1.25"/>
+  <path d="M110 161h25l13-12h22l12 12h28m-58 4 6 7h10l7-7m-15-21v-18m0 69v-17" fill="none" stroke="${p.alt}" stroke-width="1.28"/>
+  <path d="M134 160l15-9h22l15 9-15 9h-22Z" fill="url(#w-glass)" stroke="${p.ink}" stroke-width=".8"/><path d="M150 160l10-5 10 5-10 5Z" fill="${p.ink}"/>
+  <path d="${weaveEtch(8,i=>`M${142+i*5} 117v3M${142+i*5} 200v4`)}M105 147l8-8m92 45 7-7" fill="none" stroke="${p.alt}" stroke-width=".68"/>
+  ${terminal(96,104,-45)}${terminal(228,110,45)}${terminal(224,216,135)}${terminal(94,208,-135)}
+  <use href="#w-pin" x="160" y="107"/><use href="#w-pin" x="160" y="213"/>
+  <use href="#w-star" transform="translate(47 208) scale(.68)"/><use href="#w-star" transform="translate(267 101) scale(.8)"/>
+  <g fill="${p.ink}" opacity=".78" font-family="monospace" font-size="5.8"><text x="46" y="83">RX / 13</text><text x="215" y="255">TX / 09</text></g>`;
+}
+
+function weaveRelay(p) {
+  const dish = (scale,x,y,angle) => {
+    const bowl = 'M-9-70C47-49 48 47-9 72c-19-8-30-34-30-72s11-61 30-70Z';
+    const rim = 'M-9-70C-56-62-58 63-9 72c19-4 28-36 27-72 0-34-8-64-27-70Z';
+    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
+      <path d="${bowl}" transform="translate(5 6)" fill="#0a0d17" stroke="#0c0d1b" stroke-width="5"/>
+      <path d="${bowl}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.34"/>
+      <path d="M-9-69C12-61 26-50 31-26L18-37 1-42Zm0 141c24-9 33-24 39-48L17 37 2 44Z" fill="url(#w-champagne)"/>
+      <path d="${rim}" fill="url(#w-glass)" stroke="${p.ink}" stroke-width="1.8"/>
+      <path d="M-10-63C-50-54-50 57-10 65c14-7 22-30 22-65s-8-56-22-63Z" fill="#121626" stroke="${p.light}" stroke-width="1"/>
+      <path d="M-10-63C-40-57-48-19-43 3l32-1L7-37c-4-13-9-23-17-26Zm0 128C8 54 12 27 12 0L-11 2l-26 42c6 10 15 17 27 21Z" fill="url(#w-glass)" opacity=".9"/>
+      <path d="${weaveEtch(11,i=>{const t=i-5;return `M${weaveRound(-40+Math.abs(t)**2*.56)} ${t*10}Q-26 ${t*8} -10 2L${weaveRound(10-Math.abs(t)**2*.53)} ${t*10}`;})}" fill="none" stroke="${p.light}" opacity=".58" stroke-width=".74"/>
+      <path d="M-36-44Q-24-31-13 0L-35 45M-10-61-13 0-10 63M5-43-13 0 6 44" fill="none" stroke="${p.alt}" stroke-width="1" opacity=".71"/>
+      <path d="M-36-42l-30 38m28 46  -28-42m76-2-75-2" fill="none" stroke="#101626" stroke-width="4"/>
+      <path d="M-36-42l-30 38m28 46-28-42m76-2-75-2" fill="none" stroke="url(#w-champagne)" stroke-width="1.36"/>
+      <use href="#w-ferrule" transform="translate(-61 -3) scale(.61)"/>
+      <use href="#w-star" transform="translate(-74 -3) scale(1.12)"/>
+      <use href="#w-pin" x="-10" y="-67"/><use href="#w-pin" x="-10" y="68"/>
+    </g>`;
+  };
+  return `<g fill="none" stroke-width=".8">
+    ${weaveEtch(8,i=>`<path d="M${47+i*7} ${161-i*8}Q${62+i*6} ${92-i*5} ${142+i*8} ${66-i*2}" stroke="${i%3===0?p.alt:p.light}" stroke-width="${i%3===0?1.34:.7}" opacity="${.32+i*.055}" stroke-dasharray="${i%2===0?'11 4 2 4':'none'}"/>`)}
+    <path d="M29 201Q67 104 185 76t106 32M32 226c113 55 189 22 262-52M103 267q76 7 144-45" stroke="${p.alt}" opacity=".39" stroke-dasharray="2 4 9 5"/>
+  </g>
+  <path d="M124 243l31-19 31-63 33-26 39 10 17 25-17 61-31 32-82 1Z" fill="#090d1a" stroke="#090b17" stroke-width="5" transform="translate(3 5)"/>
+  <path d="M124 243l31-19 31-63 33-26 39 10 17 25-17 61-31 32-82 1Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.25"/>
+  <path d="M127 243l31-16 32-63 29-26 35 10-26 5-29 24-26 57-23 14Z" fill="url(#w-champagne)"/>
+  <path d="M154 250h67l19-18 19-41-5-11-13 2-17 37-21 15h-22Z" fill="#101727" stroke="${p.alt}" stroke-width=".74"/>
+  <path d="M168 246h54l18-20m-29 25h11l23-24m3-18 7-18m-13 11 7-14" fill="none" stroke="${p.light}" stroke-width="1.04"/>
+  ${dish(.61,238,126,25)}${dish(1,160,153,32)}
+  <use href="#w-ferrule" transform="translate(223 239) rotate(-36) scale(.84)"/><use href="#w-pin" x="150" y="252"/><use href="#w-pin" x="246" y="226"/>
+  <path d="M195 209c-11 23-30 31-46 39s-35 19-53 14m94-55c-9 19-21 26-43 37s-35 11-47 14m91-44-16 15-30 19-28 16" fill="none" stroke="${p.light}" stroke-width=".92" opacity=".75"/>
+  <g fill="${p.ink}" opacity=".82" font-family="monospace" font-size="5.8"><text x="50" y="181">PHASE / IN</text><text x="223" y="273">RELAY 05</text></g>`;
+}
+
+function weaveCanopy(p) {
+  const beam = 'M57 98l163-40 43 30-163 41Z';
+  const bar = (x,y) => `<g transform="translate(${x} ${y})">
+    <path d="M-12 0l11-9 12 4V104l-11 9-12-4Z" fill="#0b1320" stroke="#070d15" stroke-width="4" transform="translate(3 5)"/>
+    <path d="M-12 0l11-9 12 4V104l-11 9-12-4Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.25"/>
+    <path d="M-12 0l11-9 3 2v112l-2 8-12-4Z" fill="url(#w-champagne)"/>
+    <path d="M-8 9l6-5v84l-6 5Zm12-2 3-2v78l-3 4Z" fill="#0c1723" stroke="#778e87" stroke-width=".65"/>
+    <path d="${weaveEtch(10,i=>`M-7 ${13+i*7}l4-3M4 ${15+i*7}l3-3`)}" fill="none" stroke="${p.light}" stroke-width=".92"/>
+    <use href="#w-pin" x="-5" y="101"/><use href="#w-pin" x="-5" y="3"/>
+  </g>`;
+  const hanging = (t, tail = false, reverse = false) => {
+    const points = tail ? [[135,202],[139,229],[111,247],[116,260],[118,269],[134,276],[151,275]] : [[99,125],[108,144],[99,163],[128,177],[135,189],[140,196],[135,202]];
+    const px = points.map(([x,y],i) => `${weaveRound(x+t*(tail?104:118-i*14/6))} ${weaveRound(y-t*(tail?38:29+i*1.5))}`);
+    if (reverse) px.reverse();
+    return `M${px[0]}C${px[1]} ${px[2]} ${px[3]}C${px[4]} ${px[5]} ${px[6]}`;
+  };
+  return `<g fill="none" stroke="${p.alt}" stroke-width=".74" opacity=".59"><path d="M35 117l85-85h80m52 17 28 19v56M40 230v20l28 18h32M241 246l39-36v-33" stroke-dasharray="8 4 1 5"/><path d="M24 187h36m-18-16v32m238-57h20m-10-10v20M96 68h20l25-21h23"/></g>
+  ${bar(65,105)}${bar(224,74)}
+  <path d="M57 207l162-38 49 29-161 40-49-26Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.3"/>
+  <path d="M62 210l159-38 40 24-157 39Zm42 25v5l157-39v-5" fill="none" stroke="${p.alt}" stroke-width=".85"/>
+  <path d="${hanging(0,true)}${hanging(1,true,true).replace('M','L')}Z" fill="url(#w-glass)" opacity=".28"/>
+  <g fill="none" stroke-linecap="round">
+    ${weaveEtch(19,i=>`<path d="${hanging(i/18,true)}" stroke="${i%4===2?p.ink:i%3===1?p.alt:p.light}" stroke-width="${i%4===2?1.68:.75}" opacity="${i%4===2?.86:.58}"/>`)}
+    <path d="M130 228l107-37m-112 48 107-38m-114 49 108-38m-113 49 109-40m-102 49 106-41m-90 47 99-37" stroke="${p.alt}" opacity=".58" stroke-width=".75" stroke-dasharray="4 2"/>
+  </g>
+  <path d="M112 195l141-35 11 8v11l-142 36-10-8Z" fill="#080f1b" stroke="#0a1019" stroke-width="5" transform="translate(2 4)"/>
+  <path d="M112 195l141-35 11 8v11l-142 36-10-8Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.2"/>
+  <path d="M114 195l139-34 9 7-141 35Z" fill="url(#w-champagne)"/>
+  <path d="${weaveEtch(23,i=>`M${weaveRound(125+i*5.8)} ${weaveRound(205-i*1.47)}l3 4`)}" fill="none" stroke="${p.ink}" stroke-width=".8"/>
+  <path d="${hanging(0)}${hanging(1,false,true).replace('M','L')}Z" fill="url(#w-glass)" opacity=".37"/>
+  <g fill="none" stroke-linecap="round">
+    ${weaveEtch(19,i=>`<path d="${hanging(i/18)}" stroke="${i%4===2?p.ink:i%3===1?p.alt:p.light}" stroke-width="${i%4===2?1.58:.73}" opacity="${i%4===2?.93:.69}"/>`)}
+    <path d="M107 146l109-29m-106 39 105-28m-96 38 111-29m-99 43 107-30m-99 43 107-31" stroke="${p.alt}" opacity=".72" stroke-width=".82" stroke-dasharray="6 2 1 2"/>
+  </g>
+  ${bar(104,133)}${bar(265,96)}
+  <path d="${beam}" fill="#0a111b" stroke="#080d17" stroke-width="5" transform="translate(0 9)"/>
+  <path d="M57 98l43 31 163-41v13l-162 42-44-31Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.3"/>
+  <path d="${beam}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.3"/>
+  <path d="M60 98l160-39 10 7-153 38Zm37 28 159-39 6 1-162 42Z" fill="url(#w-champagne)"/>
+  <path d="M80 104l137-34 24 16-138 34Z" fill="#111c28" stroke="${p.alt}" stroke-width=".74"/>
+  <path d="${weaveEtch(23,i=>`M${weaveRound(86+i*5.9)} ${weaveRound(105-i*1.43)}l17 11`)}" fill="none" stroke="${p.light}" stroke-width=".8" opacity=".92"/>
+  <use href="#w-ferrule" transform="translate(126 127) rotate(-14) scale(.66)"/><use href="#w-ferrule" transform="translate(238 98) rotate(-14) scale(.66)"/>
+  <use href="#w-pin" x="104" y="131"/><use href="#w-pin" x="218" y="65"/>
+  <use href="#w-star" transform="translate(205 157) scale(.92)"/>
+  <g fill="${p.ink}" opacity=".84" font-family="monospace" font-size="5.8"><text x="62" y="63">GANTRY / 06</text><text x="48" y="252">WARP ARRAY</text></g>`;
+}
+
+function weaveAxle(p) {
+  const drum = (x,rx,ry,depth) => {
+    const yc = 157;
+    const pts = (a,r=1) => `${weaveRound(x+Math.cos(a)*rx*r)} ${weaveRound(yc+Math.sin(a)*ry*r)}`;
+    const bands = weaveEtch(23,i => {
+      const a=-Math.PI/2+i*Math.PI/22;
+      return `M${pts(a)}l${depth} 0`;
+    });
+    const slots = weaveEtch(17,i => {
+      const a=i*2*Math.PI/17;
+      return `M${pts(a,.87)}L${pts(a,i%4===0?.57:.71)}`;
+    });
+    return `<g>
+      <path d="M${x} ${yc-ry}h${depth}a${rx} ${ry} 0 0 1 0 ${ry*2}h-${depth}Z" fill="#060c15" stroke="#050914" stroke-width="5" transform="translate(1 5)"/>
+      <path d="M${x} ${yc-ry}h${depth}a${rx} ${ry} 0 0 1 0 ${ry*2}h-${depth}Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.15"/>
+      <path d="${bands}" fill="none" stroke="${p.ink}" stroke-width=".71" opacity=".57"/>
+      <path d="M${x+depth*.38} ${yc-ry}a${rx} ${ry} 0 0 1 0 ${ry*2}m${depth*.27} 0a${rx} ${ry} 0 0 0 0 -${ry*2}" fill="none" stroke="${p.alt}" stroke-width="1.1" opacity=".92"/>
+      <ellipse cx="${x}" cy="${yc}" rx="${rx}" ry="${ry}" fill="url(#w-champagne)" stroke="${p.ink}" stroke-width=".97"/>
+      <ellipse cx="${x}" cy="${yc}" rx="${rx*.86}" ry="${ry*.88}" fill="#101829" stroke="${p.alloy}" stroke-width=".9"/>
+      <path d="${slots}" fill="none" stroke="${p.alt}" stroke-width="1.18" opacity=".86"/>
+      <ellipse cx="${x}" cy="${yc}" rx="${rx*.53}" ry="${ry*.55}" fill="url(#w-glass)" stroke="${p.light}" stroke-width="1.4"/>
+      <ellipse cx="${x}" cy="${yc}" rx="${rx*.34}" ry="${ry*.34}" fill="#08131f" stroke="${p.ink}" stroke-width=".88"/>
+    </g>`;
+  };
+  const barrel = (x,w,r) => `<path d="M${x} ${157-r}h${w}l4 4v${r*2-8}l-4 4h-${w}Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.1"/>
+    <path d="M${x} ${160-r}h${w-2}m-${w-2} 4h${w-1}M${x} ${154+r}h${w-2}" fill="none" stroke="url(#w-champagne)" stroke-width="1.2"/>
+    <path d="${weaveEtch(Math.floor(w/4),i=>`M${x+2+i*4} ${157-r*.43}v${r*.86}`)}" fill="none" stroke="${p.alt}" stroke-width=".64" opacity=".74"/>`;
+  return `<g transform="rotate(-32 160 157)">
+    <g fill="none" opacity=".52" stroke-width=".73">
+      <path d="M16 157h288M64 63h192M64 251h192" stroke="${p.alt}" stroke-dasharray="4 3 12 3"/>
+      <ellipse cx="157" cy="157" rx="123" ry="88" stroke="${p.light}" stroke-dasharray="4 3 1 4"/>
+      <path d="M38 102l16-16h37m159-2h28l16 16m-1 111-19 19h-37m-172 0H52l-17-17" stroke="${p.alt}"/>
+      <path d="${weaveEtch(21,i=>`M${75+i*8} 63v${i%4===0?8:4}M${75+i*8} 251v-${i%4===0?8:4}`)}" stroke="${p.ink}"/>
+    </g>
+    ${barrel(59,207,9)}
+    ${drum(219,21,57,28)}${barrel(169,48,16)}
+    ${drum(148,22,70,36)}${barrel(103,46,19)}
+    ${drum(87,23,55,24)}${barrel(53,34,13)}
+    <path d="M30 154h24v6H30m220-5h42m-25 5h23" fill="none" stroke="${p.ink}" stroke-width=".88" opacity=".75"/>
+    <path d="M49 130H238m-186 7h161m-172 53h159m-137 7h191" fill="none" stroke="${p.alt}" stroke-width=".82" opacity=".55" stroke-dasharray="2 5 1 4"/>
+    <use href="#w-ferrule" transform="translate(161 108) rotate(43) scale(.63)"/><use href="#w-ferrule" transform="translate(137 204) rotate(34) scale(.63)"/>
+    <use href="#w-star" transform="translate(54 157) scale(.64)"/><use href="#w-star" transform="translate(268 157) scale(.6)"/>
+  </g>
+  <g fill="${p.ink}" opacity=".8" font-family="monospace" font-size="5.8"><text x="73" y="84">BEARING / A</text><text x="199" y="247">TORQUE / 07</text></g>`;
+}
+
+function weaveCore(p) {
+  const point = (r,a,y=0) => {
+    const t = a*Math.PI/180;
+    return `${weaveRound(160+r*Math.cos(t))} ${weaveRound(157+y+r*.92*Math.sin(t))}`;
+  };
+  const arc = (r,a,b,y=0) => `M${point(r,a,y)}A${r} ${weaveRound(r*.92)} 0 ${Math.abs(b-a)>180?1:0} ${a<b?1:0} ${point(r,b,y)}`;
+  const band = (r,q,a,b,y=0) => `${arc(r,a,b,y)}${arc(q,b,a,y).replace('M','L')}Z`;
+  const pieces = weaveEtch(8,i => {
+    const a=i*45-20, b=a+39;
+    return `<path d="${band(109,79,a,b,7)}" fill="#090c17" stroke="#0b1020" stroke-width="3"/>
+      <path d="${band(107,79,a,b)}" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.1"/>
+      <path d="${band(107,102,a+1,b-1)}" fill="url(#w-champagne)"/>
+      <path d="${band(99,85,a+3,b-3)}" fill="#0b1324" stroke="#807096" stroke-width=".65"/>
+      <path d="${weaveEtch(11,j => `M${point(96,a+4+j*3.08)}L${point(89,a+4+j*3.08)}`)}" fill="none" stroke="${i%2?p.light:p.alt}" stroke-width=".93" opacity=".82"/>
+      <path d="${arc(82,a+4,b-5)}" fill="none" stroke="${p.ink}" stroke-width=".69" opacity=".8"/>`;
+  });
+  const jaw = a => `<g transform="rotate(${a} 160 157)">
+    <path d="M134 69l-4-20 13-16h34l13 16-4 20-12 11-5 17h-18l-5-17Z" fill="#090b17" stroke="#090c17" stroke-width="4" transform="translate(2 4)"/>
+    <path d="M134 69l-4-20 13-16h34l13 16-4 20-12 11-5 17h-18l-5-17Z" fill="url(#w-metal)" stroke="url(#w-rim)" stroke-width="1.24"/>
+    <path d="M132 49l12-14h32l11 13-9-3-5-5h-26l-9 13Z" fill="url(#w-champagne)"/>
+    <path d="M138 54l8-10h28l8 10-3 12-11 10-2 16h-12l-3-16-11-10Z" fill="#111c2b" stroke="#a28ba5" stroke-width=".81"/>
+    <path d="M150 61l10-7 10 7-3 9-7 8-7-8Z" fill="url(#w-glass)" stroke="${p.alt}" stroke-width=".9"/>
+    <path d="M154 63l6-5 6 5-6 8Z" fill="${p.ink}"/><path d="M134 54l2 11 9 10m41-21-2 11-9 10" fill="none" stroke="${p.light}" stroke-width=".95"/>
+    <use href="#w-pin" x="142" y="52"/><use href="#w-pin" x="178" y="52"/>
+  </g>`;
+  const strands = weaveEtch(16,i => {
+    const tail = 2+i*3.7, r=70+i*.77;
+    return `<path d="${arc(r,126+tail,305+tail)}${arc(r-11,-53-tail,111-tail)}" fill="none" stroke="${i%4===1?p.ink:i%2?p.light:p.alt}" stroke-width="${i%4===1?1.7:.66}" opacity="${i%4===1?.81:.53}"/>`;
+  });
+  const voidShape = 'M160 107l42 20 13 35-16 31-39 22-36-20-18-32 14-34Z';
+  return `<g fill="none" stroke-width=".74">
+    <path d="${arc(132,-156,-52)}${arc(132,12,87)}${arc(132,101,152)}" stroke="${p.light}" opacity=".69" stroke-dasharray="2 3 10 4"/>
+    <path d="${arc(123,-66,13)}${arc(123,70,151)}${arc(123,171,218)}" stroke="${p.alt}" opacity=".61"/>
+    <path d="${weaveEtch(48,i=>`M${point(119,i*7.5)}L${point(i%4===0?128:123,i*7.5)}`)}" stroke="${p.ink}" opacity=".45"/>
+  </g>
+  <ellipse cx="160" cy="158" rx="104" ry="94" fill="#090d1b" opacity=".79"/>
+  <ellipse cx="160" cy="158" rx="100" ry="90" fill="url(#w-air)"/>
+  ${strands}
+  <path d="${voidShape}" transform="translate(2 5)" fill="#080a14" stroke="#080c1b" stroke-width="6"/>
+  <path d="${voidShape}" fill="url(#w-glass)" stroke="${p.ink}" stroke-width="1.31"/>
+  <path d="M160 107l31 30 11-10m13 35-21 12 5 19m-39 22-10-22-26 2m-18-32 22-11-8-23" fill="none" stroke="${p.alt}" stroke-width="1.15"/>
+  <path d="M160 118l31 19 12 24-13 25-30 18-31-18-12-24 12-24Z" fill="#0a0d1d" stroke="#bfa2d0" stroke-width="1"/>
+  <path d="M181 129c12 12 18 26 11 39-10 19-34 27-54 13-7-5-10-12-10-20 12 14 28 17 43 9 14-7 18-24 10-41Z" fill="url(#w-champagne)"/>
+  <path d="M181 129c15 24 5 37-10 44-14 6-29 3-42-12m1 8c9 11 23 15 36 13m26-34c3 13-3 24-11 31" fill="none" stroke="${p.ink}" stroke-width="1.05"/>
+  <path d="M126 155c-8-12 1-25 12-29 12-4 25 0 31 7-19-5-33 5-43 22Z" fill="${p.alt}" opacity=".73"/>
+  <use href="#w-star" transform="translate(180 173) scale(.92)"/>
+  ${pieces}
+  ${jaw(-43)}${jaw(47)}${jaw(137)}${jaw(227)}
+  <use href="#w-ferrule" transform="translate(160 254) scale(.75)"/><use href="#w-ferrule" transform="translate(160 59) scale(.65)"/>
+  <g fill="${p.ink}" opacity=".83" font-family="monospace" font-size="5.8"><text x="103" y="269">CONTAINMENT / 08</text><text x="188" y="73">CORE</text></g>`;
+}
+
 /* =================== ART =================== */
 function elementMark(size, sym, no, hue) {
   return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">
@@ -7048,13 +7763,16 @@ function modelNameHTML(m) {
   return `<span class="ordinal-name" aria-label="${esc(m.n)}">${exponent}</span>`;
 }
 function hasRedesignedArt(m) { return m.t === OMEGA_TIER || m.t === UNKNOWN_TIER || m.t === EPSILON_TIER; }
-const independentArtSkin = m => !!m.relic;
+const independentArtSkin = m => !!m.relic || !!m.weave || m.id === ZERO_LOOM_ID;
 function artSkinForVariant(m, v) {
+  if (m.weave || m.id === ZERO_LOOM_ID) return 'modern';
   if (finaleProfile(m)) return skinForVariant(0);
   if (independentArtSkin(m) || (m.t === STAR_TIER && m !== POLARIS_HIDDEN)) return skinForVariant(v);
   return v === ULTRA_VARIANT && !hasRedesignedArt(m) ? 'modern' : skinForVariant(0);
 }
 function cardArt(m, v = 0, skin = artSkinForVariant(m,v)) {
+  if (m.id === ZERO_LOOM_ID) return zeroLoomArt();
+  if (m.weave) return weavePlateArt(m.weave);
   const finale = finaleProfile(m);
   if (finale) return skin === 'classic' ? finaleCardArt(m, skin) : finalePlateArt(m,finale);
   if (m.relic) return relicCardArt(m,skin);
@@ -7128,14 +7846,15 @@ function cardFaceArt(m, v) {
 }
 function cardHTML(m, v, o = {}) {
   const tag = o.button ? 'button' : 'div';
-  const hidden = isHiddenCard(m.id), tierId = hidden ? HIDDEN_CARD_LABEL : m.id === 'leak' ? 'LEAK' : TIERS[m.t].id;
-  const cls = `card t-${m.relic ? 'RELIC' : m === VOID_CARD || m === FINALE_HIDDEN ? 'GENESIS' : hidden ? 'NULLPOINT' : m.id === 'leak' ? 'LEAK' : (TIERS[m.t].css || tierId)}${m === POLARIS_HIDDEN ? ' POLARIS-HIDDEN' : ''} v${v}${o.mini ? ' mini' : ''}${o.fly ? ' fly' : ''}${o.locked ? ' locked' : ''}`;
+  const zeroLoom = m.id === ZERO_LOOM_ID;
+  const hidden = zeroLoom || isHiddenCard(m.id), tierId = hidden ? HIDDEN_CARD_LABEL : m.weave ? '⧖' : m.id === 'leak' ? 'LEAK' : TIERS[m.t].id;
+  const cls = `card t-${zeroLoom ? 'ZERO-LOOM' : m.weave ? 'WEAVE' : m.relic ? 'RELIC' : m === VOID_CARD || m === FINALE_HIDDEN ? 'GENESIS' : hidden ? 'NULLPOINT' : m.id === 'leak' ? 'LEAK' : (TIERS[m.t].css || tierId)}${m === POLARIS_HIDDEN ? ' POLARIS-HIDDEN' : ''} v${v}${o.mini ? ' mini' : ''}${o.fly ? ' fly' : ''}${o.locked ? ' locked' : ''}`;
   const finale = finaleProfile(m);
   const [plate,rim,tc] = m.relic ? RELIC_FACES[m.relic-1] : finale?.colors ?? [];
   const prefix = finale ? 'finale-' : '';
   const style = plate || o.delay ? ` style="${plate ? `--${prefix}plate:${plate};--${prefix}rim:${rim};--${prefix}tc:${tc};` : ''}${o.delay ? `animation-delay:${o.delay}ms` : ''}"` : '';
   const attrs = o.button ? ` type="button" data-model="${m.id}" data-model-variant="${v}" aria-label="${esc(m.n)}"` : '';
-  return `<${tag} class="${cls}" data-skin="${skinForVariant(v)}"${finale ? ` data-finale="${finale.scene}"` : ''}${style}${attrs}><div class="art">${o.deferArt ? '' : cardFaceArt(m,v)}</div><span class="tier">${tierId}</span>${v ? `<span class="var">${VARIANTS[v].name}</span>` : ''}${o.count ? `<span class="cnt">×${fmt(o.count)}</span>` : ''}${o.isNew ? '<span class="newb">NEW</span>' : ''}<div class="body"><div class="nm">${modelNameHTML(m)}</div><div class="cd">${esc(m.c)}</div></div></${tag}>`;
+  return `<${tag} class="${cls}" data-skin="${skinForVariant(v)}"${finale ? ` data-finale="${finale.scene}"` : ''}${m.weave ? ` data-weave="${m.weave}"` : ''}${style}${attrs}><div class="art">${o.deferArt ? '' : cardFaceArt(m,v)}</div><span class="tier">${tierId}</span>${v ? `<span class="var">${VARIANTS[v].name}</span>` : ''}${o.count ? `<span class="cnt">×${fmt(o.count)}</span>` : ''}${o.isNew ? '<span class="newb">NEW</span>' : ''}<div class="body"><div class="nm">${modelNameHTML(m)}</div><div class="cd">${esc(m.c)}</div></div></${tag}>`;
 }
 const RATING_KEYS = ['能力', '影响力', '调用量'];
 function ratingHTML(m) {
@@ -7146,7 +7865,7 @@ function ratingHTML(m) {
 function tierColor(t) { return t === 7 ? 'var(--ink)' : t === 8 ? 'var(--t-AL)' : t === 9 ? 'var(--t-Q)' : t === EXCLAMATION_TIER ? 'var(--t-BANG)' : t === OMEGA_TIER ? 'var(--t-CAUSAL)' : TIER_HEX[t]; }
 function statusTag(st) { return STATUS[st] ? `<span class="tag st-${st}">${STATUS[st].name}</span>` : ''; }
 function specTag(s) { return `<span class="spec ${s}">${SPECS[s].name}</span>`; }
-function tierTag(t) { return `<span class="tag tier-text${t === 9 ? ' tier-q' : ''}" style="color:${tierColor(t)}">${TIERS[t].id}</span>`; }
+function tierTag(t) { return `<span class="tag tier-text${t === 9 ? ' tier-q' : t === WEAVE_TIER ? ' tier-weave' : ''}" style="color:${tierColor(t)}">${TIERS[t].id}</span>`; }
 
 /* Geometry runs on a card-centered stage, independent of viewport layout. */
 const CINE_HORIZON_IMPACT = .82;
@@ -7447,13 +8166,197 @@ function epsilonCinematic(index) {
   ['#11242c','#96eee4','#d8f7c7']];
 }
 
-function tierCineSVG(scene, draw, celestial = false) {
+const weaveBeat = (motion, art, beat = 0, extra = '') =>
+  `<g class="cine-layer wc-layer wc-${motion}" style="--wc-beat:${beat}${extra ? ';'+extra : ''}">${art}</g>`;
+const weaveCineTrace = (d, color = 'var(--cine-edge)', width = 1.4) =>
+  `<path d="${d}" pathLength="1" stroke="${color}" stroke-width="${width}"/>`;
+const weaveCineHalo = (rx, ry, angle) => `<g transform="rotate(${angle})"><ellipse rx="${rx}" ry="${ry}" stroke="url(#cine-rail)" stroke-width="2.2"/><ellipse rx="${rx-9}" ry="${ry-6}" stroke="var(--cine-foil)" opacity=".47" stroke-dasharray="14 5 1 5"/></g>`;
+
+function weaveBusCinematic() {
+  const socket = `<path d="M-42-166l12-13h60l12 13v42l-13 13h-58l-13-13Z" fill="url(#sky-metal)" stroke-width="2.1"/><path d="M-35-164l9-9h52l9 9m-65 9h60v31h-60Z" opacity=".68"/>
+    <path d="${Array.from({length:9},(_,i)=>`M${-24+i*6} -151v13l3 3v8`).join('')}" stroke="var(--cine-foil)" stroke-width="1.35"/><path d="M-38-120h7m62 0h7" stroke-width="3"/>`;
+  const route = Array.from({length:6}, (_,i) => {
+    const x = -18+i*7.2;
+    return weaveCineTrace(`M${x-55} -246v18l55 45v65l${(17-x).toFixed(1)} 19v35`,i%3===0?'var(--cine-foil)':'var(--cine-edge)',i%3===0?2:.8);
+  }).join('');
+  const arms = [0,1,2,3].map(i => `<g transform="rotate(${45+90*i})">
+    ${weaveBeat('trace',route,i*.08)}${weaveBeat('socket',socket,.13+i*.08)}
+  </g>`).join('');
+  return cineStars(23,9043) + `<path d="M-370-90h88l48 42h57m-200 129h67l65-34h64m362-95h57l48-42h88M178 47h68l64 34h66" opacity=".24" stroke-dasharray="8 4 1 4"/>
+    <path d="M-402 0h182m440 0h182M0-235v50m0 370v50" opacity=".35" stroke-dasharray="1 5"/>`
+    + arms
+    + weaveBeat('bloom', '<path d="M0-83 85 0 0 83-85 0Z" fill="var(--cine-ground)" stroke="var(--cine-foil)" stroke-width="2.8"/><path d="M0-30 46 0 0 30-46 0Z" fill="var(--cine-edge)" fill-opacity=".46" stroke-width="2.1"/>', .62)
+    + weaveBeat('pulse','<path d="M-72-86H72l38 39v94L72 86H-72l-38-39v-94Z" stroke="url(#cine-rail)" stroke-width="3"/>',.94);
+}
+
+function weaveCanopyCinematic() {
+  const gantry = `<path d="M-247-119l36-31h420l38 31-31 19h-432Z" fill="url(#sky-metal)" stroke-width="2.4"/>
+    <path d="M-216-100v164l-15 16-21-9v-176l26-21m442 26V64l15 16 21-9v-176l-26-21" fill="url(#sky-metal)" stroke-width="2.4"/>
+    <path d="M-202-121h403m-432 13v178m463-178v178m-415-190 10-10m340 10 10-10" stroke="var(--cine-foil)" opacity=".68"/>
+    <path d="${Array.from({length:27},(_,i)=>`M${-180+i*13.8} -125l11-11`).join('')}" stroke-width="1.2" opacity=".66"/>`;
+  const spread = Array.from({length:23}, (_,i) => {
+    const x=(i-11)*17, q=(i-11)*2.3;
+    return weaveCineTrace(`M${x} -118C${x+8} -53 ${x-39} -25 ${x-13} 20S${x+45} ${104+q} ${x+26} ${143+q}Q${x+14} ${167+q} ${x+13} ${174+q}`,i%3===0?'var(--cine-edge)':'var(--cine-foil)',i%4===2?2:.92);
+  }).join('');
+  const rows = Array.from({length:9}, (_,i) => {
+    const y=-59+i*21;
+    return weaveCineTrace(`M-219 ${y+11}C-131 ${y-21} -44 ${y+17} 14 ${y}S151 ${y-28} 224 ${y-14}`,i%2?'var(--cine-edge)':'var(--cine-foil)',i===4?3:.95);
+  }).join('');
+  return cineStars(24,9063) + `<path d="M-346-119h70m552 0h70m-699 260h137m427 0h142M0-213v40m0 369v34" stroke-dasharray="2 5 10 5" opacity=".44"/>
+    <path d="M-290-108v241l30 25m550-266v241l-30 25" opacity=".27"/>`
+    + weaveBeat('gantry',gantry,0)
+    + weaveBeat('trace',spread,.21,'--wc-rest:.74')
+    + weaveBeat('weft',rows,.40)
+    + weaveBeat('roller','<path d="M-224-10l14-12h417l18 12v19l-15 10h-421l-13-10Z" fill="url(#sky-metal)" stroke-width="2.1"/><path d="M-215-6h430m-410 10h391" stroke="var(--cine-foil)" stroke-dasharray="12 3 2 3" stroke-width="1.76"/>',.49)
+    + weaveBeat('pulse','<path d="M-272-29Q-122 30 0 0T272 29M-254-20Q-120 31 0 10T254 37" stroke="url(#cine-rail)" stroke-width="2.8"/>',.95);
+}
+
+function weaveZeroCinematic() {
+  const ring = (angle, flip) => `<g transform="rotate(${angle}) scale(1 ${flip})">
+    <path d="M-250 0A250 111 0 0 1 250 0h-22A228 92 0 0 0-228 0Z" fill="url(#sky-metal)" stroke-width="2.1"/>
+    <path d="M-243 0A243 104 0 0 1 243 0M-234 0A234 98 0 0 1 234 0" stroke="var(--cine-foil)" stroke-dasharray="19 5 1 4" opacity=".75"/>
+    <path d="M-138-84l10-17 33-10 19 12-8 14-37 9Zm213-14 20-13 32 9 11 17-17 9-36-10Z" fill="var(--cine-ground)" stroke-width="1.6"/>
+    <path d="M-127-91l40-11m172 0 42 11" stroke="var(--cine-foil)"/>
+  </g>`;
+  const fibers = flip => `<g transform="scale(1 ${flip})">${Array.from({length:13},(_,i)=>{
+    const q = (i-6)*4;
+    return weaveCineTrace(`M-375 ${136+q}C-258 ${149+q} -193 ${69+q*1.2} -91 ${31+q*.55}S35 ${-11+q*.67} 105 ${-49+q*.67} 234 ${-122+q} 375 ${-143+q}`,flip===1?'var(--cine-edge)':'var(--cine-foil)', i%4===1?2.1:.75);
+  }).join('')}</g>`;
+  return cineStars(44,9090) + `<g opacity=".33">${weaveCineHalo(315,166,-31)}<circle r="181" stroke-dasharray="2 6"/><circle r="213" stroke-dasharray="15 3 1 3"/>
+    ${cineSpokes(16,'<path d="M0-224v12m-5-8h10"/>',11.25)}</g>`
+    + weaveBeat('trace',fibers(1),.06,'--wc-rest:.73')
+    + weaveBeat('trace',fibers(-1),.27,'--wc-rest:.64')
+    + weaveBeat('ring',ring(-27,1),.10,'--wc-angle:-36deg;--wc-shift:-88px')
+    + weaveBeat('ring',ring(-27,-1),.17,'--wc-angle:41deg;--wc-shift:88px')
+    + `<g transform="rotate(-15)">${weaveBeat('shuttle',
+      '<path d="M-311 0h622" stroke="url(#cine-rail)" stroke-width="2.6"/><path d="M0-75 16-18 76 0 16 14 0 76-16 14-76 0-16-18Z" fill="url(#sky-metal)" stroke="var(--cine-foil)" stroke-width="2.5"/><path d="M0-69v63L-70 0l59 7L0 68V7L70 0 9-6Z" fill="var(--cine-foil)" stroke="none"/><path d="M-88 0h18m140 0h18M0-97v18m0 158v18" stroke-width="1.5"/>',.71)}</g>`
+    + weaveBeat('pulse',weaveCineHalo(248,118,-27),.99);
+}
+
+function weaveDustCinematic() {
+  const wake = Array.from({length:11}, (_, i) => {
+    const n = (i-5)*4;
+    return weaveCineTrace(`M-402 ${54+n*1.9}C-314 ${70+n} -240 ${10+n*1.4} -163 ${8+n}S-36 ${8+n*.7} 82 ${n*.35}`,i%4===1?'var(--cine-foil)':'var(--cine-edge)',i%4===1?2.3:.83);
+  }).join('');
+  const hull = `<path d="M-110 1l37-17 31-2 27-36 19-8-9 41 49 6L112 0 43 16 6 20l-21 16-32-14-33-5Z" fill="url(#sky-metal)" stroke-width="2.35"/>
+    <path d="M-42-18l27-36 19-8-19 39m-53 25 42-13h61l62 11-83 4-38 13Z" stroke="var(--cine-foil)" stroke-width="1.5"/>
+    <path d="M-53 2l26-5 46 2 70 1-83 5-32 4Z" fill="var(--cine-foil)" stroke="none"/>
+    <path d="M-84-6v14m7-16v16m7-18v17m7-19v19m31 10 7 7m3-7 7 7m3-9 7 6" stroke-width="1.25"/><path d="M113 0h67" stroke="url(#cine-rail)" stroke-width="2.5"/>`;
+  return cineStars(21,9051) + `<g transform="rotate(-28)">
+    <path d="M-405-48h176l61 18h316l81 27h166m-791 80h163l63-22h310l79-22h181" opacity=".32" stroke-dasharray="5 6 17 6"/>
+    <path d="M-238-57v15m44-8v13m348 68v14m41-9v15M-15-61h30M0-68v14m-15 112h30M0 50v14" stroke="var(--cine-foil)" opacity=".54"/>
+    ${weaveBeat('trace',wake,.04,'--wc-rest:.65')}
+    ${weaveBeat('flyby',hull,.12)}
+    ${weaveBeat('pulse','<path d="M-177-19h103l50 19h46l40-19h117M-177 19h103l50-19h46l40 19h117" stroke="url(#cine-rail)" stroke-width="2.8"/>',.94)}
+  </g>`;
+}
+
+function weaveMeridianCinematic() {
+  const arm = `<path d="M0-182c-70 6-106 74-106 179S-65 163 0 182C-48 157-83 88-83-4s30-152 83-166Z" fill="url(#sky-metal)" stroke-width="2.5"/>
+    <path d="M0-177c-66 8-99 77-99 172s35 168 99 181" stroke="var(--cine-foil)" stroke-width="1.7"/>
+    <path d="${Array.from({length:17}, (_,i)=>{const t=(i-8)/9,x=Math.round(-95*Math.sqrt(1-t*t));return `M${x} ${i*18-147}h${i%4===0?12:6}`;}).join('')}" opacity=".64"/>`;
+  const prism = `<path d="M0-123l51 111 7 26-58 106-57-106 7-26Z" fill="url(#sky-metal)" stroke-width="2"/>
+    <path d="M0-123v118l-57 19 57 106V-5l58 19M-50-12 0-5l51-7" stroke="var(--cine-foil)" stroke-width="1.25"/>
+    <path d="M0-88 9-21 30-5 9 9 0 84-9 9-31-5-9-21Z" fill="var(--cine-foil)" stroke="none"/>`;
+  return cineStars(28,9022) + `<ellipse rx="204" ry="166" stroke-dasharray="2 6" opacity=".37"/>
+    <path d="M-375 1h242m266 0h241M-24-194h48m-48 388h48M0-222v444M-195-95h42m306 190h42" opacity=".42" stroke-dasharray="7 4 1 4"/>`
+    + weaveBeat('caliper',arm,.04,'--wc-x:-82px;--wc-angle:-22deg')
+    + `<g transform="scale(-1 1)">${weaveBeat('caliper',arm,.11,'--wc-x:-82px;--wc-angle:-22deg')}</g>`
+    + weaveBeat('prism',prism,.30)
+    + weaveBeat('trace',weaveCineTrace('M-188-3a188 57 0 1 1 376 0 188 57 0 1 1-376 0Z','var(--cine-foil)',2.3)+weaveCineTrace('M-177-3a177 49 0 1 1 354 0 177 49 0 1 1-354 0Z'),.39)
+    + weaveBeat('pulse','<path d="M0-198v396M-121 0h242" stroke="url(#cine-rail)" stroke-width="3"/>',.94);
+}
+
+function weaveParallelCinematic() {
+  const rails = Array.from({length:12}, (_,i) => {
+    const q = 6*(i-5.5);
+    return weaveCineTrace(`M-394 ${104+q}C-261 ${106+q} -203 ${121+q} -109 ${56+q}S56 ${-74+q} 135 ${-64+q} 258 ${-30+q} 393 ${-111+q}`,i%3===0?'var(--cine-foil)':'var(--cine-edge)',i%4===1?2.15:.77);
+  }).join('');
+  const gate = `<path d="M-43 35l9-52 23-22h24l23 22 8 52-14 7-9-44-13-14H-8l-13 14-9 44Z" fill="url(#sky-metal)" stroke-width="2.15"/>
+    <path d="M-35 26l10-41 16-16H9l16 16 10 41m-71 0 7 4m64-4-7 4" stroke="var(--cine-foil)" stroke-width="1.3"/>
+    <path d="M-20 18h-8m8-7h-7m48 7h8m-8-7h7" opacity=".62"/>`;
+  const stations = [[-246,103,-4],[-141,79,-25],[-26,1,-29],[91,-61,-4],[212,-63,11]]
+    .map(([x,y,a],i)=>`<g transform="translate(${x} ${y}) rotate(${a})">${weaveBeat('bridge-gate',gate,.16+i*.115,'--wc-shift:-62px')}</g>`).join('');
+  return cineStars(27,9033) + `<path d="M-358 139v27h65l29-20m546-224 42-32h67m-469 197v42h48m40-285h52l49-23h50" opacity=".33" stroke-dasharray="5 4 1 4"/>
+    <path d="M-360 68Q-191 166-4-16t363-89" opacity=".23" stroke-dasharray="11 7"/>`
+    + weaveBeat('trace',rails,.07,'--wc-rest:.83;--wc-duration:calc(var(--cine-cue) * .87)') + stations
+    + weaveBeat('pulse','<path d="M-235 98Q-117 83-47 21T112-65q64-12 137 3" stroke="url(#cine-rail)" stroke-width="4"/>',.95);
+}
+
+function weaveRelayCinematic() {
+  const dish = `<path d="M-22-88C32-81 77-47 73 7S30 78-22 88c21-30 28-58 28-88s-9-61-28-88Z" fill="url(#sky-metal)" stroke-width="2.1"/>
+    <ellipse cx="-22" rx="36" ry="88" fill="var(--cine-ground)" stroke-width="2.7"/><ellipse cx="-22" rx="29" ry="77" stroke="var(--cine-foil)" stroke-width="1.3"/>
+    <path d="M-22-77c-30 35-30 111 0 154m0-154c28 31 30 116 0 154m-29-77h58m-55-26q26 22 51 0m-51 52q26-22 51 0M-22-76l-64 76 64 76M6 0h-92" stroke="var(--cine-foil)" opacity=".78"/>
+    <path d="M-91-6h14v12h-14Z" fill="url(#sky-metal)" stroke-width="2"/><path d="M29 57l22 14 36 4 18 16H45L15 70Z" fill="url(#sky-metal)" stroke-width="1.5"/>`;
+  const ripple = (flip) => `<g transform="scale(${flip} 1)">${Array.from({length:6},(_,i)=>`<path d="M${-256+i*18} ${-125+i*12}q${-95+i*11} ${78-i*7} 0 ${156-i*14}" stroke="${i%2?'var(--cine-foil)':'var(--cine-edge)'}" stroke-width="${i%3===0?2.45:1.22}" opacity="${.42+i*.065}"/>`).join('')}</g>`;
+  return cineStars(29,9055) + `<path d="M-407-120h73l33 21h66m475 181h77l34 27h55M-386 144h156m419-277h198" opacity=".32" stroke-dasharray="6 4 1 5"/>
+    <g transform="translate(-126 -6) rotate(-29)">${weaveBeat('relay-dish',dish,.02,'--wc-angle:-46deg')}</g>
+    <g transform="translate(139 28) rotate(154) scale(.8)">${weaveBeat('relay-dish',dish,.24,'--wc-angle:51deg')}</g>`
+    + weaveBeat('echo',ripple(1),.18,'--wc-x:116px')
+    + weaveBeat('trace',weaveCineTrace('M-205 38C-139 92-45 74 0 1S98-51 201-15','var(--cine-foil)',2.5)+weaveCineTrace('M-205 49C-139 103-46 85 0 12S98-40 201-4'),.36,'--wc-rest:.66')
+    + weaveBeat('echo',ripple(-1),.71,'--wc-x:-93px')
+    + weaveBeat('pulse','<path d="M-115 37Q-42 61 0 0T115-36" stroke="url(#cine-rail)" stroke-width="3.1"/>',.97);
+}
+
+function weaveAxleCinematic() {
+  const flywheel = (r,w) => {
+    const cuts = Array.from({length:20},(_,i)=>{
+      const a = i*Math.PI/10, c=Math.cos(a), s=Math.sin(a);
+      const pt=k=>`${Math.round(r*.36*c*k)} ${Math.round(r*s*k)}`;
+      return `M${pt(.87)}L${pt(i%5===0?.56:.71)}`;
+    }).join('');
+    return `<path d="M0 ${-r}h${w}a${r*.36} ${r} 0 0 1 0 ${r*2}H0Z" fill="url(#sky-metal)" stroke-width="2.25"/>
+      <path d="${Array.from({length:17},(_,i)=>{const a=(i-8)*Math.PI/18;return `M${Math.round(r*.36*Math.cos(a))} ${Math.round(r*Math.sin(a))}h${w}`;}).join('')}" opacity=".62"/>
+      <path d="M${w*.7} ${-r}a${r*.36} ${r} 0 0 1 0 ${r*2}" stroke="var(--cine-foil)" stroke-width="1.75"/>
+      <ellipse rx="${r*.36}" ry="${r}" fill="var(--cine-ground)" stroke="var(--cine-foil)" stroke-width="2.35"/><ellipse rx="${r*.18}" ry="${r*.49}" fill="url(#sky-metal)" stroke-width="1.65"/>
+      <path d="${cuts}" stroke="var(--cine-foil)" stroke-width="1.55"/>`;
+  };
+  return cineStars(22,9077) + `<g transform="rotate(-29)">
+    <path d="M-382 0h764m-537-123h309m-309 246h309" opacity=".47" stroke-dasharray="12 5 2 5"/>
+    <path d="${Array.from({length:23},(_,i)=>`M${-154+14*i} -122v${i%5===0?12:5}M${-154+14*i} 122v-${i%5===0?12:5}`).join('')}" opacity=".55"/>
+    ${weaveBeat('live-shaft','<path d="M-247-11h474l20 11-20 11h-474l-11-11Z" fill="url(#sky-metal)" stroke-width="2"/><path d="M-250 0h491" stroke="url(#cine-rail)" stroke-width="2"/>',.03)}
+    <g transform="translate(95)">${weaveBeat('bearing',flywheel(72,43),.19,'--wc-x:142px;--wc-shift:-27px')}</g>
+    <g transform="translate(-20)">${weaveBeat('bearing',flywheel(95,53),.33,'--wc-x:0px;--wc-shift:86px')}</g>
+    <g transform="translate(-128)">${weaveBeat('bearing',flywheel(71,40),.46,'--wc-x:-143px;--wc-shift:27px')}</g>
+    ${weaveBeat('live-shaft','<path d="M-212-8h76v16h-76l-13-8Z" fill="url(#sky-metal)" stroke-width="1.7"/><path d="M-209-4h65m-65 8h65" stroke="var(--cine-foil)"/>',.66)}
+    ${weaveBeat('pulse','<path d="M-291 0h583" stroke="url(#cine-rail)" stroke-width="4"/><ellipse rx="180" ry="85" stroke="var(--cine-foil)" stroke-width="1.7"/>',.98)}
+  </g>`;
+}
+
+function weaveCoreCinematic() {
+  const claw = `<path d="M-63-149l20-26h86l20 26-13 38-27 13-11 23h-24l-11-23-27-13Z" fill="url(#sky-metal)" stroke-width="2.55"/>
+    <path d="M-52-149l14-18h76l14 18-10 26-26 14-8 22H-8l-8-22-26-14Z" stroke="var(--cine-foil)" opacity=".76"/>
+    <path d="M0-153 19-140 0-123-19-140Z" fill="var(--cine-edge)" fill-opacity=".54" stroke-width="1.55"/><path d="M-38-147h11m54 0h11m-9 28 12-7m-70 7-12-7" opacity=".81"/>`;
+  const locks = [0,1,2,3].map(i=>`<g transform="rotate(${45+i*90})">${weaveBeat('clamp',claw,.31+i*.075)}</g>`).join('');
+  const chamber = '<path d="M0-83l61 24 23 59-23 59L0 83l-61-24-23-59 23-59Z" fill="var(--cine-ground)" stroke-width="2.15"/><circle r="53" fill="#070a15" stroke="var(--cine-edge)" stroke-width="1.2"/><path d="M25-41C55-3 23 46-24 23-40 15-46-1-45-15c-8 31 10 54 38 58 27 5 55-17 57-43 2-19-9-33-25-41Z" fill="var(--cine-foil)" stroke="none"/>';
+  const streams = cineSpokes(5,Array.from({length:4},(_,i)=>weaveCineTrace(`M${-13+i*8} -203c${104-i*8} 9 ${142-i*10} 94 ${60-i*7} 142`,i%2?'var(--cine-foil)':'var(--cine-edge)',i===1?1.8:.8)).join(''),9);
+  return cineStars(35,9088) + `<circle r="201" opacity=".42" stroke-dasharray="1 7 14 7"/><circle r="184" opacity=".28"/>`
+    + weaveBeat('infall',streams,0)
+    + weaveBeat('core-ring','<circle r="145" stroke="var(--cine-edge)" stroke-width="2.8" stroke-dasharray="80 33 6 33"/><circle r="136" stroke="var(--cine-foil)" stroke-dasharray="3 4"/><circle r="121" opacity=".77" stroke-width="2" stroke-dasharray="30 19 2 12"/>',.17)
+    + locks
+    + weaveBeat('prism',chamber,.56,'--wc-rest:.91')
+    + weaveBeat('pulse','<circle r="151" stroke="var(--cine-edge)" stroke-width="3.2"/><circle r="161" stroke="var(--cine-foil)" stroke-dasharray="16 8 1 8"/>',.97);
+}
+
+const WEAVE_CINE = new Map([
+  ['weave-dust-shuttle', ['weave-dust',.61,weaveDustCinematic,['#35223a','#f3af72','#fff1c9'],'引线就位 · 尘梭起航']],
+  ['weave-star-meridian', ['weave-meridian',.70,weaveMeridianCinematic,['#172b3b','#a0ebda','#ecfff1'],'极轴锁定 · 星经校准']],
+  ['weave-star-parallel', ['weave-parallel',.78,weaveParallelCinematic,['#2d2145','#db9be2','#e0ffed'],'桥架逐段咬合 · 星纬贯通']],
+  ['weave-void-bus', ['weave-bus',.76,weaveBusCinematic,['#15294b','#84beff','#ffe0ad'],'四路同步 · 链路接通']],
+  ['weave-dark-relay', ['weave-relay',.94,weaveRelayCinematic,['#371d2d','#ffa493','#fff0d9'],'回波接收 · 中继发报']],
+  ['weave-sky-loom', ['weave-canopy',1.06,weaveCanopyCinematic,['#14312f','#a3f2c1','#ffe1a7'],'经线落位 · 天幕成织']],
+  ['weave-universal-axle', ['weave-axle',1.14,weaveAxleCinematic,['#342931','#9fe1ed','#f3c58e'],'三轮同轴 · 扭矩同步']],
+  ['weave-abyss-core', ['weave-core',1.29,weaveCoreCinematic,['#251c3d','#d9b3ff','#aef8dc'],'四锁闭合 · 织核稳定']],
+  ['weave-zero-meridian', ['weave-zero',1.44,weaveZeroCinematic,['#291d38','#a2f7dc','#ffe0af'],'隐藏 · 第零坐标闭合']],
+]);
+
+function tierCineSVG(scene, draw, metallic = false) {
   return `<svg class="tier-scene${scene === 'horizon' ? ' bang-scene' : ''}" viewBox="0 0 860 540" aria-hidden="true" focusable="false">
     <defs><linearGradient id="cine-rail" gradientUnits="userSpaceOnUse" x1="-420" x2="420" y1="0" y2="0">
       <stop stop-color="var(--cine-foil)" stop-opacity="0"/><stop offset=".24" stop-color="var(--cine-foil)"/>
       <stop offset=".53" stop-color="var(--cine-edge)"/><stop offset=".8" stop-color="var(--cine-foil)"/>
       <stop offset="1" stop-color="var(--cine-foil)" stop-opacity="0"/>
-    </linearGradient>${celestial ? `<linearGradient id="sky-metal" x2="1" y2="1">
+    </linearGradient>${metallic ? `<linearGradient id="sky-metal" x2="1" y2="1">
       <stop stop-color="var(--cine-edge)" stop-opacity=".29"/><stop offset=".48" stop-color="var(--cine-ground)" stop-opacity=".87"/>
       <stop offset=".69" stop-color="var(--cine-ground)" stop-opacity=".63"/><stop offset="1" stop-color="var(--cine-foil)" stop-opacity=".24"/>
     </linearGradient>` : ''}</defs><g transform="translate(430 270)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${draw()}</g>
@@ -7501,7 +8404,7 @@ let cineOpen = false, cineCloseTimer, cineReturnFocus, cineResult;
 function showCine(r, replayFrom = null, pack = null) {
   const c = $('#cine'), replay = !!replayFrom;
   const bang = isExclamationResult(r);
-  const priority = isHorizonResult(r) && (!cineResult || (r.t === cineResult.t && (r.t === STAR_TIER || r.t === EPSILON_TIER)
+  const priority = isHorizonResult(r) && (!cineResult || (r.t === cineResult.t && (r.t === STAR_TIER || r.t === WEAVE_TIER || r.t === EPSILON_TIER)
     ? compareReveals(r, cineResult) > 0 : r.t >= Number(c.dataset.tier)));
   if ($('#adminCardReveal').open || c.matches('.open[data-replay]') || (!replay && (!S.set.fx || (cineOpen && !priority)))) return;
   const m = modelOrLeak(r.leak ? 'leak' : r.id);
@@ -7515,8 +8418,9 @@ function showCine(r, replayFrom = null, pack = null) {
   const starScene = m.t === STAR_TIER ? STAR_CINE[m.id] : null;
   const ordinalScene = m.epsilonIndex === undefined ? null : epsilonCinematic(m.epsilonIndex);
   const celestial = starScene || ordinalScene;
-  const feature = !!m.relic || omega || !!finale || ordinalHidden || !!celestial;
-  const scene = celestial || (ordinalHidden ? ORDINAL_HIDDEN_CINEMATIC : finale ? finaleCinematic(m,finale,ultra) : m.relic ? relicCinematic(m,ultra) : ultra && !omega ? ULTRA_CINEMATIC : creation ?? (r.leak ? LEAK_CINEMATIC
+  const weave = WEAVE_CINE.get(m.id);
+  const feature = !!m.relic || omega || !!finale || ordinalHidden || !!celestial || !!weave;
+  const scene = weave || celestial || (ordinalHidden ? ORDINAL_HIDDEN_CINEMATIC : finale ? finaleCinematic(m,finale,ultra) : m.relic ? relicCinematic(m,ultra) : ultra && !omega ? ULTRA_CINEMATIC : creation ?? (r.leak ? LEAK_CINEMATIC
     : modern && m.t === UNKNOWN_TIER ? UNKNOWN_CINEMATIC : TIER_CINEMATICS[r.t]));
   const staticScene = !S.set.fx || matchMedia('(prefers-reduced-motion: reduce)').matches;
   clearTimeout(cineCloseTimer);
@@ -7532,15 +8436,16 @@ function showCine(r, replayFrom = null, pack = null) {
   } else delete c.dataset.scene;
   c.toggleAttribute('data-feature', feature);
   c.toggleAttribute('data-celestial', !!celestial);
+  c.toggleAttribute('data-weave-cine', !!weave);
   if (finale) c.dataset.finale = finale.scene; else delete c.dataset.finale;
   c.toggleAttribute('data-finale-ultra', !!finale && ultra);
   if (m.relic) c.dataset.mechanism = scene[4]; else delete c.dataset.mechanism;
   c.toggleAttribute('data-replay',replay);
   c.toggleAttribute('data-static', staticScene);
   $('#cineKicker').textContent = '';
-  $('#cineCard').innerHTML = (scene ? tierCineSVG(scene[0], scene[2], !!celestial) : '') + cardHTML(m, r.v, { count: r.n, isNew: !replay && r.isNew });
+  $('#cineCard').innerHTML = (scene ? tierCineSVG(scene[0], scene[2], !!(celestial || weave)) : '') + cardHTML(m, r.v, { count: r.n, isNew: !replay && r.isNew });
   const title = (r.v && !r.leak ? VARIANTS[r.v].name + '版 ' : '') + m.n;
-  const sub = ordinalHidden ? `${LABS[m.lab].name} · ${m.c}\n可计算序数的边界` : r.leak ? '它会复制你最强那张卡的产出'
+  const sub = weave ? `天渊织界集群\n${weave[4]}` : ordinalHidden ? `${LABS[m.lab].name} · ${m.c}\n可计算序数的边界` : r.leak ? '它会复制你最强那张卡的产出'
     : celestial ? `${LABS[m.lab].name} · ${m === POLARIS_HIDDEN ? `${HIDDEN_CARD_LABEL} · ${m.c}` : starScene ? m.c : m.epsilonIndex === 0 ? '初始序数' : `第 ${m.epsilonIndex} 阶`}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
     : m.relic ? `事件视界 · ${m.c}\n基础产出 ${fmt(m.base)} Token/s · 持有产出 ×2`
     : finale || omega ? `事件视界 · ${m.c}\n基础产出 ${fmt(modelBase(m))} Token/s${ultra ? ` · 变体倍率 ×${VARIANTS[r.v].mul}` : ''}`
@@ -7722,12 +8627,14 @@ function isExclamationResult(r) { return !r.leak && TIERS[r.t]?.id === '!'; }
 function isHorizonResult(r) { return !r.leak && r.t >= EXCLAMATION_TIER; }
 function resultScore(r) { return isHorizonResult(r) ? 2e9 + r.t * VARIANTS.length + r.v : r.leak ? 1e9 : r.t * 10 + r.v * 3 + (r.isNew ? 1 : 0); }
 const STAR_REVEAL_RANK = new Map(PACKS.find(p => p.hiddenModel === POLARIS_HIDDEN)?.sequence.map(([id],i) => [id,i]) ?? []);
+const WEAVE_REVEAL_RANK = new Map(PACKS.find(p => p.hiddenModel === WEAVE_HIDDEN)?.sequence.map(([id],i) => [id,i]) ?? []);
 function compareReveals(a, b) {
-  if (!a.leak && !b.leak && a.t === b.t && (a.t === STAR_TIER || a.t === EPSILON_TIER)) {
+  if (!a.leak && !b.leak && a.t === b.t && (a.t === STAR_TIER || a.t === WEAVE_TIER || a.t === EPSILON_TIER)) {
     if (a.id !== b.id) {
       const hidden = Number(isHiddenCard(a.id)) - Number(isHiddenCard(b.id));
       if (hidden) return hidden;
-      const rank = a.t === STAR_TIER ? id => STAR_REVEAL_RANK.get(id) ?? -1 : id => epsilonIndexFromId(id) ?? -1;
+      const rank = a.t === STAR_TIER ? id => STAR_REVEAL_RANK.get(id) ?? -1
+        : a.t === WEAVE_TIER ? id => WEAVE_REVEAL_RANK.get(id) ?? -1 : id => epsilonIndexFromId(id) ?? -1;
       const delta = rank(a.id) - rank(b.id);
       if (delta) return delta;
     }
@@ -7987,7 +8894,7 @@ function renderPull() {
   if (p.special) rates.unshift([p.special.t, p.special.chance]);
   if (p.rare) rates.unshift(...groupedRareRates(p.rare).reverse());
   $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.ordinal || p.unknownRates ? '？？？' : displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr))}</span></div>`).join('');
-  if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:8px">有隐藏卡</div>');
+  if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px">${p.sequenceTier ? `隐藏卡：${esc(p.hiddenModel.n)} · ${fmtProb(p.hiddenChance)}` : '有隐藏卡'}</div>`);
   const vp = variantProbs();
   const pn = pityN(p), pc = pityProgress(p, pn);
   $('#pity').innerHTML = `${pn ? `<div class="pity-top"><span>距保底 <b>${TIERS[p.pt].id}</b> 还有 <b class="num">${fmt(pn - pc)}</b> 抽</span><span class="num">${fmt(pc)}/${fmt(pn)}</span></div>
@@ -8499,7 +9406,7 @@ function renderTierRules() {
   el.dataset.done = '1';
   el.innerHTML = `<div class="panel-h"><h3>定级规则</h3><span class="side">游戏内的主观评分，各项 1–10 分</span></div>
     <p class="note" style="margin:0 0 10px;max-width:72ch">稀有度看三项总分：<b>能力</b>是放在今天看的水平，<b>影响力</b>是对行业和大众的冲击，<b>调用量</b>是巅峰时期的使用规模。所以 ChatGPT、DeepSeek-R1 这样的老模型也能进 LR。点开任意一张卡可以看到它的三项分数。</p>
-    <div class="tier-rules">${TIERS.map((T, t) => `<div class="tr">${tierTag(t)}<span>${T.name}</span><span class="rg num">${t < 6 ? tierRange(t) : t === 6 ? '未公开发布' : t === 7 ? '虚构未来' : t === 8 ? '远未来设想' : '无法定级'}</span><span class="ct num">${t === EPSILON_TIER ? '∞' : MODELS_BY_TIER[t].length} 款</span></div>`).join('')}</div>`;
+    <div class="tier-rules">${TIERS.map((T, t) => `<div class="tr">${tierTag(t)}<span>${T.name}</span><span class="rg num">${t < 6 ? tierRange(t) : t === 6 ? '未公开发布' : t === 7 ? '虚构未来' : t === 8 ? '远未来设想' : t === WEAVE_TIER ? '天渊织界' : '无法定级'}</span><span class="ct num">${t === EPSILON_TIER ? '∞' : MODELS_BY_TIER[t].length} 款</span></div>`).join('')}</div>`;
 }
 function renderSeries() {
   const si = seriesInfo(), boost = seriesBoost();
