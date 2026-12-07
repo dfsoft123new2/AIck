@@ -3461,6 +3461,8 @@ const HOTSPOT_FREQUENCY_MULTIPLIERS = [1,1.5,2,2.5];
 const hotspotFrequencyMul = level => HOTSPOT_FREQUENCY_MULTIPLIERS[level] ?? 1;
 const ONLINE_GPU_COSTS = [15_000,50_000,100_000,180_000];
 const onlineGpuMul = level => 1 + 0.5 * level;
+const HIDDEN_GPU_BONUS = [0.5,1,1.5];
+const hiddenGpuBonus = level => HIDDEN_GPU_BONUS[level] ?? HIDDEN_GPU_BONUS[0];
 const TECH = [
   { key: 'luck', name: '量子采样', desc: '非标准变体概率提高 25%。', max: 10, cost: lv => 3 + 2 * lv, eff: lv => `变体概率 ×${(1 + 0.25 * lv).toFixed(2)}` },
   { key: 'offline', name: '离线推理', desc: '离线收益比例 +10%。', max: 8, cost: lv => 2 + lv, eff: lv => `离线收益 ${20 + 10 * lv}%` },
@@ -3477,11 +3479,12 @@ const TECH = [
   { key: 'distill', name: '知识蒸馏', desc: '微调费用 −8%。', max: 5, cost: lv => 2 + 2 * lv, eff: lv => `微调费用 −${8 * lv}%` },
   { key: 'redteam', name: '红队演练', desc: '评测战力 ×1.25。', max: 8, cost: lv => 3 + 2 * lv, eff: lv => `战力 ×${fmtMul(Math.pow(1.25, lv))}` },
   { key: 'compound', name: '算力复利', desc: '全局产出 ×1.5，可以无限升级。', max: null, cost: lv => Math.ceil(10 * Math.pow(1.7, lv)), eff: lv => `产出 ×${fmtMul(Math.pow(1.5, lv))}` },
-  { key: 'doubleDraw', name: '双核推理', desc: '提高每批独立抽数，Token 费用同比增加。', max: 4, cost: lv => 6000 * (lv >= 3 ? 2.5 : 1), eff: lv => `每批抽数 ×${1 + lv}` },
-  { key: 'doubleCopies', name: '镜像复制', desc: '增加每次命中的卡片份数，不增加抽数或保底进度。', max: 4, cost: lv => 8000 * (lv >= 3 ? 2.5 : 1), eff: lv => `卡片份数 ×${1 + lv}` },
-  { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 4, cost: lv => 10000 * (lv >= 3 ? 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
-  { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 4, cost: lv => 12000 * (lv >= 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
-  { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 4, cost: lv => 20000 * (lv >= 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
+  { key: 'doubleDraw', name: '双核推理', desc: '提高每批独立抽数，Token 费用同比增加。', max: 7, cost: lv => 6000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `每批抽数 ×${1 + lv}` },
+  { key: 'doubleCopies', name: '镜像复制', desc: '增加每次命中的卡片份数，不增加抽数或保底进度。', max: 7, cost: lv => 8000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `卡片份数 ×${1 + lv}` },
+  { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 7, cost: lv => 10000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
+  { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 7, cost: lv => 12000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
+  { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 7, cost: lv => 20000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
+  { key: 'hiddenGpu', name: '隐秘算力', desc: '提高每种已持有隐藏卡提供的在线 GPU 基础产出。', max: 2, cost: lv => lv === 0 ? 100000 : 300000, eff: lv => `每种隐藏卡 +${hiddenGpuBonus(lv)} GPU／分钟` },
   { key: 'hotspotFrequency', name: '热点追踪', desc: '热点出现间隔缩短，下一次排期按新频率重新计算。', max: HOTSPOT_FREQUENCY_COSTS.length, cost: lv => HOTSPOT_FREQUENCY_COSTS[lv], eff: lv => lv ? `热点出现频率 ×${hotspotFrequencyMul(lv)}` : '未解锁' },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
   { key: 'onlineGpu', name: '算力常驻', desc: '每级在线 GPU 基础产出倍率 +0.5。', max: ONLINE_GPU_COSTS.length, cost: lv => ONLINE_GPU_COSTS[lv], eff: lv => `在线 GPU 基础产出 ×${onlineGpuMul(lv)}` },
@@ -3906,7 +3909,7 @@ const LEGACY_PULL_MUTES = ['newCard', 'rareCard', 'autoBench'];
 const DEFAULT_UP_LAB = 'anthropic';
 const UP_SWITCH_COOLDOWN = 10 * 60_000;
 const DOUBLE_TECH_KEYS = ['doubleDraw', 'doubleCopies', 'doubleOdds', 'doubleSpeed', 'doubleNews'];
-const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'onlineGpu', 'tokenSurge', 'omniResearch', 'doublePower', 'autoNews', 'officialRush', 'hotspotFrequency']
+const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'hiddenGpu', 'onlineGpu', 'tokenSurge', 'omniResearch', 'doublePower', 'autoNews', 'officialRush', 'hotspotFrequency']
   .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)]));
 function normalizeCardSkin(skin) { return skin === 'classic' ? 'classic' : 'modern'; }
 function validPacketDebitCost(kind, cost) {
@@ -4574,6 +4577,7 @@ function buyTech(key) {
   if (S.gpu < c) return;
   S.gpu -= c; S.tech[key]++;
   if (key === 'hotspotFrequency') scheduleNews();
+  if (key === 'hiddenGpu') markDirty('world');
   if (key === 'omniResearch') resetAutoPull();
   invalidate();
   playTick();
@@ -4581,7 +4585,7 @@ function buyTech(key) {
   markDirty('research', 'pull', 'bench', 'hud');
   if (key === 'omniResearch' || key === 'tokenSurge') markDirty('models');
   if (key === 'doublePower' || key === 'omniResearch' || key === 'tokenSurge') cloudBump(false);
-  if (['autoNews','officialRush','hotspotFrequency','onlineGpu','tokenSurge','omniResearch'].includes(key)) saveLocal();
+  if (['autoNews','officialRush','hotspotFrequency','onlineGpu','hiddenGpu','tokenSurge','omniResearch'].includes(key)) saveLocal();
 }
 const researchBulk = gpu => gpu
   ? {items:TECH, key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
@@ -4624,6 +4628,7 @@ function openResearchBulk(gpu) {
     for (const {item,to} of quote.changes) levels[item.key] = to;
     if (gpu) invalidate();
     if (gpu && quote.changes.some(({item}) => item.key === 'hotspotFrequency')) scheduleNews();
+    if (gpu && quote.changes.some(({item}) => item.key === 'hiddenGpu')) markDirty('world');
     if (gpu && quote.changes.some(({item}) => ['doublePower','omniResearch','tokenSurge'].includes(item.key))) cloudBump(false);
     if (gpu && quote.changes.some(({item}) => item.key === 'omniResearch' || item.key === 'tokenSurge')) markDirty('models');
     resetAutoPull(); playTick();
@@ -5233,7 +5238,8 @@ function cloudSaveSnapshot(state, stamp = Date.now()) {
     while (length && counts[length-1] === 0) length--;
     cards[id] = counts.slice(0,length);
   }
-  const gpuResearchSchema = state.tech.onlineGpu >= 2 || state.tech.tokenSurge || state.tech.omniResearch ? 3 :
+  const expandedGpuResearch = state.tech.hiddenGpu > 0 || DOUBLE_TECH_KEYS.some(key => state.tech[key] > 4);
+  const gpuResearchSchema = expandedGpuResearch ? 4 : state.tech.onlineGpu >= 2 || state.tech.tokenSurge || state.tech.omniResearch ? 3 :
     state.tech.hotspotFrequency >= 2 ? 2 : state.tech.onlineGpu === 1 || state.tech.hotspotFrequency === 1 ||
     Object.entries(EXTRA_GPU_TECH_CAPS).some(([key,max]) => state.tech[key] === max) ? 1 : 0;
   return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,finaleSchema:1,...(gpuResearchSchema ? {gpuResearchSchema} : {})});
@@ -11112,7 +11118,7 @@ function onlineGpuBase(tps, hidden) {
   let tier = tps >= 10 ? Math.min(300, Math.floor(Math.log10(tps))) : 0;
   if (tier > 0 && tps < Number(`1e${tier}`)) tier--;
   else if (tier < 300 && tps >= Number(`1e${tier + 1}`)) tier++;
-  return (1 + tier / 10 + hidden * 0.5) * onlineGpuMul(S.tech.onlineGpu);
+  return (1 + tier / 10 + hidden * hiddenGpuBonus(S.tech.hiddenGpu)) * onlineGpuMul(S.tech.onlineGpu);
 }
 
 function onlineGpuEvent() {
@@ -11198,7 +11204,7 @@ function renderOnlineGPU() {
   const bonus = event && worldEventClock() < event.until ? event.effects.gpu ?? 1 : 1;
   const rate = onlineGpuBase(lastYield,hidden) * bonus;
   const formatRate = n => n.toLocaleString('zh-CN',{maximumFractionDigits:4});
-  const hiddenText = hidden ? `（隐藏持有 +${formatRate(hidden * 0.5)} 基础）` : '';
+  const hiddenText = hidden ? `（隐藏持有 +${formatRate(hidden * hiddenGpuBonus(S.tech.hiddenGpu))} 基础）` : '';
   const eventText = bonus > 1 ? ` · 活动 ×${formatRate(bonus)}` : '';
   const time = accountPaused() || moderation.level === 2 ? '已暂停' : `${Math.floor(S.localGpuMs / 1000)}／60 秒`;
   textIfChanged(line,`在线奖励（本地）：${formatRate(rate)} GPU／分钟${hiddenText} · ${time}${eventText}`);
