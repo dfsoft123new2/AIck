@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-D0Tv6svnYZ562zlz1WR6HeYrqpwwS1QYEO8Dkigv2c8='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3424,7 +3425,7 @@ const PACKS = [
       [OMEGA_TIER,1/500000000,'omega-limit-tower']], hiddenChance:1/5000000000, hiddenModel:FINALE_HIDDEN },
   ...(ORDINAL_ENGINE_ENABLED ? [
     { id: 16, name: LABS.ordinal.name, cost: 5e65, r: [[EPSILON_TIER,1]], hiddenChance:1e-10, hiddenModel:ORDINAL_HIDDEN, ordinal:true },
-    { id: 17, name: LABS.dipper.name, hw: '北斗九星', cost: 1e82, gpuDiscount: 0.5, r: [[STAR_TIER,1]],
+    { id: 17, name: LABS.dipper.name, hw: '北斗九星', cost: 5e81, r: [[STAR_TIER,1]],
       hiddenChance: 1/20000000000, hiddenModel: POLARIS_HIDDEN,
       unknownRates: true,
       sequence: [
@@ -3433,7 +3434,7 @@ const PACKS = [
         ['star-tianji', 0.0000001], ['star-tianxuan', 0.00000001], ['star-tianshu', 0.000000001]
       ]
     },
-    { id: 18, name: LABS.weave.name, hw: '天渊织界', cost: 1e102, gpuDiscount: 0.5, r: [[WEAVE_TIER,1]],
+    { id: 18, name: LABS.weave.name, cost: 5e101, r: [[WEAVE_TIER,1]],
       hiddenChance: 1/50000000000, hiddenModel: WEAVE_HIDDEN, unknownRates: true, sequenceTier: WEAVE_TIER,
       sequence: [
         ['weave-dust-shuttle', 1 - (0.02 + 0.001 + 1/50000 + 1/400000 + 1/6000000 + 1/100000000 + 1/2000000000)], ['weave-star-meridian', 0.02],
@@ -3479,11 +3480,11 @@ const TECH = [
   { key: 'distill', name: '知识蒸馏', desc: '微调费用 −8%。', max: 5, cost: lv => 2 + 2 * lv, eff: lv => `微调费用 −${8 * lv}%` },
   { key: 'redteam', name: '红队演练', desc: '评测战力 ×1.25。', max: 8, cost: lv => 3 + 2 * lv, eff: lv => `战力 ×${fmtMul(Math.pow(1.25, lv))}` },
   { key: 'compound', name: '算力复利', desc: '全局产出 ×1.5，可以无限升级。', max: null, cost: lv => Math.ceil(10 * Math.pow(1.7, lv)), eff: lv => `产出 ×${fmtMul(Math.pow(1.5, lv))}` },
-  { key: 'doubleDraw', name: '双核推理', desc: '提高每批独立抽数，Token 费用同比增加。', max: 7, cost: lv => 6000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `每批抽数 ×${1 + lv}` },
-  { key: 'doubleCopies', name: '镜像复制', desc: '增加每次命中的卡片份数，不增加抽数或保底进度。', max: 7, cost: lv => 8000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `卡片份数 ×${1 + lv}` },
-  { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 7, cost: lv => 10000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
-  { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 7, cost: lv => 12000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
-  { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，折后价按倍率再降低。频率和时长不变。', max: 7, cost: lv => 20000 * (lv >= 4 ? (lv - 2) * 2.5 : lv === 3 ? 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
+  { key: 'doubleDraw', name: '双核推理', desc: '提高每批独立抽数，Token 费用同比增加。', max: 9, cost: lv => 6000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `每批抽数 ×${1 + lv}` },
+  { key: 'doubleCopies', name: '镜像复制', desc: '增加每次命中的卡片份数，不增加抽数或保底进度。', max: 9, cost: lv => 8000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `卡片份数 ×${1 + lv}` },
+  { key: 'doubleOdds', name: '超频采样', desc: '提高变体与权重泄露概率，不改变卡池的固定稀有概率。', max: 9, cost: lv => 10000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `稀有变体与泄露概率 ×${1 + lv}` },
+  { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 9, cost: lv => 12000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
+  { key: 'doubleNews', name: '热点增幅', desc: '提高热点的数值效果，不影响频率和时长。', max: 9, cost: lv => 20000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `热点强度 ×${1 + lv}` },
   { key: 'hiddenGpu', name: '隐秘算力', desc: '提高每种已持有隐藏卡提供的在线 GPU 基础产出。', max: 2, cost: lv => lv === 0 ? 100000 : 300000, eff: lv => `每种隐藏卡 +${hiddenGpuBonus(lv)} GPU／分钟` },
   { key: 'hotspotFrequency', name: '热点追踪', desc: '热点出现间隔缩短，下一次排期按新频率重新计算。', max: HOTSPOT_FREQUENCY_COSTS.length, cost: lv => HOTSPOT_FREQUENCY_COSTS[lv], eff: lv => lv ? `热点出现频率 ×${hotspotFrequencyMul(lv)}` : '未解锁' },
   { key: 'autoNews', name: '自动热点', desc: '游戏运行时自动领取热点，不补领离线热点。', max: 1, cost: () => 5000, eff: lv => lv ? '自动领取已启用' : '未解锁' },
@@ -4170,7 +4171,7 @@ function multi(event = activeGameplayEvent()) {
 function cloneN(event = activeGameplayEvent()) { return (1 + S.up.clone) * techDouble('doubleCopies') * (1 + 0.1*(S.up.tokenCopies || 0)) * eventMultiplier('copies',event); }
 function basePullInterval(lv = S.up.speed) { return Math.max(0.05, Math.pow(0.95, lv)) / techDouble('doubleSpeed'); }
 function interval() { return basePullInterval() / (1 + 0.1*(S.up.tokenSpeed || 0)) / buffMul('rush'); }
-function packCost(p,event = activeGameplayEvent()) { return p.cost * (1 - (p.gpuDiscount ?? 0)) * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event); }
+function packCost(p,event = activeGameplayEvent()) { return p.cost * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event); }
 function pullCost(p,event = activeGameplayEvent()) { return packCost(p,event) * multi(event); }
 function pityN(p) { return p.pn ? Math.max(10, Math.round(p.pn * (1 - 0.1 * S.tech.pity))) : 0; }
 function pityProgress(p, goal = pityN(p)) { return Math.min(goal, S.pity[p.id] || 0); }
@@ -5238,8 +5239,7 @@ function cloudSaveSnapshot(state, stamp = Date.now()) {
     while (length && counts[length-1] === 0) length--;
     cards[id] = counts.slice(0,length);
   }
-  const expandedGpuResearch = state.tech.hiddenGpu > 0 || DOUBLE_TECH_KEYS.some(key => state.tech[key] > 4);
-  const gpuResearchSchema = expandedGpuResearch ? 4 : state.tech.onlineGpu >= 2 || state.tech.tokenSurge || state.tech.omniResearch ? 3 :
+  const gpuResearchSchema = state.tech.onlineGpu >= 2 || state.tech.tokenSurge || state.tech.omniResearch ? 3 :
     state.tech.hotspotFrequency >= 2 ? 2 : state.tech.onlineGpu === 1 || state.tech.hotspotFrequency === 1 ||
     Object.entries(EXTRA_GPU_TECH_CAPS).some(([key,max]) => state.tech[key] === max) ? 1 : 0;
   return structuredClone({...state,cards,lastSave:stamp,variantSchema:VARIANTS.length,horizonSchema:1,finaleSchema:1,...(gpuResearchSchema ? {gpuResearchSchema} : {})});
