@@ -8894,7 +8894,7 @@ function renderPull() {
   if (p.special) rates.unshift([p.special.t, p.special.chance]);
   if (p.rare) rates.unshift(...groupedRareRates(p.rare).reverse());
   $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.ordinal || p.unknownRates ? '？？？' : displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr))}</span></div>`).join('');
-  if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px">${p.sequenceTier ? `隐藏卡：${esc(p.hiddenModel.n)} · ${fmtProb(p.hiddenChance)}` : '有隐藏卡'}</div>`);
+  if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:8px">有隐藏卡</div>');
   const vp = variantProbs();
   const pn = pityN(p), pc = pityProgress(p, pn);
   $('#pity').innerHTML = `${pn ? `<div class="pity-top"><span>距保底 <b>${TIERS[p.pt].id}</b> 还有 <b class="num">${fmt(pn - pc)}</b> 抽</span><span class="num">${fmt(pc)}/${fmt(pn)}</span></div>
