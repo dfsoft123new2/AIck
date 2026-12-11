@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-XbI+Oj7pN8pc1hM9bkh81ZLV1S4aj/pmfI8VaZJ0Tu8='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-0qjXzEZaW3gLdonsEKw/moqFAZiGMdZ2PkKWswbekRs='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2748,6 +2748,8 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
 'use strict';
 const SELF_HOST_TEST = false;
 const DEV_BUILD = false;
+const OFFLINE_RELEASE_EDITION = "standard";
+const OFFLINE_ENDGAME_GPU = false;
 const LOCAL_SAVE_SOURCE_URL = "";
 const WORLD_CONFIG = null;
 const pullTest = Object.freeze({ speed: () => 1, count: () => null, mount() {}, reset() {}, refresh() {} });
@@ -3545,9 +3547,9 @@ const PACKS = [
 ].map((p,i) => i < HORIZON_RELICS.length ? {...p,hiddenModel:HORIZON_RELICS[i],hiddenChance:1/HORIZON_RELICS[i].odds} : p);
 
 const UPGRADES = [
-  { key: 'multi', name: '并行推理', desc: '每级增加基础抽数，费用同比增加。', base: 1e8, g: 20, max: 99, eff: lv => `每批 ${(lv + 1) * techDouble('doubleDraw') * omniResearchMul()} 抽` },
+  { key: 'multi', name: '并行推理', desc: '每级增加基础抽数，费用同比增加。', base: 1e8, g: 20, max: 99, eff: lv => `每批 ${(lv + 1) * techDouble('doubleDraw') * omniResearchMul() * clusterOverdriveMul()} 抽` },
   { key: 'speed', name: '推理加速', desc: '自动抽卡间隔 ×0.95。', base: 1e6, g: 12, max: 60, eff: lv => `间隔 ${basePullInterval(lv).toFixed(3)}s` },
-  { key: 'clone', name: '数据增强', desc: '每级增加 1 张基础卡片份数。', base: 1e12, g: 100, max: null, eff: lv => `每张 ×${(lv + 1) * techDouble('doubleCopies')}` },
+  { key: 'clone', name: '数据增强', desc: '每级增加 1 张基础卡片份数。', base: 1e12, g: 100, max: null, eff: lv => `每张 ×${(lv + 1) * techDouble('doubleCopies') * clusterOverdriveMul()}` },
   { key: 'price', name: 'API 商业化', desc: '全局产出 ×1.2。', base: 1e9, g: 20, max: null, eff: lv => `产出 ×${fmtMul(Math.pow(1.2, lv))}` },
   { key: 'tokenBatch', name: '并发扩容', desc: '每级每批抽卡数量倍率 +0.1。', base: 1e60, g: 1e4, max: null, eff: lv => `抽数倍率 ×${(1 + 0.1 * lv).toFixed(1)}` },
   { key: 'tokenSpeed', name: '高速调度', desc: '每级自动抽卡速度倍率 +0.1。', base: 1e60, g: 1e4, max: null, eff: lv => `自动速度 ×${(1 + 0.1 * lv).toFixed(1)}` },
@@ -3562,6 +3564,10 @@ const ONLINE_GPU_COSTS = [15_000,50_000,100_000,180_000];
 const onlineGpuMul = level => 1 + 0.5 * level;
 const HIDDEN_GPU_BONUS = [0.5,1,1.5];
 const hiddenGpuBonus = level => HIDDEN_GPU_BONUS[level] ?? HIDDEN_GPU_BONUS[0];
+const OFFLINE_GPU_RESEARCH = typeof OFFLINE_ENDGAME_GPU !== 'undefined' && OFFLINE_ENDGAME_GPU ? [
+  { key: 'singularityCompute', name: '奇点算力', desc: '全局 Token 产出（含离线收益）与评测战力各 ×10,000。', max: 1, cost: () => 1_000_000, eff: lv => lv ? 'Token 与战力 ×10,000' : '未解锁' },
+  { key: 'clusterOverdrive', name: '集群超驱', desc: '每批抽数、热点强度、每抽卡片份数各 ×10；领取后的热点效果时长 ×3。', max: 1, cost: () => 2_000_000, eff: lv => lv ? '抽数、强度、份数 ×10；热点时长 ×3' : '未解锁' },
+] : [];
 const TECH = [
   { key: 'luck', name: '量子采样', desc: '非标准变体概率提高 25%。', max: 10, cost: lv => 3 + 2 * lv, eff: lv => `变体概率 ×${(1 + 0.25 * lv).toFixed(2)}` },
   { key: 'offline', name: '离线推理', desc: '离线收益比例 +10%。', max: 8, cost: lv => 2 + lv, eff: lv => `离线收益 ${20 + 10 * lv}%` },
@@ -3590,7 +3596,8 @@ const TECH = [
   { key: 'tokenSurge', name: '百倍推理', desc: '全局 Token 产出 ×100，含离线收益。', max: 1, cost: () => 80_000, eff: lv => `Token 产出 ×${lv ? 100 : 1}` },
   { key: 'omniResearch', name: '全方位升级', desc: '每批抽数、游戏内热点强度、Token 产出和评测战力各 ×2。单抽价格不变。', max: 1, cost: () => 250000, eff: lv => lv ? '四项倍率 ×2' : '未解锁' },
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力 ×10，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${Math.pow(10, lv)}` },
-  { key: 'officialRush', name: '连点超频', desc: '官方连点也享受自动抽卡速度热点。', max: 1, cost: () => 30000, eff: lv => lv ? '热点加速已启用' : '未解锁' }
+  { key: 'officialRush', name: '连点超频', desc: '官方连点也享受自动抽卡速度热点。', max: 1, cost: () => 30000, eff: lv => lv ? '热点加速已启用' : '未解锁' },
+  ...OFFLINE_GPU_RESEARCH,
 ];
 
 const BENCHES = [
@@ -4004,8 +4011,11 @@ function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
 
 /* =================== STATE =================== */
+const offlineReleaseEdition = typeof OFFLINE_RELEASE_EDITION === 'undefined' ? null : OFFLINE_RELEASE_EDITION;
+const localBulkAuto = !!offlineReleaseEdition || (typeof DEV_BUILD !== 'undefined' && DEV_BUILD);
 const SAVE_KEY = typeof SELF_HOST_TEST !== 'undefined' && SELF_HOST_TEST ? 'frontier-pull-self-host-test-v1' :
-  typeof DEV_BUILD !== 'undefined' && DEV_BUILD ? 'frontier-pull-dev-v1' : 'frontier-pull-save-v1';
+  typeof DEV_BUILD !== 'undefined' && DEV_BUILD ? 'frontier-pull-dev-v1' :
+  offlineReleaseEdition === 'extra' ? 'frontier-pull-extra-save-v1' : 'frontier-pull-save-v1';
 // Decide the starter from the evaluated rarity, not the historical grouping in the list.
 const STARTER = MODELS_BY_TIER[0].find(m => m.id === 'eliza') || MODELS_BY_TIER[0][0];
 function randomLabName() { return '实验室-' + Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase().padStart(4, '0'); }
@@ -4016,7 +4026,8 @@ const DEFAULT_UP_LAB = 'anthropic';
 const UP_SWITCH_COOLDOWN = 10 * 60_000;
 const DOUBLE_TECH_KEYS = ['doubleDraw', 'doubleCopies', 'doubleOdds', 'doubleSpeed', 'doubleNews'];
 const EXTRA_GPU_TECH_CAPS = Object.fromEntries([...DOUBLE_TECH_KEYS, 'hiddenGpu', 'onlineGpu', 'tokenSurge', 'omniResearch', 'doublePower', 'autoNews', 'officialRush', 'hotspotFrequency']
-  .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)]));
+  .map(key => [key, TECH.find(t => t.key === key)?.max ?? (DOUBLE_TECH_KEYS.includes(key) ? 4 : 1)])
+  .concat(TECH.filter(t => t.key === 'singularityCompute' || t.key === 'clusterOverdrive').map(t => [t.key,t.max])));
 function normalizeCardSkin(skin) { return skin === 'classic' ? 'classic' : 'modern'; }
 function validPacketDebitCost(kind, cost) {
   return ['gpu','tokens'].includes(kind) && Number.isFinite(cost) && (cost>0 || (kind==='tokens' && cost===0));
@@ -4257,7 +4268,7 @@ function buffMul(type, lab) {
   return m;
 }
 function eventDurationMul() { return (5 + S.tech.eventDuration) / 5; }
-function buffSeconds(base, event = false) { return base * (1 + 0.2 * S.tech.news) * (event ? eventDurationMul() : 1); }
+function buffSeconds(base, event = false) { return base * (1 + 0.2 * S.tech.news) * (event ? eventDurationMul() * (S.tech.clusterOverdrive ? 3 : 1) : 1); }
 function addBuff(b) {
   const dur = buffSeconds(b.dur || 30, b.event);
   buffs.push({ type: b.type, mul: b.mul, lab: b.lab || null, label: b.label, until: Date.now() + dur * 1000 });
@@ -4266,14 +4277,16 @@ function addBuff(b) {
 }
 function techDouble(key) { return 1 + S.tech[key]; }
 function omniResearchMul() { return S.tech.omniResearch ? 2 : 1; }
-function gpuTokenMul() { return (S.tech.tokenSurge ? 100 : 1) * omniResearchMul(); }
+function singularityComputeMul() { return S.tech.singularityCompute ? 10_000 : 1; }
+function clusterOverdriveMul() { return S.tech.clusterOverdrive ? 10 : 1; }
+function gpuTokenMul() { return (S.tech.tokenSurge ? 100 : 1) * omniResearchMul() * singularityComputeMul(); }
 function multi(event = activeGameplayEvent()) {
   const testCount = pullTest.count();
   if (testCount != null) return testCount;
   const size = event?.effects.batch ?? Math.max(1, Math.floor((1 + S.up.multi) * techDouble('doubleDraw') * (1 + 0.1 * (S.up.tokenBatch || 0)) * eventMultiplier('count',event)));
-  return size * omniResearchMul();
+  return size * omniResearchMul() * clusterOverdriveMul();
 }
-function cloneN(event = activeGameplayEvent()) { return (1 + S.up.clone) * techDouble('doubleCopies') * (1 + 0.1*(S.up.tokenCopies || 0)) * eventMultiplier('copies',event); }
+function cloneN(event = activeGameplayEvent()) { return (1 + S.up.clone) * techDouble('doubleCopies') * (1 + 0.1*(S.up.tokenCopies || 0)) * eventMultiplier('copies',event) * clusterOverdriveMul(); }
 function basePullInterval(lv = S.up.speed) { return Math.max(0.05, Math.pow(0.95, lv)) / techDouble('doubleSpeed'); }
 function interval() { return basePullInterval() / (1 + 0.1*(S.up.tokenSpeed || 0)) / buffMul('rush'); }
 function packCost(p,event = activeGameplayEvent()) { return p.cost * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event); }
@@ -4445,7 +4458,8 @@ function mulParts() {
     ['版本迭代', rebirthMul()], ['图鉴', dexInfo().mul], ['系列收藏', seriesMul()], ['评测', benchMul()], ['API 商业化', priceMul()],
     ['算力复利', compoundMul()], ['全服奇点', worldMul()], ['热点', buffMul('frenzy')],
     ...(hidden ? [[`隐藏持有（${hidden} 种）`, 2 ** hidden]] : []),
-    ...(S.tech.tokenSurge ? [['百倍推理', 100]] : []), ...(S.tech.omniResearch ? [['全方位升级', 2]] : [])
+    ...(S.tech.tokenSurge ? [['百倍推理', 100]] : []), ...(S.tech.omniResearch ? [['全方位升级', 2]] : []),
+    ...(S.tech.singularityCompute ? [['奇点算力', singularityComputeMul()]] : [])
   ];
 }
 function globalMul() {
@@ -4559,12 +4573,17 @@ function oddsForUpLab(lab, focus) {
   }
   return bulkOdds.odds;
 }
-const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
-  const n = multi(event), cost = packCost(p,event)*n;
+const settlePull = (p, compact = false, event = activeGameplayEvent(), batches = 1) => {
+  const drawCount = multi(event) * batches, cost = pullCost(p,event) * batches;
   if (S.tokens < cost) return null;
+  // Multiple automatic batches share one result aggregation and one state pass.
+  // The RNG sequence and pity progression are unchanged because each card still
+  // goes through the same branch in draw order.
+  if (batches > 1 || S.tech.clusterOverdrive && drawCount >= 64) compact = true;
   S.tokens -= cost; S.stats.spent += cost;
   const pi = PACKS.indexOf(p); if (pi > (S.stats.topPack || 0)) S.stats.topPack = pi;
-  const clone = cloneN(event), hiddenCopies = cloneN(null), leakCopies = techDouble('doubleCopies'), table = drawTables.get(p);
+  const clone = cloneN(event), hiddenCopies = event ? cloneN(null) : clone;
+  const leakCopies = techDouble('doubleCopies') * clusterOverdriveMul(), table = drawTables.get(p);
   const leak = leakChance(p,event), variants = variantProbs(event), pity = pityN(p);
   const hiddenChance = p.hiddenChance ?? 0, hiddenCutoff = 1 - hiddenChance;
   const hiddenModel = p.hiddenModel ?? HIDDEN_CARD, normalChance = table.normalCutoff - leak;
@@ -4572,7 +4591,7 @@ const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
   const odds = compact ? oddsForUpLab(up, focus) : null;
   const hits = compact ? [] : null;
   let structural = false;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < drawCount; i++) {
     const ticket = Math.random();
     // The hidden ticket is separate from leaks and the pity counter.
     if (hiddenChance && ticket >= hiddenCutoff) {
@@ -4657,14 +4676,14 @@ const settlePull = (p, compact = false, event = activeGameplayEvent()) => {
     }
     if (compact && isBroadcastHit(hitProb)) hits.push({id:m.id, v, hitProb});
   }
-  stats.pulls += n;
+  stats.pulls += drawCount;
   if (compact) for (const r of res) {
     if (r.leak) { drawSlots[0] = undefined; continue; }
     const m = modelById(r.id); drawSlots[drawSlot(m, r.v)] = undefined;
     if (!structural && !isHiddenCard(r.id)) updateDuplicate(m, cards[r.id]);
   }
   if (structural) invalidate();
-  return { res, structural, count:n, hits };
+  return { res, structural, count:drawCount, hits };
 };
 
 /* =================== REBIRTH / UPGRADES / TECH =================== */
@@ -4679,6 +4698,7 @@ function buyUpgrade(key) {
 }
 function buyTech(key) {
   const t = TECH.find(x => x.key === key);
+  if (!t) return;
   const lv = S.tech[key];
   if (t.max !== null && lv >= t.max) return;
   const c = t.cost(lv);
@@ -4686,14 +4706,14 @@ function buyTech(key) {
   S.gpu -= c; S.tech[key]++;
   if (key === 'hotspotFrequency') scheduleNews();
   if (key === 'hiddenGpu') markDirty('world');
-  if (key === 'omniResearch') resetAutoPull();
+  if (key === 'omniResearch' || key === 'clusterOverdrive') resetAutoPull();
   invalidate();
   playTick();
   toast('科技已研发', `${t.name} → ${t.eff(S.tech[key])}`);
   markDirty('research', 'pull', 'bench', 'hud');
-  if (key === 'omniResearch' || key === 'tokenSurge') markDirty('models');
+  if (key === 'omniResearch' || key === 'tokenSurge' || key === 'singularityCompute') markDirty('models');
   if (key === 'doublePower' || key === 'omniResearch' || key === 'tokenSurge') cloudBump(false);
-  if (['autoNews','officialRush','hotspotFrequency','onlineGpu','hiddenGpu','tokenSurge','omniResearch'].includes(key)) saveLocal();
+  if (['autoNews','officialRush','hotspotFrequency','onlineGpu','hiddenGpu','tokenSurge','omniResearch','singularityCompute','clusterOverdrive'].includes(key)) saveLocal();
 }
 const researchBulk = gpu => gpu
   ? {items:TECH, key:'tech', currency:'gpu', price:(item,level) => item.cost(level)}
@@ -4738,7 +4758,7 @@ function openResearchBulk(gpu) {
     if (gpu && quote.changes.some(({item}) => item.key === 'hotspotFrequency')) scheduleNews();
     if (gpu && quote.changes.some(({item}) => item.key === 'hiddenGpu')) markDirty('world');
     if (gpu && quote.changes.some(({item}) => ['doublePower','omniResearch','tokenSurge'].includes(item.key))) cloudBump(false);
-    if (gpu && quote.changes.some(({item}) => item.key === 'omniResearch' || item.key === 'tokenSurge')) markDirty('models');
+    if (gpu && quote.changes.some(({item}) => ['omniResearch','tokenSurge','singularityCompute'].includes(item.key))) markDirty('models');
     resetAutoPull(); playTick();
     markDirty('research','pull','bench','hud');
     saveLocal(); renderActive(true);
@@ -4786,7 +4806,7 @@ function benchInfo(stage) {
 }
 function benchTrainMul(m) { return m.t >= 9 ? 1.3 ** trainLv(m.id) : trainMul(m.id); }
 function cardPower(m, v, count, spec) {
-  return modelBase(m) * VARIANTS[v].mul * benchTrainMul(m) * (1 + 0.5 * Math.log10(Math.max(1, count))) * ((m.s === spec || m.s === 'all') ? 2 : 1) * Math.pow(1.25, S.tech.redteam) * buffMul('bench') * Math.pow(10,S.tech.doublePower) * Math.pow(2,S.up.tokenPower || 0) * omniResearchMul();
+  return modelBase(m) * VARIANTS[v].mul * benchTrainMul(m) * (1 + 0.5 * Math.log10(Math.max(1, count))) * ((m.s === spec || m.s === 'all') ? 2 : 1) * Math.pow(1.25, S.tech.redteam) * buffMul('bench') * Math.pow(10,S.tech.doublePower) * Math.pow(2,S.up.tokenPower || 0) * omniResearchMul() * singularityComputeMul();
 }
 function bestTeam(spec, powerFactor = 1) {
   const cand = [], epsilon = epsilonModels();
@@ -4854,7 +4874,7 @@ function advanceNews(now, visible) {
   if (news && automatic) claimNews(visible);
 }
 function newsText(s, lab) { return s.replace(/\{lab\}/g, LABS[lab].name); }
-function newsStrength() { return techDouble('doubleNews') * omniResearchMul(); }
+function newsStrength() { return techDouble('doubleNews') * omniResearchMul() * clusterOverdriveMul(); }
 function newsCash() { return Math.max(1000, lastYield * 180) * newsStrength(); }
 function newsBuffMul(def) {
   const factor = newsStrength();
@@ -5016,6 +5036,16 @@ const combinedAutoPullInterval = (event = activeGameplayEvent()) => {
     ? 1 / (officialPullRate(event) + (S.auto ? 1 / normal : 0)) : normal;
 };
 const officialDrawWait = at => officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at;
+const MAX_AGGREGATED_BATCHES = 512;
+const MAX_AGGREGATED_CARDS = 32768;
+const MAX_AGGREGATED_SETTLEMENTS = 2;
+function officialBatchCapacity(at, rate, requested) {
+  if (rate > OFFICIAL_DRAW_RATE) return requested;
+  let available = 0;
+  while (available < requested && available < OFFICIAL_DRAW_RATE &&
+      officialDrawTimes[(officialDrawSlot + available) % OFFICIAL_DRAW_RATE] + DRAW_WINDOW_MS <= at) available++;
+  return available;
+}
 const drainAutoPull = (background = document.hidden) => {
   if (officialRapidPull && !officialDrawUnlocked()) setOfficialRapidPull(false);
   if (!autoPullRunning() || drawPlayBlocked()) {
@@ -5030,29 +5060,47 @@ const drainAutoPull = (background = document.hidden) => {
   const officialRate = officialRapidPull ? officialPullRate(event) : OFFICIAL_DRAW_RATE;
   refreshOfficialCredit(officialRate);
   const accelerated = officialRapidPull || background || interval() < 0.01 || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
+  const batchSize = multi(event);
+  const groupLimit = localBulkAuto ? Math.min(MAX_AGGREGATED_BATCHES, Math.max(1, Math.floor(MAX_AGGREGATED_CARDS / batchSize))) : 1;
   const deadline = autoNow() + (background ? 10 : 4);
   const before = S.stats.pulls;
+  let settlements = 0;
   while (autoAcc >= 1 || officialAcc >= 1) {
-    if (event !== activeGameplayEvent()) { refreshWorldEvent(); return; }
-    const at = autoNow(), normalReady = autoAcc >= 1;
-    const officialReady = officialAcc >= 1 && (officialRate > OFFICIAL_DRAW_RATE || officialDrawWait(at) <= 0);
-    if (!normalReady && !officialReady) break;
-    // Share each work slice; only official batches use the official rate limit.
-    const official = officialReady && (!normalReady || preferOfficial);
-    if (!doPull(true, null, accelerated,event,background)) { autoAcc = officialAcc = 0; pullShort = true; break; }
+    if (event !== activeGameplayEvent()) { refreshWorldEvent(); break; }
+    const at = autoNow(), normalReady = Math.min(groupLimit, Math.floor(autoAcc));
+    const officialReady = Math.min(groupLimit, Math.floor(officialAcc));
+    const officialCapacity = officialReady ? officialBatchCapacity(at, officialRate, officialReady) : 0;
+    const canOfficial = officialCapacity > 0, canNormal = normalReady > 0;
+    if (!canNormal && !canOfficial) break;
+    const official = canOfficial && (!canNormal || preferOfficial);
+    const requested = official ? officialCapacity : normalReady;
+    let settled = requested;
+    if (requested > 1) {
+      const cost = pullCost(curPack(),event);
+      if (S.tokens < cost * requested) {
+        settled = Math.min(requested, Math.floor(S.tokens / cost));
+        // Division can round up or down at an exact payment boundary.
+        if (cost * settled > S.tokens) settled--;
+        else if (settled < requested && cost * (settled + 1) <= S.tokens) settled++;
+      }
+    }
+    if (settled < 1 || !doPull(true, null, accelerated,event,background,settled)) { autoAcc = officialAcc = 0; pullShort = true; break; }
     if (official) {
-      officialDrawTimes[officialDrawSlot] = at;
-      officialDrawSlot = (officialDrawSlot + 1) % OFFICIAL_DRAW_RATE;
-      officialAcc--;
-    } else autoAcc--;
+      for (let i = 0; i < settled; i++) {
+        officialDrawTimes[officialDrawSlot] = at;
+        officialDrawSlot = (officialDrawSlot + 1) % OFFICIAL_DRAW_RATE;
+      }
+      officialAcc -= settled;
+    } else autoAcc -= settled;
     preferOfficial = !official;
-    meterBatches++; pullShort = false;
-    if (autoNow() >= deadline) break;
+    meterBatches += settled; pullShort = false;
+    if (settled < requested) { autoAcc = officialAcc = 0; pullShort = true; break; }
+    if (++settlements >= (localBulkAuto ? MAX_AGGREGATED_SETTLEMENTS : Infinity) || autoNow() >= deadline) break;
   }
   meterCards += S.stats.pulls - before;
   if ((autoAcc >= 1 || officialAcc >= 1) && pullFrame === null && pullTimer === null) {
     // Slow paints must not gate every 4 ms of bulk work. Yield between slices.
-    if (officialRapidPull || background || (accelerated && multi(event) >= 64)) {
+    if (localBulkAuto || officialRapidPull || background || (accelerated && batchSize >= 64)) {
       const wait = autoAcc >= 1 || officialRate > OFFICIAL_DRAW_RATE ? 0 : officialDrawWait(autoNow());
       pullTimer = setTimeout(() => { pullTimer = null; drainAutoPull(background); }, Math.max(Math.ceil(wait),background ? 16 : 1));
     } else pullFrame = requestAnimationFrame(() => { pullFrame = null; drainAutoPull(); });
@@ -5206,10 +5254,33 @@ let saveVaultConflict = false, saveVaultReplacing = false, saveVaultSavedState =
 function saveVaultManagesLocal() {
   return !WORLD_CONFIG && typeof globalThis.claude?.use !== 'function';
 }
+async function seedExtraSave(edition, originalRaw, originalText) {
+  const main = 'frontier-pull-save-v1', extra = 'frontier-pull-extra-save-v1';
+  const key = `${extra}:sealed-v3`;
+  if (lsGet(key) !== null || lsGet(extra) !== null) return;
+  if (edition === 'standard') {
+    // Archive the earlier combined edition before standard-only save validation drops its levels.
+    const tech = JSON.parse(originalText).tech;
+    if (tech?.singularityCompute !== 1 && tech?.clusterOverdrive !== 1) return;
+  } else {
+    originalRaw = lsGet(`${main}:sealed-v3`);
+    originalText = originalRaw === null ? lsGet(main) : await openSaveText(originalRaw);
+    if (originalText === null) return;
+    parseSave(originalText);
+  }
+  const copy = originalRaw ?? await sealSaveText(originalText);
+  if (lsGet(key) === null && lsGet(extra) === null && !lsSet(key,copy)) {
+    throw Error('无法保存额外版的存档副本，请检查浏览器存储空间。');
+  }
+}
 async function loadSaveVault() {
+  const edition = typeof offlineReleaseEdition === 'undefined' ? null : offlineReleaseEdition;
+  if (edition === 'extra') await seedExtraSave(edition);
   const raw = lsGet(SAVE_VAULT_KEY);
   saveVaultLegacy = raw === null ? lsGet(SAVE_KEY) : null;
-  const state = raw !== null ? parseSave(await openSaveText(raw)) : saveVaultLegacy === null ? null : parseSave(saveVaultLegacy);
+  const text = raw !== null ? await openSaveText(raw) : saveVaultLegacy;
+  const state = text === null ? null : parseSave(text);
+  if (edition === 'standard' && state) await seedExtraSave(edition,raw,text);
   if (lsGet(SAVE_VAULT_KEY) !== raw) throw Error('另一页面刚更新了本机存档，请重新载入。');
   saveVaultRaw = raw;
   noteSaveVaultCommit(state,state?.stats?.pulls);
@@ -8729,7 +8800,7 @@ let pureMode = false;
 let nextFastNotice = 0;
 let nextManualLimitNotice = 0;
 function isBroadcastHit(p) { return Number.isFinite(p) && p > 0 && p <= 1e-5; }
-const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), background = false) => {
+const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), background = false, batches = 1) => {
   if (drawPlayBlocked()) return false;
   const at = auto ? 0 : performance.now();
   if (!auto && localDrawWait(at) > 0) {
@@ -8739,7 +8810,7 @@ const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), ba
     }
     return false;
   }
-  const p = curPack(), draw = settlePull(p, auto && paced && multi(event) >= 64,event);
+  const p = curPack(), draw = settlePull(p, auto && paced && multi(event) >= 64,event,auto ? batches : 1);
   if (!draw) {
     if (!auto) toast('Token 不足', `这次抽卡需要 ${fmt(pullCost(p))} Token`);
     return false;
@@ -8795,7 +8866,7 @@ function afterPull(res, auto, p, originEl, paced = false, hits = null, count = r
     }
     res = Array.from(map.values());
   }
-  const rareBatch = hits.map(r => ({event:newEventId(), pack:p.id, id:r.leak ? 'leak' : r.id,
+  const rareBatch = (offlineReleaseEdition ? hits.slice(-8) : hits).map(r => ({event:newEventId(), pack:p.id, id:r.leak ? 'leak' : r.id,
     v:r.v, chance:r.hitProb, ts:now, name:S.name}));
   lastResults = res.sort((a, b) => compareReveals(b, a));
   lastResultMeta = { auto, pack: p.id, count, at: now, fly: !auto && !pureMode };
@@ -8811,13 +8882,13 @@ function afterPull(res, auto, p, originEl, paced = false, hits = null, count = r
   // Match sequential unshift order, without shifting the previous log once per card.
   if (logBatch.length) S.log = logBatch.reverse().concat(S.log).slice(0, 60);
   if (rareBatch.length) {
-    queueWorldHits(rareBatch);
+    if (!offlineReleaseEdition) queueWorldHits(rareBatch);
     S.rare = rareBatch.reverse().concat(S.rare).slice(0, 8);
-    cloudBump(true);
+    if (!offlineReleaseEdition) cloudBump(true);
   }
   const best = lastResults[0];
   const hidden = isHiddenCard(best?.id);
-  if (hasHiddenHit) { saveLocal(false,true); cloudBump(true); }
+  if (hasHiddenHit) { saveLocal(false,true); if (!offlineReleaseEdition) cloudBump(true); }
   markDirty('pullLite', 'models', 'bench', 'hud');
   if (background || pureMode || (typeof guestSaveFailed !== 'undefined' && guestSaveFailed)) return;
   const cine = cinePick(lastResults, auto);
@@ -9078,7 +9149,8 @@ let resultNodes = new Map();
 const pullPanels = new Map();
 let pullObserver;
 function deferBulkPanel(el, render) {
-  if (!lastResultMeta?.auto || lastResultMeta.count < 64 || (!officialRapidPull && autoPullSpeed() <= 1 && !activePersonalHotspot()?.effects.batch) || typeof IntersectionObserver !== 'function') return false;
+  if (!lastResultMeta?.auto || lastResultMeta.count < 64 || typeof IntersectionObserver !== 'function') return false;
+  if (!(localBulkAuto && lastResultMeta.count >= 1000) && !officialRapidPull && autoPullSpeed() <= 1 && !activePersonalHotspot()?.effects.batch) return false;
   if (!pullPanels.has(el)) {
     pullPanels.set(el, {visible:false, pending:false, render});
     pullObserver ??= new IntersectionObserver(entries => {
