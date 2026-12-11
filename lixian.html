@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-0qjXzEZaW3gLdonsEKw/moqFAZiGMdZ2PkKWswbekRs='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-sIdAHCQKj0JGq8kiW6+hh5bPiitJ82IPOFCMQhj2I/Q='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4271,7 +4271,9 @@ function eventDurationMul() { return (5 + S.tech.eventDuration) / 5; }
 function buffSeconds(base, event = false) { return base * (1 + 0.2 * S.tech.news) * (event ? eventDurationMul() * (S.tech.clusterOverdrive ? 3 : 1) : 1); }
 function addBuff(b) {
   const dur = buffSeconds(b.dur || 30, b.event);
-  buffs.push({ type: b.type, mul: b.mul, lab: b.lab || null, label: b.label, until: Date.now() + dur * 1000 });
+  const drawSince = performance.now();
+  buffs.push({ type: b.type, mul: b.mul, lab: b.lab || null, label: b.label, until: Date.now() + dur * 1000,
+    drawSince, drawUntil: drawSince + dur * 1000 });
   if (b.type === 'lab') invalidateProduction();
   markDirty('hud');
 }
@@ -4288,7 +4290,7 @@ function multi(event = activeGameplayEvent()) {
 }
 function cloneN(event = activeGameplayEvent()) { return (1 + S.up.clone) * techDouble('doubleCopies') * (1 + 0.1*(S.up.tokenCopies || 0)) * eventMultiplier('copies',event) * clusterOverdriveMul(); }
 function basePullInterval(lv = S.up.speed) { return Math.max(0.05, Math.pow(0.95, lv)) / techDouble('doubleSpeed'); }
-function interval() { return basePullInterval() / (1 + 0.1*(S.up.tokenSpeed || 0)) / buffMul('rush'); }
+function interval(rush = buffMul('rush')) { return basePullInterval() / (1 + 0.1*(S.up.tokenSpeed || 0)) / rush; }
 function packCost(p,event = activeGameplayEvent()) { return p.cost * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event); }
 function pullCost(p,event = activeGameplayEvent()) { return packCost(p,event) * multi(event); }
 function pityN(p) { return p.pn ? Math.max(10, Math.round(p.pn * (1 - 0.1 * S.tech.pity))) : 0; }
@@ -4686,6 +4688,263 @@ const settlePull = (p, compact = false, event = activeGameplayEvent(), batches =
   return { res, structural, count:drawCount, hits };
 };
 
+/* Count sampling for large offline automatic draws. Manual draws keep their order. */
+function drawUniform() { return 1 - Math.random(); }
+function drawGamma(shape) {
+  // Marsaglia-Tsang, with integer shape >= 1 (from the beta order statistic).
+  const d = shape - 1/3, c = 1 / Math.sqrt(9*d);
+  for (;;) {
+    const x = Math.sqrt(-2 * Math.log(drawUniform())) * Math.cos(2 * Math.PI * Math.random());
+    const root = 1 + c*x;
+    if (root <= 0) continue;
+    const v = root*root*root, u = drawUniform(), x2 = x*x;
+    if (u < 1 - 0.0331*x2*x2 || Math.log(u) < x2/2 + d*(1-v+Math.log(v))) return d*v;
+  }
+}
+function drawBinomial(n, p) {
+  let offset = 0, sign = 1;
+  for (;;) {
+    if (n <= 0 || p <= 0) return offset;
+    if (p >= 1) return offset + sign*n;
+    if (p > .5) { offset += sign*n; sign = -sign; p = 1-p; }
+    if (n*p <= 16) {
+      const logMiss = Math.log1p(-p);
+      while ((n -= 1 + Math.floor(Math.log(drawUniform()) / logMiss)) >= 0) offset += sign;
+      return offset;
+    }
+    // The k-th uniform order statistic splits the remaining independent trials
+    // into k-1 uniforms to its left and n-k to its right. Sample Beta(k,n+1-k).
+    const k = Math.floor(n*p) + 1, a = drawGamma(k), b = drawGamma(n+1-k), x = a/(a+b);
+    if (p <= x) { n = k-1; p /= x; }
+    else { offset += sign*k; n -= k; p = (p-x)/(1-x); }
+  }
+}
+function distributeDraws(n, weights, emit) {
+  // Tail sums avoid subtracting nearly equal weights when only rare outcomes remain.
+  const tail = new Float64Array(weights.length+1);
+  for (let i = weights.length-1; i >= 0; i--) tail[i] = tail[i+1] + weights[i];
+  for (let i = 0; n && tail[i] > 0; i++) {
+    const count = drawBinomial(n, weights[i]/tail[i]);
+    if (count) emit(i, count);
+    n -= count;
+  }
+}
+function ordinaryTierWeights(table) {
+  return table.tiers.map((_,i) => (i+1 === table.tiers.length ? 1 : table.limits[i]) - (table.limits[i-1] ?? 0));
+}
+const pityCyclePlans = new Map();
+function pityCyclePlan(miss, limit) {
+  const key = `${miss}:${limit}`;
+  let plan = pityCyclePlans.get(key);
+  if (plan) return plan;
+  const powers = [];
+  for (let bit = 1; bit < limit; bit *= 2) {
+    const q = Math.exp(miss*bit);
+    powers.push([bit,q/(1+q)]);
+  }
+  const bands = [];
+  while (limit) {
+    const exponent = Math.floor(Math.log2(limit)), size = 2**exponent;
+    const remain = limit-size;
+    const rightChance = remain ? Math.exp(miss*size) * Math.expm1(miss*remain) / Math.expm1(miss*limit) : 0;
+    bands.push({size,rightChance,bits:powers.slice(0,exponent)});
+    limit = remain;
+  }
+  plan = bands;
+  pityCyclePlans.set(key,plan);
+  return plan;
+}
+function groupedNaturalFailures(n, bands) {
+  let failures = 0;
+  // In a power-of-two range the bits of a geometric variate are independent:
+  // the mass q**value factors into q**bit for every set bit. A general range
+  // [0, limit) is a short concatenation of such ranges.
+  for (const {size,rightChance,bits} of bands) {
+    const remaining = drawBinomial(n,rightChance), group = n-remaining;
+    failures += remaining*size;
+    for (const [bit,p] of bits) failures += bit*drawBinomial(group,p);
+    n = remaining;
+    if (!n) break;
+  }
+  return failures;
+}
+function bulkPity(n, goal, pc, success) {
+  let natural = 0, forced = 0;
+  if (pc >= goal-1 && n) { forced++; n--; pc = 0; }
+  if (success <= 0) return { natural, forced:forced+Math.floor((pc+n)/goal), pc:(pc+n)%goal };
+  if (success >= 1 && goal > 1) return { natural:n, forced, pc:n ? 0 : pc };
+  const miss = Math.log1p(-success);
+  const groupAt = goal*Math.max(32,Math.ceil(success*goal*8));
+  if (n >= groupAt && pc) {
+    // Finish the incoming partial cycle before grouping complete cycles.
+    const gap = Math.floor(Math.log(drawUniform())/miss), left = Math.max(1,goal-pc);
+    if (gap >= left-1) { n -= left; forced++; }
+    else { n -= gap+1; natural++; }
+    pc = 0;
+  }
+  if (n >= groupAt) {
+    // K cycles of at most `goal` tickets are guaranteed to fit. From a fresh
+    // counter they are IID: their lengths are geometric, capped at the force.
+    const limit = goal-1, chance = Math.exp(miss*limit), plan = pityCyclePlan(miss,limit);
+    while (n >= groupAt) {
+      const rounds = Math.floor(n/goal), f = drawBinomial(rounds,chance), k = rounds-f;
+      natural += k; forced += f;
+      n -= f*goal + k + groupedNaturalFailures(k,plan);
+    }
+  }
+  if ((goal-1)*success >= 3) {
+    while (n > 0) {
+      if (pc >= goal-1) { forced++; pc = 0; n--; continue; }
+      // None of these tickets can be forced. Sample the tail after the last
+      // success, then count the still-IID tickets before that success.
+      const len = Math.min(n,goal-1-pc);
+      const tail = Math.floor(Math.log(drawUniform())/miss);
+      n -= len;
+      if (tail >= len) { pc += len; continue; }
+      pc = tail; natural++;
+      natural += drawBinomial(len-1-tail,success);
+    }
+    return {natural,forced,pc};
+  }
+  // Draw gaps between latent natural successes. A success that lands on a
+  // guaranteed ticket is ignored, just like the unused tier roll in settlePull.
+  while (n > 0) {
+    if (pc >= goal-1) { forced++; pc = 0; n--; continue; }
+    const gap = Math.floor(Math.log(drawUniform())/miss);
+    const misses = Math.min(n, gap);
+    const progress = pc + misses;
+    forced += Math.floor(progress/goal);
+    pc = progress % goal;
+    n -= misses;
+    if (n) { if (pc === goal-1) forced++; else natural++; pc = 0; n--; }
+  }
+  return { natural, forced, pc };
+}
+function bulkEpsilon(n, cards, emit) {
+  while (n) {
+    const max = epsilonUnlockedMax(cards);
+    const weights = Array.from({length:max+1}, (_,i) => i ? 10 ** -i : (8 + 10 ** -max)/9);
+    const owned = [], missing = [];
+    let discovery = 0;
+    for (let i = 0; i <= max; i++) {
+      const have = total(cards[`epsilon-${i}`]) > 0;
+      owned.push(have ? weights[i] : 0);
+      missing.push(have ? 0 : weights[i]);
+      discovery += missing[i];
+    }
+    // Existing species can be aggregated until the next new species. Settle
+    // that single discovery before computing the odds for the following run.
+    const gap = discovery >= 1 ? 0 : discovery <= 0 ? n : Math.min(n, Math.floor(Math.log(drawUniform())/Math.log1p(-discovery)));
+    distributeDraws(gap, owned, (i,count) => emit(epsilonModel(i), weights[i], count));
+    n -= gap;
+    if (n) {
+      let ticket = Math.random()*discovery;
+      let chosen = 0;
+      for (let i = 0; i <= max; i++) if (missing[i]) {
+        chosen = i;
+        if ((ticket -= missing[i]) < 0) break;
+      }
+      emit(epsilonModel(chosen), weights[chosen], 1);
+      n--;
+    }
+  }
+}
+function settleCountedPull(p, event, batches) {
+  const count = multi(event)*batches, cost = pullCost(p,event)*batches;
+  if (S.tokens < cost) return null;
+  S.tokens -= cost;
+  const {stats,cards,upLab:up} = S;
+  stats.spent += cost; stats.pulls += count;
+  stats.topPack = Math.max(stats.topPack || 0, PACKS.indexOf(p));
+  const table = drawTables.get(p), variants = variantProbs(event), focus = upChance();
+  const odds = oddsForUpLab(up, focus), leak = leakChance(p,event), hidden = p.hiddenChance ?? 0;
+  const normalChance = table.normalCutoff - leak, clone = cloneN(event), hiddenCopies = event ? cloneN(null) : clone;
+  const res = [], rare = [], results = new Map(), updated = new Map();
+  let structural = false, rareCount = 0;
+  function noteRare(r, n) {
+    if (!isBroadcastHit(r.hitProb)) return;
+    rare.push({r,n}); rareCount += n;
+  }
+  function model(n, m, prob, hit, copiesPerHit = clone, hiddenModel = false, viaPity = false) {
+    if (!n) return;
+    const c = m === HIDDEN_CARD ? (S.hiddenCard ??= {copies:emptyCopies(),level:0}).copies : (cards[m.id] ??= emptyCopies());
+    let isNew = !total(c);
+    if (isNew && m.epsilonIndex !== undefined) noteEpsilonSpeciesAdded(cards);
+    if (!hiddenModel) {
+      stats.byTier[m.t] += n;
+      if (m.t > stats.maxTier) stats.maxTier = m.t;
+      updated.set(m,c);
+    }
+    distributeDraws(n,variants,(v,k) => {
+      if (!c[v]) structural = true;
+      const amount = copiesPerHit*k;
+      c[v] = (c[v] ?? 0) + amount;
+      if (v > stats.maxVar) stats.maxVar = v;
+      const key = drawSlot(m,v), hitProb = hit*variants[v];
+      const r = {id:m.id,v,t:m.t,isNew,n:amount,prob:p.axiom ? hitProb : prob*variants[v],hitProb,pity:viaPity};
+      const prior = results.get(key);
+      if (prior) { prior.n += amount; prior.pity ||= viaPity; }
+      else { results.set(key,r); res.push(r); }
+      if (!hiddenModel && !p.ordinal) noteRare(r,k);
+      isNew = false;
+    });
+  }
+  function tier(n, t, prob, hit, viaPity = false) {
+    if (!n) return;
+    const pool = drawPools[t];
+    distributeDraws(n,pool.map(m => odds[m.idx]),(i,k) => model(k,pool[i],prob,hit*odds[pool[i].idx],clone,false,viaPity));
+  }
+  const weights = [hidden, leak, ...table.rare.map(r => r.chance), normalChance];
+  distributeDraws(count,weights,(i,n) => {
+    if (i === 0) { model(n,p.hiddenModel ?? HIDDEN_CARD,0,0,hiddenCopies,true); return; }
+    if (i === 1) {
+      const copies = n*techDouble('doubleCopies')*clusterOverdriveMul();
+      if (!S.leaks) structural = true;
+      S.leaks += copies;
+      const r = {leak:true,t:7,v:3,prob:leak,hitProb:leak,n:copies};
+      res.push(r); noteRare(r,n); return;
+    }
+    const special = table.rare[i-2];
+    if (special) {
+      if (special.model) model(n,special.model,special.chance,special.chance);
+      else if (p.axiom) tier(n,special.t,special.chance,special.chance);
+      else {
+        const pool = drawPools[special.t];
+        distributeDraws(n,pool.map(m => odds[m.idx]),(j,k) => model(k,pool[j],special.chance,special.chance));
+      }
+      return;
+    }
+    if (p.ordinal) { bulkEpsilon(n,cards,(m,chance,k) => model(k,m,chance,(1-hidden)*chance)); return; }
+    if (table.sequence) {
+      distributeDraws(n,table.sequence.map(r => r.chance),(j,k) => {
+        const {model:m,chance} = table.sequence[j]; model(k,m,chance,normalChance*chance);
+      });
+      return;
+    }
+    const tierWeights = ordinaryTierWeights(table);
+    const goal = pityN(p);
+    const emitTier = (j,k) => { const t = table.tiers[j]; tier(k,t,table.rates[t],normalChance*table.rates[t]); };
+    if (!goal) { distributeDraws(n,tierWeights,emitTier); return; }
+    const high = tierWeights.map((w,j) => table.tiers[j] >= p.pt ? w : 0);
+    const low = tierWeights.map((w,j) => table.tiers[j] < p.pt ? w : 0);
+    const {natural,forced,pc} = bulkPity(n,goal,S.pity[p.id] || 0,high.reduce((a,b)=>a+b,0));
+    S.pity[p.id] = pc;
+    distributeDraws(n-natural-forced,low,emitTier);
+    distributeDraws(natural,high,emitTier);
+    tier(forced,p.pt,table.rates[p.pt],normalChance,true);
+  });
+  if (structural) invalidate();
+  else for (const [m,c] of updated) updateDuplicate(m,c);
+  // A counted batch has no presentation order. Sample the bounded offline
+  // highlight list from actual hits, without expanding millions of results.
+  const hits = [];
+  while (hits.length < 8 && rareCount) {
+    let ticket = Math.random()*rareCount--;
+    for (const entry of rare) if ((ticket -= entry.n) < 0) { hits.push(entry.r); entry.n--; break; }
+  }
+  return { res, structural, count, hits };
+}
+
 /* =================== REBIRTH / UPGRADES / TECH =================== */
 function buyUpgrade(key) {
   const u = UPGRADES.find(x => x.key === key);
@@ -4978,6 +5237,7 @@ const drawPlayBlocked = () => (typeof debugGuardBlocksPlay === 'function' && deb
 
 /* Only the simulation tick earns batches. Continuations spend existing credit. */
 let autoAcc = 0, officialAcc = 0, preferOfficial = true, pullFrame = null, pullShort = false;
+let officialBoostAcc = 0, normalSince = -Infinity, officialSince = -Infinity;
 let pullTimer = null;
 let meterSeconds = 0, meterBase = 0, meterBatches = 0, meterCards = 0, pullSample = null;
 const autoNow = performance.now.bind(performance);
@@ -5000,19 +5260,22 @@ function resetPullMeter() {
 }
 function resetAutoPull() {
   cancelAutoPullContinuation();
-  autoAcc = officialAcc = 0; preferOfficial = true;
+  autoAcc = officialAcc = officialBoostAcc = 0; preferOfficial = true;
+  normalSince = officialSince = autoNow();
   resetPullMeter();
 }
 const setNormalAutoPull = enabled => {
   S.auto = enabled;
   autoAcc = 0;
-  if (officialAcc < 1) cancelAutoPullContinuation();
+  normalSince = autoNow();
+  if (officialAcc + officialBoostAcc < 1) cancelAutoPullContinuation();
   resetPullMeter();
 };
 const setOfficialRapidPull = enabled => {
   if ((enabled && !officialDrawUnlocked()) || enabled === officialRapidPull) return false;
   officialRapidPull = enabled;
-  officialAcc = 0;
+  officialAcc = officialBoostAcc = 0;
+  officialSince = autoNow();
   if (autoAcc < 1) cancelAutoPullContinuation();
   resetPullMeter();
   return true;
@@ -5020,11 +5283,12 @@ const setOfficialRapidPull = enabled => {
 const autoPullRunning = () => !!S.auto || (officialRapidPull && officialDrawUnlocked());
 function autoPullSpeed(event = activeGameplayEvent()) { return pullTest.speed()*eventMultiplier('speed',event); }
 const autoPullInterval = (event = activeGameplayEvent()) => interval() / autoPullSpeed(event);
-function officialPullRate(event) {
+function officialPullRate(event, rush = null) {
   if (S.tech?.officialRush !== 1) return OFFICIAL_DRAW_RATE;
   const now = Date.now();
   let boost = eventMultiplier('speed', event);
-  for (const b of buffs) if (b.type === 'rush' && b.until > now) boost *= b.mul;
+  if (rush !== null) boost *= rush;
+  else for (const b of buffs) if (b.type === 'rush' && (localBulkAuto && b.drawUntil != null ? b.drawUntil > autoNow() : b.until > now)) boost *= b.mul;
   return OFFICIAL_DRAW_RATE * (1 + 0.1 * (S.up?.tokenSpeed || 0)) * Math.max(1, boost);
 }
 function refreshOfficialCredit(rate) {
@@ -5036,9 +5300,9 @@ const combinedAutoPullInterval = (event = activeGameplayEvent()) => {
     ? 1 / (officialPullRate(event) + (S.auto ? 1 / normal : 0)) : normal;
 };
 const officialDrawWait = at => officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at;
-const MAX_AGGREGATED_BATCHES = 512;
-const MAX_AGGREGATED_CARDS = 32768;
 const MAX_AGGREGATED_SETTLEMENTS = 2;
+const MAX_COUNTED_CARDS = 1e9;
+function offlineGroupLimit(batchSize) { return Math.max(1,Math.floor(MAX_COUNTED_CARDS / batchSize)); }
 function officialBatchCapacity(at, rate, requested) {
   if (rate > OFFICIAL_DRAW_RATE) return requested;
   let available = 0;
@@ -5057,19 +5321,21 @@ const drainAutoPull = (background = document.hidden) => {
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
+  const offlineClock = localBulkAuto && !event;
   const officialRate = officialRapidPull ? officialPullRate(event) : OFFICIAL_DRAW_RATE;
-  refreshOfficialCredit(officialRate);
+  if (!offlineClock) refreshOfficialCredit(officialRate);
   const accelerated = officialRapidPull || background || interval() < 0.01 || autoPullSpeed(event) > 1 || eventMultiplier('count',event) > 1 || (event?.effects.batch ?? 0) >= 64;
   const batchSize = multi(event);
-  const groupLimit = localBulkAuto ? Math.min(MAX_AGGREGATED_BATCHES, Math.max(1, Math.floor(MAX_AGGREGATED_CARDS / batchSize))) : 1;
+  const groupLimit = localBulkAuto ? offlineGroupLimit(batchSize) : 1;
   const deadline = autoNow() + (background ? 10 : 4);
   const before = S.stats.pulls;
   let settlements = 0;
-  while (autoAcc >= 1 || officialAcc >= 1) {
+  while (autoAcc >= 1 || Math.floor(officialAcc) + Math.floor(officialBoostAcc) >= 1) {
     if (event !== activeGameplayEvent()) { refreshWorldEvent(); break; }
     const at = autoNow(), normalReady = Math.min(groupLimit, Math.floor(autoAcc));
-    const officialReady = Math.min(groupLimit, Math.floor(officialAcc));
-    const officialCapacity = officialReady ? officialBatchCapacity(at, officialRate, officialReady) : 0;
+    const boosted = offlineClock && officialBoostAcc >= 1;
+    const officialReady = Math.min(groupLimit, Math.floor(boosted ? officialBoostAcc : officialAcc));
+    const officialCapacity = boosted ? officialReady : officialBatchCapacity(at, offlineClock ? OFFICIAL_DRAW_RATE : officialRate, officialReady);
     const canOfficial = officialCapacity > 0, canNormal = normalReady > 0;
     if (!canNormal && !canOfficial) break;
     const official = canOfficial && (!canNormal || preferOfficial);
@@ -5084,29 +5350,64 @@ const drainAutoPull = (background = document.hidden) => {
         else if (settled < requested && cost * (settled + 1) <= S.tokens) settled++;
       }
     }
-    if (settled < 1 || !doPull(true, null, accelerated,event,background,settled)) { autoAcc = officialAcc = 0; pullShort = true; break; }
+    if (settled < 1 || !doPull(true, null, accelerated,event,background,settled)) { autoAcc = officialAcc = officialBoostAcc = 0; pullShort = true; break; }
     if (official) {
-      for (let i = 0; i < settled; i++) {
+      // Only the last rolling second of click slots is needed.
+      if (settled >= OFFICIAL_DRAW_RATE) officialDrawTimes.fill(at);
+      else for (let i = 0; i < settled; i++) {
         officialDrawTimes[officialDrawSlot] = at;
         officialDrawSlot = (officialDrawSlot + 1) % OFFICIAL_DRAW_RATE;
       }
-      officialAcc -= settled;
+      if (boosted) officialBoostAcc -= settled;
+      else officialAcc -= settled;
     } else autoAcc -= settled;
     preferOfficial = !official;
     meterBatches += settled; pullShort = false;
-    if (settled < requested) { autoAcc = officialAcc = 0; pullShort = true; break; }
+    if (settled < requested) { autoAcc = officialAcc = officialBoostAcc = 0; pullShort = true; break; }
     if (++settlements >= (localBulkAuto ? MAX_AGGREGATED_SETTLEMENTS : Infinity) || autoNow() >= deadline) break;
   }
   meterCards += S.stats.pulls - before;
-  if ((autoAcc >= 1 || officialAcc >= 1) && pullFrame === null && pullTimer === null) {
+  if ((autoAcc >= 1 || officialAcc >= 1 || officialBoostAcc >= 1) && pullFrame === null && pullTimer === null) {
     // Slow paints must not gate every 4 ms of bulk work. Yield between slices.
     if (localBulkAuto || officialRapidPull || background || (accelerated && batchSize >= 64)) {
-      const wait = autoAcc >= 1 || officialRate > OFFICIAL_DRAW_RATE ? 0 : officialDrawWait(autoNow());
+      const wait = autoAcc >= 1 || officialBoostAcc >= 1 || (!offlineClock && officialRate > OFFICIAL_DRAW_RATE) ? 0 : officialDrawWait(autoNow());
       pullTimer = setTimeout(() => { pullTimer = null; drainAutoPull(background); }, Math.max(Math.ceil(wait),background ? 16 : 1));
     } else pullFrame = requestAnimationFrame(() => { pullFrame = null; drainAutoPull(); });
   }
 };
-const advanceAutoPull = (dt, background = document.hidden) => {
+function earnOfflineAutoPull(dt, background, at, tickBuffs) {
+  const from = at - (background ? Math.min(dt,BACKGROUND_DRAW_WINDOW) : dt)*1000;
+  const rushes = tickBuffs.filter(b => b.type === 'rush' && b.drawUntil > from && b.drawSince < at);
+  const edges = [...new Set([from,at,...rushes.flatMap(b => [Math.max(from,b.drawSince),Math.min(at,b.drawUntil)])])].sort((a,b) => a-b);
+  let base = 0;
+  for (let i = 1; i < edges.length; i++) {
+    const end = edges[i], start = edges[i-1];
+    let rush = 1;
+    for (const b of rushes) if (start >= b.drawSince && start < b.drawUntil) rush *= b.mul;
+    const normalMs = Math.max(0,end - Math.max(start,normalSince));
+    if (S.auto) {
+      const credit = normalMs / (1000*interval(rush));
+      base += credit; autoAcc += credit * (background ? 1 : pullTest.speed());
+    } else base += (end-start) / (1000*interval(rush));
+    if (officialRapidPull) {
+      const rate = officialPullRate(null,rush);
+      const credit = Math.max(0,end-Math.max(start,officialSince))*rate/1000;
+      if (rate > OFFICIAL_DRAW_RATE && credit > 0) {
+        const remainder = officialAcc % 1;
+        officialAcc -= remainder; officialBoostAcc += credit + remainder;
+      }
+      else officialAcc = Math.min(rate, officialAcc + credit);
+    }
+  }
+  // Carry a fractional boost into the next rate interval without granting an
+  // extra exempt click after the boost has ended.
+  if (officialBoostAcc > 0 && officialPullRate() <= OFFICIAL_DRAW_RATE) {
+    const remainder = officialBoostAcc % 1;
+    officialAcc = Math.min(OFFICIAL_DRAW_RATE,officialAcc+remainder); officialBoostAcc -= remainder;
+  }
+  return base;
+}
+const advanceAutoPull = (dt, background = document.hidden, at = autoNow(), tickBuffs = buffs) => {
   refreshWorldEvent();
   pullTest.refresh();
   const event = activeGameplayEvent();
@@ -5114,22 +5415,24 @@ const advanceAutoPull = (dt, background = document.hidden) => {
   if (officialRapidPull && !officialDrawUnlocked()) setOfficialRapidPull(false);
   if (!autoPullRunning() || !(dt > 0)) return;
   const iv = interval();
-  const pullSpeed = background ? eventMultiplier('speed',event) : autoPullSpeed(event);
-  if (S.auto) {
-    const rate = pullSpeed / iv;
-    const maxPending = background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : Math.max(pullSpeed === 1 ? 40 : 2, Math.ceil(rate));
-    // Keep credit already earned in the background when returning to the foreground.
-    autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + dt * rate);
-  }
-  if (officialRapidPull) {
-    const rate = officialPullRate(event);
-    refreshOfficialCredit(rate);
-    // A throttled tab can earn at most one second of official click credit.
-    officialAcc = Math.min(rate, officialAcc + dt * rate);
+  let base = dt/iv;
+  if (localBulkAuto && !event) base = earnOfflineAutoPull(dt,background,at,tickBuffs);
+  else {
+    const pullSpeed = background ? eventMultiplier('speed',event) : autoPullSpeed(event);
+    if (S.auto) {
+      const rate = pullSpeed / iv;
+      const maxPending = background ? Math.ceil(rate * BACKGROUND_DRAW_WINDOW) : Math.max(pullSpeed === 1 ? 40 : 2, Math.ceil(rate));
+      autoAcc = Math.min(Math.max(maxPending,autoAcc), autoAcc + dt * rate);
+    }
+    if (officialRapidPull) {
+      const rate = officialPullRate(event);
+      refreshOfficialCredit(rate);
+      officialAcc = Math.min(rate, officialAcc + dt * rate);
+    }
   }
   drainAutoPull(background);
   if (background) { meterSeconds = meterBase = meterBatches = meterCards = 0; pullSample = null; return; }
-  meterSeconds += dt; meterBase += dt / iv;
+  meterSeconds += dt; meterBase += base;
   if (meterSeconds >= 2) {
     pullSample = { speed: meterBatches / meterBase, batches: meterBatches / meterSeconds, cards: meterCards / meterSeconds, at:autoNow() };
     meterSeconds = meterBase = meterBatches = meterCards = 0;
@@ -8810,7 +9113,9 @@ const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), ba
     }
     return false;
   }
-  const p = curPack(), draw = settlePull(p, auto && paced && multi(event) >= 64,event,auto ? batches : 1);
+  const p = curPack(), count = multi(event);
+  const draw = auto && localBulkAuto && count*batches >= 8192
+    ? settleCountedPull(p,event,batches) : settlePull(p, auto && paced && count >= 64,event,auto ? batches : 1);
   if (!draw) {
     if (!auto) toast('Token 不足', `这次抽卡需要 ${fmt(pullCost(p))} Token`);
     return false;
@@ -14085,15 +14390,17 @@ function advanceSimulation(now, dt, elapsed, background, frozen) {
     if (!document.hidden && off && off.earned > 0) toast('欢迎回来', `离开 ${fmtDur(off.sec)}，按 ${Math.round(off.rate * 100)}% 效率获得 ${fmt(off.earned)} Token`);
     dt = 0.1;
   }
-  if (buffs.some(b => b.until <= now)) {
-    buffs = buffs.filter(b => b.until > now); invalidateProduction(); markDirty('pull', 'models');
+  const tickBuffs = buffs;
+  if (buffs.some(b => localBulkAuto && b.type === 'rush' ? b.drawUntil <= elapsed : b.until <= now)) {
+    buffs = buffs.filter(b => localBulkAuto && b.type === 'rush' ? b.drawUntil > elapsed : b.until > now);
+    invalidateProduction(); markDirty('pull', 'models');
   }
   lastYield = computeYield();
   const displayedYield = lastYield * eventMultiplier('tokens');
   if (Number.isFinite(displayedYield) && displayedYield > S.titlePeakTps) S.titlePeakTps = Math.min(displayedYield, 1e300);
   addTokens(eventTokenCredit(lastYield,dt,elapsed));
   if (liveGPU) advanceOnlineGPU(lastYield,dt,elapsed);
-  advanceAutoPull(dt,background);
+  advanceAutoPull(dt,background,elapsed,tickBuffs);
   if (S.autoReb && S.tech.autoReb && S.tokens >= rebirthCost()) doRebirth(true);
   if (S.autoBench && S.tech.autoBench && now >= nextAutoBench) { nextAutoBench = now + 8000; runBench(true); }
   advanceNews(now, !document.hidden);
