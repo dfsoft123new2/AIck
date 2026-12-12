@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-pa8GlCBxjKSVHuF1kvLiTkJ4XWKh/rfuC3sIgvv8dE8='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-/dAPO9aDrK2W8E6iAlbzkmjfGQYJjbR1vR6gbCzeXHo='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>算力祈愿 1 · 额外版</title>
+<title>算力祈愿 1 · 开发测试版</title>
 <style>/* ========== Tokens ========== */
 :root {
   color-scheme: light;
@@ -303,6 +303,13 @@ html[data-pure-mode] #pullControls .pull-box > :not(#pullBtn) { display:none; }
 html[data-pure-mode] .views { max-width:1040px; margin-inline:auto; padding:16px 14px 0; }
 html[data-pure-mode] #view-pull .view-head { align-items:center; flex-wrap:nowrap; }
 #pureModeBtn { min-height:44px; flex:none; }
+.test-news-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.test-news-actions .btn, .test-news-fields select { min-height:44px; }
+html[data-pure-mode] #testNewsBtn { display:none; }
+.test-news-fields { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.test-news-fields select { display:block; width:100%; margin-top:5px; }
+.test-news-fields strong { color:var(--copper); }
+.test-news-fields .test-news-actions { justify-content:space-between; }
 html[data-pure-mode] #pullControls {
   position:sticky; bottom:0; z-index:4; grid-template-columns:minmax(0,1fr);
   padding:10px 0 max(12px, env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line);
@@ -2278,7 +2285,7 @@ html[data-static-cards] .archive-material-art > img { visibility:visible; }
 <div class="intro" id="intro" role="button" tabindex="0" aria-label="进入游戏">
   <svg class="mark" viewBox="0 0 120 120" aria-hidden="true" id="introMark"></svg>
   <h1>算力祈愿</h1>
-  <div class="en">FRONTIER PULL · 额外版</div>
+  <div class="en">FRONTIER PULL · 开发测试版</div>
   <p>用 Token 租下算力集群，抽出当下最强的 AI 模型，让它们替你日夜推理。</p>
   <button class="btn go" id="introGo" disabled>正在载入…</button>
 </div>
@@ -4482,10 +4489,12 @@ function buffSeconds(base, event = false) { return base * (1 + 0.2 * S.tech.news
 function addBuff(b) {
   const dur = buffSeconds(b.dur || 30, b.event);
   const drawSince = performance.now();
-  buffs.push({ type: b.type, mul: b.mul, lab: b.lab || null, label: b.label, until: Date.now() + dur * 1000,
-    drawSince, drawUntil: drawSince + dur * 1000 });
+  const buff = { type: b.type, mul: b.mul, lab: b.lab || null, label: b.label, until: Date.now() + dur * 1000,
+    drawSince, drawUntil: drawSince + dur * 1000 };
+  buffs.push(buff);
   if (b.type === 'lab') invalidateProduction();
   markDirty('hud');
+  return buff;
 }
 function techDouble(key) { return 1 + S.tech[key]; }
 function omniResearchMul() { return S.tech.omniResearch ? 2 : 1; }
@@ -5419,26 +5428,31 @@ function newsEffect({ def, lab }) {
   return effect;
 }
 function newsTiming(def) { return def.dur ? `领取后持续 ${Math.round(buffSeconds(def.dur,true))} 秒` : '领取后立即生效'; }
-function claimNews(visible = true) {
-  if (!news || Date.now() >= news.expires) return;
-  const { def, lab } = news;
-  const title = newsText(def.title, lab);
-  const desc = visible ? newsEffect(news) + (def.dur ? ' · ' + newsTiming(def) : '') : '';
+function applyNewsReward({ def, lab }) {
+  let buff;
   if (def.type === 'cash') addTokens(newsCash());
   else if (def.type === 'gpu') S.gpu += newsStrength();
   else if (def.type === 'pity') { const p = curPack(); S.pity[pityKey(p)] = newsPity(p); }
   else {
     const mul = newsBuffMul(def), targetLab = def.type === 'uplab' ? S.upLab : def.type === 'lab' ? lab : null;
-    addBuff({ type: targetLab ? 'lab' : def.type, mul, dur: def.dur, event: true, lab: targetLab, label: targetLab ? LABS[targetLab].name + ' ×' + mul : title });
+    buff = addBuff({ type: targetLab ? 'lab' : def.type, mul, dur: def.dur, event: true, lab: targetLab, label: targetLab ? LABS[targetLab].name + ' ×' + mul : newsText(def.title, lab) });
   }
   S.stats.news++;
+  markDirty('hud', 'pull');
+  return buff;
+}
+function claimNews(visible = true) {
+  if (!news || Date.now() >= news.expires) return;
+  const { def, lab } = news;
+  const title = newsText(def.title, lab);
+  const desc = visible ? newsEffect(news) + (def.dur ? ' · ' + newsTiming(def) : '') : '';
+  applyNewsReward(news);
   news = null; scheduleNews();
   if (visible) {
     renderNews();
     toast(title, desc, 'news');
     playRare(false);
   }
-  markDirty('hud', 'pull');
 }
 
 /* =================== DAILY / CODES / ACH =================== */
@@ -5478,6 +5492,7 @@ function checkAch() {
 }
 
 const LOCAL_MANUAL_DRAW_LIMIT = 100;
+const COUNTED_DRAW_THRESHOLD = 8192;
 const DRAW_WINDOW_MS = 1000;
 const localManualDrawTimes = new Float64Array(LOCAL_MANUAL_DRAW_LIMIT).fill(-Infinity);
 let localManualDrawSlot = 0;
@@ -5561,7 +5576,9 @@ const combinedAutoPullInterval = (event = activeGameplayEvent()) => {
 };
 const officialDrawWait = at => officialDrawTimes[officialDrawSlot] + DRAW_WINDOW_MS - at;
 const MAX_AGGREGATED_SETTLEMENTS = 2;
-const MAX_COUNTED_CARDS = 1e9;
+// Count sampling scales with the outcome table, not the number of tickets.
+// Keep every split and its n+1 order statistic within exact integer range.
+const MAX_COUNTED_CARDS = 2 ** 52;
 function offlineGroupLimit(batchSize) { return Math.max(1,Math.floor(MAX_COUNTED_CARDS / batchSize)); }
 function officialBatchCapacity(at, rate, requested) {
   if (rate > OFFICIAL_DRAW_RATE) return requested;
@@ -5599,7 +5616,11 @@ const drainAutoPull = (background = document.hidden) => {
     const canOfficial = officialCapacity > 0, canNormal = normalReady > 0;
     if (!canNormal && !canOfficial) break;
     const official = canOfficial && (!canNormal || preferOfficial);
-    const requested = official ? officialCapacity : normalReady;
+    // Both sources buy the same tickets. Only combine counted draws, after
+    // applying the official rolling limit, and keep each clock's own balance.
+    const combined = normalReady + officialCapacity;
+    const merge = offlineClock && canNormal && canOfficial && combined <= groupLimit && combined*batchSize >= COUNTED_DRAW_THRESHOLD;
+    const requested = merge ? combined : official ? officialCapacity : normalReady;
     let settled = requested;
     if (requested > 1) {
       const cost = pullCost(curPack(),event);
@@ -5611,16 +5632,18 @@ const drainAutoPull = (background = document.hidden) => {
       }
     }
     if (settled < 1 || !doPull(true, null, accelerated,event,background,settled)) { autoAcc = officialAcc = officialBoostAcc = 0; pullShort = true; break; }
-    if (official) {
+    const paidOfficial = official ? Math.min(officialCapacity,settled) : Math.max(0,settled-normalReady);
+    if (paidOfficial) {
       // Only the last rolling second of click slots is needed.
-      if (settled >= OFFICIAL_DRAW_RATE) officialDrawTimes.fill(at);
-      else for (let i = 0; i < settled; i++) {
+      if (paidOfficial >= OFFICIAL_DRAW_RATE) officialDrawTimes.fill(at);
+      else for (let i = 0; i < paidOfficial; i++) {
         officialDrawTimes[officialDrawSlot] = at;
         officialDrawSlot = (officialDrawSlot + 1) % OFFICIAL_DRAW_RATE;
       }
-      if (boosted) officialBoostAcc -= settled;
-      else officialAcc -= settled;
-    } else autoAcc -= settled;
+      if (boosted) officialBoostAcc -= paidOfficial;
+      else officialAcc -= paidOfficial;
+    }
+    autoAcc -= settled-paidOfficial;
     preferOfficial = !official;
     meterBatches += settled; pullShort = false;
     if (settled < requested) { autoAcc = officialAcc = officialBoostAcc = 0; pullShort = true; break; }
@@ -5833,7 +5856,7 @@ async function seedExtraSave(edition, originalRaw, originalText) {
   }
   const copy = originalRaw ?? await sealSaveText(originalText);
   if (lsGet(key) === null && lsGet(extra) === null && !lsSet(key,copy)) {
-    throw Error('无法保存额外版的存档副本，请检查浏览器存储空间。');
+    throw Error('无法保存开发测试版的存档副本，请检查浏览器存储空间。');
   }
 }
 async function loadSaveVault() {
@@ -9620,7 +9643,7 @@ const doPull = (auto, originEl, paced = false, event = activeGameplayEvent(), ba
     return false;
   }
   const p = curPack(), count = multi(event);
-  const draw = auto && localBulkAuto && count*batches >= 8192
+  const draw = auto && localBulkAuto && count*batches >= COUNTED_DRAW_THRESHOLD
     ? settleCountedPull(p,event,batches) : settlePull(p, auto && paced && count >= 64,event,auto ? batches : 1);
   if (!draw) {
     if (!auto) toast('Token 不足', `这次抽卡需要 ${fmt(pullCost(p))} Token`);
@@ -15135,6 +15158,85 @@ if (saveVaultManagesLocal()) {
   $('#intro').inert = true;
   void loadSaveVault().then(init,showSaveVaultLoadError);
 } else init();
+
+// Only included in the offline testing edition. Never consume the scheduled news slot.
+if (offlineReleaseEdition === 'extra') {
+  const pure = $('#pureModeBtn'), actions = document.createElement('div');
+  actions.className = 'test-news-actions';
+  actions.innerHTML = '<button class="btn small" type="button" id="testNewsBtn" aria-haspopup="dialog">发放热点</button>';
+  pure.before(actions);
+  actions.append(pure);
+  const manual = new WeakMap();
+  let selected = 'rush';
+  on('#testNewsBtn','click', () => {
+    openModal(`<div class="modal-h"><h3>发放热点</h3><button class="x-btn" aria-label="关闭">×</button></div>
+      <div class="test-news-fields">
+        <label>热点<select class="input" id="testNewsType">${NEWS.map(n =>
+          `<option value="${n.type}">${esc(n.title.replace('{lab}', '指定实验室'))}</option>`).join('')}</select></label>
+        <label hidden>实验室<select class="input" id="testNewsLab">${UP_LABS.map(k =>
+          `<option value="${k}">${esc(LABS[k].name)}</option>`).join('')}</select></label>
+        <div><strong id="testNewsEffect"></strong><p class="desc" id="testNewsTiming"></p></div>
+        <div class="test-news-actions">
+          <button class="btn ghost small" id="testNewsClear">清除手动加成</button>
+          <button class="btn" id="testNewsGrant">立即发放</button>
+        </div>
+        <div class="muted" role="status" id="testNewsStatus">仅当前开发测试版存档生效</div>
+      </div>`, () => {
+      const type = $('#testNewsType'), lab = $('#testNewsLab'), status = $('#testNewsStatus');
+      const grant = $('#testNewsGrant'), clear = $('#testNewsClear');
+      type.value = selected;
+      lab.value = S.upLab;
+      function preview() {
+        const def = NEWS.find(n => n.type === type.value);
+        if (!def || !UP_LABS.includes(lab.value)) { grant.disabled = true; return; }
+        selected = def.type;
+        lab.parentElement.hidden = def.type !== 'lab';
+        const reward = {def,lab:lab.value}, p = curPack();
+        const key = def.type === 'lab' ? `lab:${lab.value}` : def.type;
+        const layers = buffs.filter(b => manual.get(b) === key);
+        const unavailable = def.type === 'pity' && (p.noPityNews || !pityN(p) || newsPity(p) <= pityProgress(p));
+        grant.disabled = unavailable || drawPlayBlocked();
+        clear.disabled = !buffs.some(b => manual.has(b));
+        textIfChanged($('#testNewsEffect'), unavailable ? `${p.name}当前无法推进保底` : newsEffect(reward));
+        textIfChanged($('#testNewsTiming'), def.dur
+          ? `持续 ${Math.round(buffSeconds(def.dur,true))} 秒 · 手动 ${layers.length}/2 层${layers.length >= 2 ? ' · 再发刷新最早一层' : ''}`
+          : '即时奖励 · 清除加成不会撤回奖励');
+        return {reward,key,layers};
+      }
+      type.onchange = lab.onchange = () => { status.textContent = ''; preview(); };
+      function update(message) {
+        lastYield = computeYield();
+        markDirty('pull','models','bench','hud');
+        renderHUD(true); renderActive(true); preview();
+        status.textContent = message;
+      }
+      grant.onclick = () => {
+        tick();
+        const choice = preview();
+        if (!choice || grant.disabled) return;
+        const {reward,key,layers} = choice;
+        const effect = newsEffect(reward);
+        if (layers.length >= 2) buffs = buffs.filter(b => b !== layers[0]);
+        const buff = applyNewsReward(reward);
+        if (buff) manual.set(buff,key);
+        else saveLocal();
+        update(`已发放：${effect}`);
+      };
+      clear.onclick = () => {
+        tick();
+        buffs = buffs.filter(b => !manual.has(b));
+        invalidateProduction();
+        update('已清除手动发放的限时加成');
+      };
+      // Production, pity progress and remaining layers may change while the dialog is open.
+      function refresh() {
+        if (!type.isConnected) return;
+        preview(); setTimeout(refresh, 500);
+      }
+      refresh();
+    });
+  });
+}
 
 })();
 </script>
