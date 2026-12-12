@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-iPb/JCN1q+LAY+gZPzrxIv8TPcsAFu2cSAg/TtXxf0k='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-vl5hrGHny4YZfVecxtRw7VT0w1cOPp9uwhsygmHjTDM='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <style>/* ========== Tokens ========== */
@@ -2440,13 +2440,14 @@ html[data-static-cards] .archive-material-art > img { visibility:visible; }
             <h3>按实验室</h3>
             <div class="dex-filter">
               <label for="dexTier">稀有度</label>
-              <select class="input" id="dexTier" aria-controls="dexLabGroups"><option value="">全部</option></select>
+              <select class="input" id="dexTier" aria-controls="dexPinned dexHidden dexLabGroups dexOrdinal"><option value="">全部</option></select>
               <span class="side" id="dexMatchCount" role="status"></span>
             </div>
           </div>
+          <div id="dexPinned" class="lab-block" hidden></div>
+          <div id="dexHidden" class="lab-block" hidden></div>
           <div id="dexLabGroups"></div>
           <div id="dexOrdinal" class="lab-block" hidden></div>
-          <div id="dexHidden" class="lab-block" hidden></div>
           <p class="note" id="dexEmpty" hidden>没有这个稀有度的模型。</p>
         </div>
       </section>
@@ -8537,6 +8538,12 @@ function cardArt(m, v = 0, skin = artSkinForVariant(m,v)) {
 }
 const LEAK_MODEL = { id: 'leak', n: '权重泄露', c: '复制你最强的单卡产出', lab: 'humanity', t: 7, s: 'all', idx: 0, d: '一份来路不明的权重文件。它会复制你最强那张卡的产出。' };
 function modelOrLeak(id) { return id === 'leak' ? LEAK_MODEL : modelById(id); }
+// Draw results use a leak flag; the vault and catalogue use the model ID.
+function displayRank(card) {
+  if (card.leak || card.id === 'leak') return 4;
+  if (card.core) return 1 + card.layer;
+  return isHiddenCard(card.id) ? 1 : 0;
+}
 // Cache the illustration independently from the Ultra finish.
 const artUrls = new Map();
 function webpUrl(key, encoded) {
@@ -9361,7 +9368,8 @@ function showCine(r, replayFrom = null, pack = null) {
   const face = modelOrLeak(r.leak ? 'leak' : r.id);
   if (face?.plate && (replay || (!face.core && S.set.fx && !$('#adminCardReveal').open && !c.hasAttribute('data-replay')))) return showFilm(face,r,replayFrom);
   const bang = isExclamationResult(r);
-  const priority = isHorizonResult(r) && (!cineResult || (r.t === cineResult.t && (r.t === STAR_TIER || r.t === WEAVE_TIER || r.t === EPSILON_TIER || r.t >= AXIOM_FIRST_TIER)
+  const hiddenPriority = cineResult && Number(isHiddenCard(r.id)) - Number(isHiddenCard(cineResult.id));
+  const priority = hiddenPriority ? hiddenPriority > 0 : isHorizonResult(r) && (!cineResult || (r.t === cineResult.t && (r.t === STAR_TIER || r.t === WEAVE_TIER || r.t === EPSILON_TIER || r.t >= AXIOM_FIRST_TIER)
     ? compareReveals(r, cineResult) > 0 : r.t >= Number(c.dataset.tier)));
   if ($('#adminCardReveal').open || c.matches('.open[data-replay]') || (!replay && (!S.set.fx || (cineOpen && !priority)))) return;
   const m = face?.original ?? face;
@@ -9629,24 +9637,18 @@ function resultScore(r) { return isHorizonResult(r) ? 2e9 + r.t * VARIANTS.lengt
 const STAR_REVEAL_RANK = new Map(PACKS.find(p => p.hiddenModel === POLARIS_HIDDEN)?.sequence.map(([id],i) => [id,i]) ?? []);
 const WEAVE_REVEAL_RANK = new Map(PACKS.find(p => p.hiddenModel === WEAVE_HIDDEN)?.sequence.map(([id],i) => [id,i]) ?? []);
 function compareReveals(a, b) {
+  const group = displayRank(a) - displayRank(b);
+  if (group) return group;
   if (a.layer || b.layer) {
-    const rank = r=>r.core ? -1 : isHiddenCard(r.id) ? 1 : 0;
-    if (rank(a) !== rank(b)) return rank(a)-rank(b);
-    if (rank(a)) return 0;
+    if (a.core || isHiddenCard(a.id)) return 0;
     if (a.layer) a={...a,id:modelById(a.id).original.id};
     if (b.layer) b={...b,id:modelById(b.id).original.id};
   }
   if (!a.leak && !b.leak && a.t === ARCHIVE_TIER && b.t === ARCHIVE_TIER && a.id !== b.id) {
     return archiveArtById.get(a.id).index - archiveArtById.get(b.id).index;
   }
-  if (!a.leak && !b.leak && a.t === AXIOM_LAST_TIER && b.t === AXIOM_LAST_TIER) {
-    const hidden = Number(a.id === AXIOM_HIDDEN_MODEL?.id) - Number(b.id === AXIOM_HIDDEN_MODEL?.id);
-    if (hidden) return hidden;
-  }
   if (!a.leak && !b.leak && a.t === b.t && (a.t === STAR_TIER || a.t === WEAVE_TIER || a.t === EPSILON_TIER)) {
     if (a.id !== b.id) {
-      const hidden = Number(isHiddenCard(a.id)) - Number(isHiddenCard(b.id));
-      if (hidden) return hidden;
       const rank = a.t === STAR_TIER ? id => STAR_REVEAL_RANK.get(id) ?? -1
         : a.t === WEAVE_TIER ? id => WEAVE_REVEAL_RANK.get(id) ?? -1 : id => epsilonIndexFromId(id) ?? -1;
       const delta = rank(a.id) - rank(b.id);
@@ -9656,9 +9658,10 @@ function compareReveals(a, b) {
   return resultScore(a) - resultScore(b);
 }
 function cinePick(sorted, auto) {
-  if (sorted.some(r=>r.core)) sorted=sorted.filter(r=>!r.core);
   if (auto && !S.set.autoCine) return;
-  if (isHiddenCard(sorted[0]?.id)) return sorted[0];
+  const hidden = sorted.find(r => isHiddenCard(r.id));
+  if (hidden) return hidden;
+  if (sorted.some(r=>r.core)) sorted=sorted.filter(r=>!r.core);
   const prefs = S.set.cine;
   if (prefs?.custom) return sorted.find(r => prefs.tiers.includes(r.leak ? 'LEAK' : TIERS[r.t].id));
   const ultra = sorted.find(r => r.v === ULTRA_VARIANT);
@@ -9686,28 +9689,27 @@ function afterPull(res, auto, p, originEl, paced = false, hits = null, count = r
   lastResultMeta = { auto, pack: p.id, count, at: now, fly: !auto && !pureMode };
   // log & rare broadcast
   const logBatch = [];
-  let hasHiddenHit = false;
+  let hiddenHit;
   for (const r of lastResults) {
-    if (isHiddenCard(r.id)) hasHiddenHit = true;
+    if (!hiddenHit && isHiddenCard(r.id)) hiddenHit = r;
     if (!r.leak && r.t < 3 && r.v < 2) continue;
     const entry = { id: r.leak ? 'leak' : r.id, v: r.v, ts: now, n: r.n };
     logBatch.push(entry);
   }
-  // Match sequential unshift order, without shifting the previous log once per card.
-  if (logBatch.length) S.log = logBatch.reverse().concat(S.log).slice(0, 60);
+  if (logBatch.length) S.log = logBatch.concat(S.log).slice(0, 60);
   if (rareBatch.length) {
     if (!offlineReleaseEdition) queueWorldHits(rareBatch);
     S.rare = rareBatch.reverse().concat(S.rare).slice(0, 8);
     if (!offlineReleaseEdition) cloudBump(true);
   }
-  const best = lastResults[0];
-  const hidden = isHiddenCard(best?.id);
-  if (hasHiddenHit) { saveLocal(false,true); if (!offlineReleaseEdition) cloudBump(true); }
+  // Display pins must not suppress a hidden reveal or a regular card's first discovery.
+  const best = hiddenHit ?? lastResults.find(r => !r.core) ?? lastResults[0];
+  if (hiddenHit) { saveLocal(false,true); if (!offlineReleaseEdition) cloudBump(true); }
   markDirty('pullLite', 'models', 'bench', 'hud');
   if (background || pureMode || (typeof guestSaveFailed !== 'undefined' && guestSaveFailed)) return;
-  const archiveRepeat = p.archive && auto && !hidden && !best?.isNew && now < nextArchiveAutoCine;
+  const archiveRepeat = p.archive && auto && !hiddenHit && !best?.isNew && now < nextArchiveAutoCine;
   const cine = archiveRepeat ? null : cinePick(lastResults, auto);
-  if (hidden) {
+  if (hiddenHit) {
     const m = modelById(best.id);
     if (cine === best && S.set.fx && (m === HIDDEN_CARD && best.v !== ULTRA_VARIANT ? showAdminCardReveal(best) : showCine(best))) {
       if (!m.plate && !(archiveArtById.has(best.id) && typeof archiveMaterialRuntime !== 'undefined')) playRare(true, rareCineSound(best));
@@ -9924,15 +9926,18 @@ function renderPull() {
   if (S.layer) {
     const portion=1/100**S.layer, goal=pityN(p), progress=pityProgress(p);
     $('#packTitle').textContent += ` · 奇点 ${layerMarks[S.layer]}`;
-    $('#rates').innerHTML = [['奇点',1-portion],['原池',portion]].map(([label,pr])=>`<div class="rate-row"><b>${label}</b><div class="bar gold"><i style="width:${pr*100}%"></i></div><span class="p">${trim0((pr*100).toFixed(2))}%</span></div>`).join('') +
-      `<div class="note">原池含本层专属隐藏卡，单抽概率 ${fmtProb(p.hiddenChance*portion)}。无变体、无权重泄露。</div>`;
+    $('#rates').innerHTML = [['奇点',1-portion],['原池',portion]].map(([label,pr])=>`<div class="rate-row"><b>${label}</b><div class="bar gold"><i style="width:${pr*100}%"></i></div><span class="p">${trim0((pr*100).toFixed(2))}%</span></div>`).join(
+      `<div class="note">原池含本层专属隐藏卡，单抽概率 ${fmtProb(p.hiddenChance*portion)}。无变体、无权重泄露。</div>`);
     $('#pity').innerHTML = goal ? `<div class="pity-top"><span>距 ${tierMark(p.pt)} 保底 <b class="num">${fmt(goal-progress)}</b> 抽</span><span class="num">${fmt(progress)}/${fmt(goal)}</span></div><div class="bar gold"><i style="width:${progress/goal*100}%"></i></div><div class="note">奇点不计入保底。</div>` : '<div class="note">此卡池无保底。</div>';
     renderResults(); renderLog(); return;
   }
+  const leakRate = leakChance(p);
+  const specialRates = (leakRate ? `<div class="note">权重泄露 ${fmtProb(leakRate)}</div>` : '') +
+    (p.hiddenChance ? '<div class="note">有隐藏卡</div>' : '');
   if (p.axiom) {
-    const leak = leakChance(p), rates = [[AXIOM_FIRST_TIER,drawTables.get(p).normalCutoff-leak],...p.rare];
-    $('#rates').innerHTML = rates.reverse().map(([t,pr]) => `<div class="rate-row">${tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5,pr*100)}%;background:${tierColor(t)}"></i></div><span class="p">${pr >= .001 ? trim0((pr*100).toFixed(3))+'%' : fmtProb(pr)}</span></div>`).join('') + '<div class="note" style="margin-top:8px">有隐藏卡</div>';
-    $('#pity').innerHTML = `<div class="note" style="margin-top:10px">每档 5 款，同档等概率。变体概率：${variantProbs().slice(1).map((pr,i)=>`${VARIANTS[i+1].name} ${fmtProb(pr)}`).join('，')}。权重泄露 ${fmtProb(leak)}。此卡池无保底。</div>`;
+    const rates = [[AXIOM_FIRST_TIER,drawTables.get(p).normalCutoff-leakRate],...p.rare];
+    $('#rates').innerHTML = specialRates + rates.reverse().map(([t,pr]) => `<div class="rate-row">${tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5,pr*100)}%;background:${tierColor(t)}"></i></div><span class="p">${pr >= .001 ? trim0((pr*100).toFixed(3))+'%' : fmtProb(pr)}</span></div>`).join('');
+    $('#pity').innerHTML = `<div class="note" style="margin-top:10px">每档 5 款，同档等概率。变体概率：${variantProbs().slice(1).map((pr,i)=>`${VARIANTS[i+1].name} ${fmtProb(pr)}`).join('，')}。此卡池无保底。</div>`;
     renderResults(); renderLog(); return;
   }
   const maxP = Math.max(...p.r.map(x => x[1]));
@@ -9940,7 +9945,7 @@ function renderPull() {
   if (p.special) rates.unshift([p.special.t, p.special.chance]);
   if (p.rare) rates.unshift(...groupedRareRates(p.rare).reverse());
   $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.ordinal || p.unknownRates ? '？？？' : displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${pr * 100}%` : p.hiddenChance && pr >= 0.01 ? trim0((pr * 100).toFixed(5)) + '%' : fmtProb(pr))}</span></div>`).join('');
-  if (p.hiddenChance) $('#rates').insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:8px">有隐藏卡</div>');
+  if (specialRates) $('#rates').insertAdjacentHTML('afterbegin', specialRates);
   if (p.archive) {
     $('#pity').innerHTML = `<div class="note" style="margin-top:10px">变体概率：${variantProbs().slice(1).map((pr,i)=>`${VARIANTS[i+1].name} ${fmtProb(pr)}`).join('，')}。每款独立定率，无保底、UP 或权重泄露。单卡概率见图鉴详情。</div>`;
     renderResults(); renderLog(); return;
@@ -9949,7 +9954,7 @@ function renderPull() {
   const pn = pityN(p), pc = pityProgress(p, pn);
   $('#pity').innerHTML = `${pn ? `<div class="pity-top"><span>距保底 <b>${TIERS[p.pt].id}</b> 还有 <b class="num">${fmt(pn - pc)}</b> 抽</span><span class="num">${fmt(pc)}/${fmt(pn)}</span></div>
     <div class="bar gold"><i style="width:${pc / pn * 100}%"></i></div>` : ''}
-    <div class="note" style="margin-top:10px">变体概率：${VARIANTS.slice(1).map((v,i) => `${v.name} ${fmtProb(vp[i+1])}`).join('，')}。权重泄露 ${fmtProb(leakChance(p))}。${p.special ? '! 含所有变体，单抽 1/1亿，不消耗保底。常规抽取的未知档合计 1/20万，五款各 1/100万；保底只给 ℵ。' : ''}${p.id === 15 ? 'ω级概率显示为“？”，该级序数卡仍按各自固定概率抽取；ω固定卡、泄露和隐藏卡不推进保底，抽到 ! 重置保底。' : !pn ? '? 与 ! 的百分比仅适用于普通抽取；五款 ω 为固定单抽概率，均包含所有变体。此卡池无保底。' : p.rare ? 'ℵ 与 ? 的百分比仅适用于普通抽取；! 和 ω 为固定单抽概率，包含所有变体。泄露、!、ω 和隐藏卡不推进保底。' : p.id === 13 ? '表中概率以未触发泄露和保底为前提。基础保底 50,000 抽，受「保底协议」减免。泄露和隐藏卡不推进保底；抽到任一 ? 档或 ! 时重置。' : p.hiddenChance ? '隐藏卡不推进或重置保底。' : ''}</div>`;
+    <div class="note" style="margin-top:10px">变体概率：${VARIANTS.slice(1).map((v,i) => `${v.name} ${fmtProb(vp[i+1])}`).join('，')}。${p.special ? '! 含所有变体，单抽 1/1亿，不消耗保底。常规抽取的未知档合计 1/20万，五款各 1/100万；保底只给 ℵ。' : ''}${p.id === 15 ? 'ω级概率显示为“？”，该级序数卡仍按各自固定概率抽取；ω固定卡、泄露和隐藏卡不推进保底，抽到 ! 重置保底。' : !pn ? '? 与 ! 的百分比仅适用于普通抽取；五款 ω 为固定单抽概率，均包含所有变体。此卡池无保底。' : p.rare ? 'ℵ 与 ? 的百分比仅适用于普通抽取；! 和 ω 为固定单抽概率，包含所有变体。泄露、!、ω 和隐藏卡不推进保底。' : p.id === 13 ? '表中概率以未触发泄露和保底为前提。基础保底 50,000 抽，受「保底协议」减免。泄露和隐藏卡不推进保底；抽到任一 ? 档或 ! 时重置。' : p.hiddenChance ? '隐藏卡不推进或重置保底。' : ''}</div>`;
   renderResults();
   renderLog();
 }
@@ -10128,10 +10133,11 @@ function renderModels() {
   const output = m => (m === LEAK_MODEL ? S.leaks * prod.best : isHiddenCard(m.id) ? hiddenCardBase(m, prod.resonance) :
     m.layer || m.epsilonIndex !== undefined ? rawUnits(modelInventory(m)) * cardProductionUnit(m) : prod.amounts[m.idx-1]) * mul * eventScale;
   const countFor = c => variant === null ? total(c) : c[variant];
-  if (vaultSort === 'out') list.sort((a, b) => output(b) - output(a));
-  else if (vaultSort === 'tier') list.sort((a, b) => b.t - a.t || bestVar(modelInventory(b)) - bestVar(modelInventory(a)));
-  else list.sort((a, b) => countFor(modelInventory(b)) - countFor(modelInventory(a)));
-  if (!Number(layer) && variant === null && S.leaks > 0 && vaultLab === 'all') list.unshift(LEAK_MODEL);
+  if (!Number(layer) && variant === null && S.leaks > 0 && vaultLab === 'all') list.push(LEAK_MODEL);
+  const withinGroup = vaultSort === 'out' ? (a, b) => output(b) - output(a)
+    : vaultSort === 'tier' ? (a, b) => b.t - a.t || bestVar(modelInventory(b)) - bestVar(modelInventory(a))
+    : (a, b) => countFor(modelInventory(b)) - countFor(modelInventory(a));
+  list.sort((a, b) => displayRank(b) - displayRank(a) || withinGroup(a, b));
   const wanted = new Set(list.map(m => m.id));
   for (const [id,row] of vaultRows) if (!wanted.has(id)) {
     vaultObserver?.unobserve(row.el); row.el.remove(); vaultRows.delete(id);
@@ -10303,16 +10309,32 @@ function dexVariantMask(copies) {
   if (copies) for (let v = 0; v < VARIANTS.length; v++) if (copies[v] > 0) mask |= 1 << v;
   return mask;
 }
-function syncHiddenDex() {
+const dexPins = [LEAK_MODEL, ...layerCores.filter(Boolean).reverse()];
+function pinLabel(m) { return m.core ? `奇点 ${layerMarks[m.layer]}` : m.n; }
+function syncSpecialDex() {
+  const tier = $('#dexTier').value, hideComplete = S.set.hideCompleteDex;
+  const pins = dexPins.filter(m => m === LEAK_MODEL ? S.leaks > 0 : owned(m));
+  const visiblePins = pins.filter(m => !hideComplete && (!tier || tier === m.id));
+  const pinned = $('#dexPinned'), pinKey = visiblePins.map(m => m.id).join('|');
+  const pinsChanged = dexGrid.pinKey !== pinKey;
+  if (pinsChanged) {
+    dexGrid.pinKey = pinKey;
+    pinned.hidden = !visiblePins.length;
+    pinned.innerHTML = visiblePins.length ? `<div class="dex-grid">${visiblePins.map(m => `<button type="button" class="dex-row" data-model="${m.id}"><span class="ic" aria-hidden="true">${sharedArt(m,0,true)}</span><span><span class="t1"><span class="tag">${m.core ? pinLabel(m) : 'LEAK'}</span><span>${modelNameHTML(m)}</span></span><span class="cells"><i class="c0 on" title="已收录"></i></span></span></button>`).join('')}</div>` : '';
+  }
   const slot = $('#dexHidden');
-  const rows = HIDDEN_MODELS.map(m => ({m, mask:dexVariantMask(modelInventory(m))}))
-    .filter(({m,mask}) => mask && (!S.set.hideCompleteDex || !m.layer && mask !== DEX_COMPLETE));
+  const collected = HIDDEN_MODELS.map(m => ({m, mask:dexVariantMask(modelInventory(m))})).filter(row => row.mask);
+  const rows = collected.filter(({m,mask}) => !hideComplete || !m.layer && mask !== DEX_COMPLETE);
   const key = rows.map(({m,mask}) => `${m.id}:${mask}`).join('|');
-  if (dexGrid.hiddenMask !== key) {
+  const hiddenChanged = dexGrid.hiddenMask !== key;
+  if (hiddenChanged) {
     dexGrid.hiddenMask = key;
     slot.innerHTML = rows.length ? `<div class="dex-grid">${rows.map(({m,mask}) => `<button type="button" class="dex-row${m===ARCHIVE_HIDDEN_MODEL?' archive-dex':''}" data-model="${m.id}"><span class="ic" aria-hidden="true">${sharedArt(m,0,true)}</span><span><span class="t1"><span class="tag">${HIDDEN_CARD_LABEL}</span><span>${modelNameHTML(m)}</span></span><span class="cells">${m.layer ? '<i class="c0 on" title="已收录"></i>' : VARIANTS.map((v,i) => `<i class="c${i}${mask & (1 << i) ? ' on' : ''}" title="${v.name}"></i>`).join('')}</span></span></button>`).join('')}</div>` : '';
   }
-  slot.hidden = !rows.length || !!$('#dexTier').value;
+  slot.hidden = !rows.length || !!tier && tier !== 'hidden';
+  dexGrid.specialMatches = visiblePins.length + (slot.hidden ? 0 : rows.length);
+  dexGrid.specialTotal = pins.length + collected.length;
+  return pinsChanged || hiddenChanged;
 }
 function ordinalDexRows() {
   return $$('#dexOrdinal .dex-row').map(el => ({el, id:el.dataset.model, tier:TIERS[EPSILON_TIER].id,
@@ -10364,7 +10386,7 @@ function mountDex() {
 }
 function filterDexTier() {
   if (!dexGrid) return;
-  syncHiddenDex();
+  syncSpecialDex();
   const tier = $('#dexTier').value;
   const hideComplete = S.set.hideCompleteDex;
   dexGrid.hideComplete = hideComplete;
@@ -10390,17 +10412,17 @@ function filterDexTier() {
     if (show) ordinalMatches++;
   }
   $('#dexOrdinal').hidden = !ORDINAL_ENGINE_ENABLED || (!!tier && tier !== TIERS[EPSILON_TIER]?.id);
-  $('#dexEmpty').hidden = matches + ordinalMatches > 0;
+  const visible = matches + ordinalMatches + dexGrid.specialMatches;
+  $('#dexEmpty').hidden = visible > 0;
   textIfChanged($('#dexEmpty'), hideComplete ? '没有符合条件的未集齐模型。' : '没有这个稀有度的模型。');
   const epsilonOnly = ORDINAL_ENGINE_ENABLED && tier === TIERS[EPSILON_TIER]?.id;
-  const visible = epsilonOnly ? ordinalMatches : matches + ordinalMatches;
-  const totalRows = epsilonOnly ? dexGrid.ordinalRows.length : dexGrid.rows.length + dexGrid.ordinalRows.length;
+  const totalRows = epsilonOnly ? dexGrid.ordinalRows.length : dexGrid.rows.length + dexGrid.ordinalRows.length + dexGrid.specialTotal;
   textIfChanged($('#dexMatchCount'), `显示 ${visible} / ${totalRows} 款${epsilonOnly ? ' · 无上限' : ''}`);
 }
 function syncDex() {
-  syncHiddenDex();
+  const specialChanged = syncSpecialDex();
   const epsilonChanged = syncEpsilonDex();
-  if (epsilonChanged) filterDexTier();
+  if (epsilonChanged || specialChanged) filterDexTier();
   const hidden = hiddenDexCount(), hiddenCount = $('#dexHiddenCount');
   hiddenCount.hidden = !hidden;
   textIfChanged(hiddenCount, hidden ? `${hidden}/${HIDDEN_MODELS.reduce((n,m)=>n+(m.layer?1:VARIANTS.length),0)}` : '');
@@ -10456,7 +10478,8 @@ function renderDex() {
   };
   const big = order.filter(k => LAB_MODELS[k].length >= 3), small = order.filter(k => LAB_MODELS[k].length < 3);
   $('#dexLabGroups').innerHTML = big.map(block).join('') + `<div class="lab-minis">${small.map(block).join('')}</div>`;
-  $('#dexTier').append(...TIERS.map(t => new Option(t.glyph ? t.name : `${t.id} · ${t.name}`, t.id)));
+  $('#dexTier').append(...dexPins.map(m => new Option(pinLabel(m),m.id)), new Option(HIDDEN_CARD_LABEL,'hidden'),
+    ...TIERS.map(t => new Option(t.glyph ? t.name : `${t.id} · ${t.name}`, t.id)));
   dexGrid = mountDex();
   syncEpsilonDex(true);
   syncDex();
@@ -10472,7 +10495,9 @@ function renderTierRules() {
   el.dataset.done = '1';
   el.innerHTML = `<div class="panel-h"><h3>定级规则</h3><span class="side">游戏内的主观评分，各项 1–10 分</span></div>
     <p class="note" style="margin:0 0 10px;max-width:72ch">稀有度看三项总分：<b>能力</b>是放在今天看的水平，<b>影响力</b>是对行业和大众的冲击，<b>调用量</b>是巅峰时期的使用规模。所以 ChatGPT、DeepSeek-R1 这样的老模型也能进 LR。点开任意一张卡可以看到它的三项分数。</p>
-    <div class="tier-rules">${TIERS.map((T, t) => `<div class="tr">${tierTag(t)}<span>${T.name}</span><span class="rg num">${t < 6 ? tierRange(t) : t === 6 ? '未公开发布' : t === 7 ? '虚构未来' : t === 8 ? '远未来设想' : t === WEAVE_TIER ? '天渊织界' : t === ARCHIVE_TIER ? '诸纪元封存' : t >= AXIOM_FIRST_TIER ? '万律铸宙' : '无法定级'}</span><span class="ct num">${t === EPSILON_TIER ? '∞' : MODELS_BY_TIER[t].length} 款</span></div>`).join('')}</div>`;
+    <div class="tier-rules">${dexPins.map(m => `<div class="tr"><span class="tag">${pinLabel(m)}</span><span class="rg">${m.core ? `最高单卡 × ${m.share*100}%` : '复制最高单卡'}</span></div>`).join('')}
+    <div class="tr"><span class="tag">${HIDDEN_CARD_LABEL}</span><span class="rg">卡池专属</span><span class="ct num">${HIDDEN_MODELS.length} 款</span></div>
+    ${TIERS.map((T, t) => `<div class="tr">${tierTag(t)}<span>${T.name}</span><span class="rg num">${t < 6 ? tierRange(t) : t === 6 ? '未公开发布' : t === 7 ? '虚构未来' : t === 8 ? '远未来设想' : t === WEAVE_TIER ? '天渊织界' : t === ARCHIVE_TIER ? '诸纪元封存' : t >= AXIOM_FIRST_TIER ? '万律铸宙' : '无法定级'}</span><span class="ct num">${t === EPSILON_TIER ? '∞' : MODELS_BY_TIER[t].length} 款</span></div>`).join('')}</div>`;
 }
 function renderSeries() {
   const si = seriesInfo(), boost = seriesBoost();
