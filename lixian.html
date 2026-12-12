@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-fj3NoVh9JrXYupkAPymk2r9fDDijNww5u+RHAQpHy6Q='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-iPb/JCN1q+LAY+gZPzrxIv8TPcsAFu2cSAg/TtXxf0k='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <style>/* ========== Tokens ========== */
@@ -2095,6 +2095,7 @@ html[data-card-skin="classic"] .admin-card-cine-face { --np-face-clip:inset(1%);
 #cine[data-singularity]:is([data-settled],[data-film-starting]) #cineCard img { opacity:1; }
 #cine[data-film-starting] #cineCard video { opacity:0; }
 #cine[data-singularity] .film-status:not(:empty) { position:absolute; bottom:max(32px,env(safe-area-inset-bottom)); padding:8px 14px; color:#fff4df; background:#030407cf; border-radius:5px; font-size:14px; }
+#cine[data-singularity] .film-action { position:absolute; z-index:2; bottom:max(116px,32%); padding:12px 22px; min-height:46px; border:1px solid #e0bd7c; border-radius:6px; background:#090e18ed; color:#fff4df; font-family:inherit; font-weight:600; font-size:15px; cursor:pointer; }
 #cine[data-singularity] :is(#cineTitle,#cineSub) { position:absolute; left:0; width:100%; opacity:0; animation:none; transition:opacity .35s; pointer-events:none; }
 #cine[data-singularity][data-settled] :is(#cineTitle,#cineSub) { opacity:1; }
 #cine[data-singularity] #cineTitle { bottom:0; padding:52px 0 56px; background:linear-gradient(transparent,#030407ed); color:#fff4df; font:600 30px/1.25 'Songti SC','SimSun',serif; }
@@ -3782,7 +3783,7 @@ const TECH = [
   { key: 'doublePower', name: '战力共振', desc: '评测与排行榜战力 ×10，与红队演练叠乘。', max: 1, cost: () => 25000, eff: lv => `战力 ×${Math.pow(10, lv)}` },
   { key: 'officialRush', name: '连点超频', desc: '官方连点也享受自动抽卡速度热点。', max: 1, cost: () => 30000, eff: lv => lv ? '热点加速已启用' : '未解锁' },
   ...(singularityEnabled ? [
-    {key:'singularityGate',name:'奇点跃迁',desc:'解锁奇点 I、II 层。每层均有 20 张专属隐藏卡，独立收藏。',max:1,cost:()=>100_000,eff:lv=>lv?'已解锁两层':'未解锁'},
+    {key:'singularityGate',name:'奇点跃迁',desc:'解锁奇点 I、II 层。每升一层，单抽价格 ×100 亿。每层均有 20 张专属隐藏卡，独立收藏。',max:1,cost:()=>100_000,eff:lv=>lv?'已解锁两层':'未解锁'},
     {key:'singularityDouble',name:'双生映射',desc:'所有层的每批抽数、每次命中份数各 ×2，抽卡费用随抽数增加。',max:1,cost:()=>500_000,eff:lv=>lv?'抽数与份数 ×2':'未解锁'},
   ] : []),
   ...OFFLINE_GPU_RESEARCH,
@@ -4500,7 +4501,10 @@ function multi(event = activeGameplayEvent()) {
 function cloneN(event = activeGameplayEvent()) { return (1 + S.up.clone) * techDouble('doubleCopies') * (1 + 0.1*(S.up.tokenCopies || 0)) * eventMultiplier('copies',event) * drawBoost(); }
 function basePullInterval(lv = S.up.speed) { return Math.max(0.05, Math.pow(0.95, lv)) / techDouble('doubleSpeed'); }
 function interval(rush = buffMul('rush')) { return basePullInterval() / (1 + 0.1*(S.up.tokenSpeed || 0)) / rush; }
-function packCost(p,event = activeGameplayEvent()) { return p.cost * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event); }
+function packCost(p,event = activeGameplayEvent()) {
+  const base = p.cost * (1 - 0.03 * S.tech.discount) * buffMul('sale') * eventMultiplier('price',event);
+  return S.layer ? base * 10_000_000_000 ** S.layer : base;
+}
 function pullCost(p,event = activeGameplayEvent()) { return packCost(p,event) * multi(event); }
 function pityN(p) { return p.pn ? Math.max(10, Math.round(p.pn * (1 - 0.1 * S.tech.pity))) : 0; }
 function pityKey(p) { return S.layer ? `s${S.layer}:${p.id}` : p.id; }
@@ -9211,35 +9215,119 @@ function burstAt(el, color) {
   }
 }
 let cineOpen = false, cineCloseTimer, cineReturnFocus, cineResult;
-let filmWatch;
-function watchFilm(c,video) {
+let stopFilm, preferLiteFilm=false;
+function slowFilmConnection() {
+  const net=navigator.connection;
+  if (preferLiteFilm || net?.saveData || net?.downlink<8 || /2g|3g/.test(net?.effectiveType)) return true;
+  const nav=performance.getEntriesByType?.('navigation')[0];
+  return nav?.transferSize>0 && nav.responseEnd-nav.responseStart>nav.transferSize/1000;
+}
+function playFilm(c) {
+  const serial=c.dataset.singularity, next=$('#bangContinue');
+  const web=location.protocol==='https:' || location.protocol==='http:';
+  const sources=web && slowFilmConnection() ? ['lite'] : ['hd','lite'];
+  if (web && window.fetch && window.AbortController) sources.push('download');
+  const hd=`singularity/${serial}.mp4`, lite=`singularity/lite/${serial}.mp4`;
   const status=document.createElement('span');
   status.className='film-status'; status.setAttribute('role','status');
   c.append(status);
-  c.setAttribute('data-film-starting','');
-  let time=0, lastProgress=performance.now();
-  filmWatch=setInterval(()=>{
-    if (!video.isConnected) return;
-    const now=performance.now();
-    if (video.currentTime>time || document.hidden) {
-      if (video.currentTime>0 && video.readyState>=2) delete c.dataset.filmStarting;
-      time=video.currentTime; lastProgress=now;
-      if (status.textContent) status.textContent='';
-    } else if (now-lastProgress>=15000) settleFilm(true);
-    else if (now-lastProgress>=600 && !status.textContent) status.textContent='正在缓冲…';
-  },250);
-  video.onplaying=()=>{delete c.dataset.filmStarting; status.textContent='';};
+  next.textContent='跳过';
+  let resume=0;
+  function attempt() {
+    const mode=sources.shift(), video=document.createElement('video');
+    const controller=mode==='download' ? new AbortController() : null;
+    let objectURL, time=resume, lastProgress=performance.now(), waitingForTap=false;
+    video.playsInline=true; video.muted=!S.set.rareSfx;
+    video.setAttribute('webkit-playsinline','');
+    c.setAttribute('data-film-starting','');
+    $('#cineCard').append(video);
+    function fallback() {
+      if (!video.isConnected) return;
+      if (!sources.length) return settleFilm(true);
+      if (mode==='hd') preferLiteFilm=true;
+      resume=Math.max(resume,video.currentTime);
+      cleanup();
+      status.textContent='正在切换流畅版…';
+      attempt();
+    }
+    const watch=setInterval(()=>{
+      const now=performance.now();
+      if (waitingForTap || document.hidden || video.currentTime>time) {
+        lastProgress=now; time=video.currentTime;
+        if (!waitingForTap && !video.paused && time>resume && video.readyState>=2) {
+          delete c.dataset.filmStarting;
+          if (status.textContent) status.textContent='';
+        }
+        return;
+      }
+      const idle=now-lastProgress;
+      if (idle>=(mode==='hd'?3000:controller?18000:7500)) fallback();
+      else if (idle>=600 && !status.textContent) status.textContent='正在缓冲…';
+    },250);
+    function cleanup() {
+      clearInterval(watch);
+      controller?.abort();
+      video.onerror=video.onended=video.onplaying=video.onloadedmetadata=null;
+      video.pause(); video.remove(); video.removeAttribute('src'); video.load();
+      if (objectURL) URL.revokeObjectURL(objectURL);
+      c.querySelector('.film-action')?.remove();
+    }
+    stopFilm=cleanup;
+    video.onended=()=>settleFilm();
+    video.onerror=fallback;
+    video.onloadedmetadata=()=>{if (resume>0) video.currentTime=resume;};
+    video.onplaying=()=>{delete c.dataset.filmStarting; status.textContent='';};
+    async function play() {
+      waitingForTap=false; lastProgress=performance.now();
+      try { await video.play(); }
+      catch (error) {
+        if (!video.isConnected) return;
+        if (error.name!=='NotAllowedError') return fallback();
+        if (!video.muted) { video.muted=true; return play(); }
+        waitingForTap=true; status.textContent='';
+        filmAction(c,'点击播放',play);
+      }
+    }
+    // Some networks reject media Range requests. Only fetch a whole file for the small rendition.
+    async function load() {
+      if (controller) {
+        status.textContent='正在下载流畅版…';
+        const response=await fetch(lite,{signal:controller.signal,cache:'reload'});
+        if (!response.ok) throw Error('Film unavailable');
+        const blob=await response.blob();
+        if (!video.isConnected) return;
+        objectURL=URL.createObjectURL(blob);
+      }
+      video.src=objectURL || (mode==='hd'?hd:lite);
+      await play();
+    }
+    load().catch(fallback);
+  }
+  attempt();
+}
+function filmAction(c,label,action) {
+  const button=document.createElement('button');
+  button.type='button'; button.className='film-action'; button.textContent=label;
+  button.onclick=e=>{
+    e.stopPropagation(); button.remove(); $('#bangContinue').focus({preventScroll:true}); action();
+  };
+  c.append(button);
+  button.focus({preventScroll:true});
 }
 function settleFilm(failed=false) {
-  const c=$('#cine'), video=c.querySelector('video');
-  if (!video) return false;
-  clearInterval(filmWatch);
+  const c=$('#cine');
+  if (!stopFilm) return false;
+  stopFilm(); stopFilm=null;
   c.querySelector('.film-status')?.remove();
   delete c.dataset.filmStarting;
-  video.onerror=video.onended=video.onplaying=null;
-  video.pause(); video.remove(); video.removeAttribute('src'); video.load();
   c.setAttribute('data-settled','');
-  if (failed) $('#cineSub').textContent += ' · 影片未能载入';
+  if (failed) {
+    const sub=$('#cineSub'), caption=sub.textContent;
+    sub.textContent=location.protocol==='file:'?'影片未能载入 · 请检查同目录的 singularity 文件夹':'影片未能载入';
+    filmAction(c,'重新播放',()=>{
+      delete c.dataset.settled; sub.textContent=caption; playFilm(c);
+    });
+  }
   $('#bangContinue').textContent=c.hasAttribute('data-replay')?'返回详情':'继续';
   return true;
 }
@@ -9264,21 +9352,7 @@ function showFilm(m,r,trigger) {
   if (!trigger && matchMedia('(prefers-reduced-motion: reduce)').matches) {
     c.setAttribute('data-settled',''); next.textContent='继续'; return true;
   }
-  const video=document.createElement('video');
-  video.playsInline=true; video.muted=!S.set.rareSfx;
-  video.onended=()=>settleFilm();
-  video.onerror=()=>settleFilm(true);
-  video.src=`singularity/${m.plate.serial}.mp4`;
-  holder.append(video);
-  watchFilm(c,video);
-  video.play().catch(async error=>{
-    if (!video.isConnected) return;
-    if (error.name==='NotAllowedError') {
-      video.muted=true;
-      try { await video.play(); return; } catch {}
-    }
-    if (video.isConnected) settleFilm(true);
-  });
+  playFilm(c);
   return true;
 }
 function showCine(r, replayFrom = null, pack = null) {
@@ -9383,6 +9457,7 @@ function closeCine() {
   if (!c.classList.contains('open')) return;
   if (c.hasAttribute('data-singularity')) {
     settleFilm(); delete c.dataset.singularity; delete c.dataset.settled;
+    c.querySelector('.film-action')?.remove();
     $('#cineCard').replaceChildren();
   }
   if (typeof archiveMaterialRuntime !== 'undefined') archiveMaterialRuntime.stopCine();
@@ -14844,7 +14919,12 @@ on('#cine', 'click', () => {
   if (typeof archiveMaterialRuntime !== 'undefined' && archiveMaterialRuntime.skipCine()) return;
   closeCine();
 });
-on('#bangContinue', 'keydown', e => { if (e.key === 'Tab') e.preventDefault(); });
+on('#cine', 'keydown', e => {
+  if (e.key !== 'Tab') return;
+  e.preventDefault();
+  const action = $('#cine .film-action');
+  (action && e.target !== action ? action : $('#bangContinue')).focus();
+});
 on('#modalBack', 'click', e => { if (e.target.id === 'modalBack') closeModal(); });
 window.addEventListener('keydown', e => {
   if (e.key === 'F12') e.preventDefault();
