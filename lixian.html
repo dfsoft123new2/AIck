@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-rUN+apqrBiruMz5wVkheJ6VlsC1wqOpp30LdKsne0SY='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-3MfrJh951kZrQ/ePSHi07sQFQmAYNtIXAMpwyOrc+EY='; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算力祈愿 · Frontier Pull</title>
 <style>/* ========== Tokens ========== */
@@ -9983,6 +9983,13 @@ function markDirty(...v) { for (const x of v) dirty.add(x); }
 let currentView = 'pull';
 let hud;
 let lastHudRender = -Infinity;
+// A single chip can unlock research. Keep each whole-chip change visible.
+const gpuBalanceFormat = new Intl.NumberFormat('en-US');
+function formatGpuBalance(gpu) {
+  if (!Number.isSafeInteger(gpu)) return fmt(gpu);
+  if (S.set.numberFormat === 'scientific' && gpu !== 0) return gpu.toExponential().replace('e+', 'e');
+  return gpuBalanceFormat.format(gpu);
+}
 function renderHUD(force = false) {
   if (pureMode) return;
   const now = Date.now();
@@ -9999,7 +10006,7 @@ function renderHUD(force = false) {
   textIfChanged(hud.hudTokens, balance);
   hud.hudTokens.classList.toggle('long-number', balance.length > 11);
   textIfChanged(hud.hudRate, '+' + fmt(lastYield*eventMultiplier('tokens')) + '/s');
-  textIfChanged(hud.hudGpu, fmt(S.gpu));
+  textIfChanged(hud.hudGpu, formatGpuBalance(S.gpu));
   textIfChanged(hud.hudMul, '×' + fmtMul(globalMul()));
   renderBuffBadges(hud.hudBuffs, now);
   renderWorldEvent();
