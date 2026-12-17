@@ -1,0 +1,147 @@
+.card.edition.t-N{--tc:#c4cbd1}.card.edition.t-R{--tc:#86efbc}.card.edition.t-SR{--tc:#84cbff}.card.edition.t-SSR{--tc:#d1a6ff}.card.edition.t-UR{--tc:#ffd680}.card.edition.t-LR{--tc:#ff9561}.card.edition.t-MR{--tc:#ff8ec7}.card.edition.t-OR{--tc:#8afff3}.card.edition.t-SP{--tc:#d5bcff}.card.edition.t-EX{--tc:#ffd294}.card.edition.t-LEAK{--tc:#a2ffd6}
+/* Five separate enamel frames. The artwork, lettering and silhouette never move. */
+.card.edition[data-skin]{
+ --metal:var(--tc);--shade:color-mix(in srgb,var(--tc) 26%,#02050d);--base:#080b14;
+ --edge:linear-gradient(140deg,var(--metal),var(--shade) 24%,var(--metal) 47%,var(--shade) 76%,var(--metal));
+ background:linear-gradient(var(--base),var(--base)) padding-box,var(--edge) border-box;
+ border:2px solid transparent;border-radius:8px;box-shadow:0 4px 12px #0003,inset 0 0 0 1px #0009;min-width:0;
+}
+.card[data-skin].v1{--metal:#91faff;--shade:#114581;--base:#030f1e;--edge:linear-gradient(150deg,#6ff5ff,#0f527a 22%,#8fffe4 40%,#3a92e6 64%,#eeffff)}
+.card[data-skin].v2{--metal:#ffd398;--shade:#af2314;--base:#160411;--edge:linear-gradient(35deg,#fff89e,#ff492a 23%,#8a0c2b 29%,#ffad31 57%,#ffe5a4 67%,#df2317 86%,#ff9a70)}
+.card[data-skin].v3{--metal:#fcdaff;--shade:#7045aa;--base:#0b0c23;--edge:linear-gradient(135deg,#affffc,#8099ff,#ffc8f3 39%,#65ffe4,#b6aeff,#ff9de3)}
+.card[data-skin].v4{--metal:#ffe6a1;--shade:#b07936;--base:#180e1d;--edge:linear-gradient(138deg,#faeaba,#c08843 17%,#fff6bc 25%,#67ffe9 42%,#dec9ff 51%,#fff7bf 64%,#bd7c35 76%,#fff6d6 85%,#ffdda0)}
+.card[data-skin] .art{flex:none;overflow:hidden;isolation:isolate;position:relative}
+.card[data-skin] .art>img{object-fit:cover;filter:none;position:absolute;inset:0}
+.card[data-skin].edition .art::before,.card[data-skin].edition .art::after{content:none;animation:none!important}
+.card[data-skin] .art .die,.card[data-skin] .art .polish{position:absolute;inset:0;pointer-events:none;color:var(--metal);z-index:1}
+.card[data-skin] .art .die{background-position:center;background-size:cover;background-repeat:no-repeat}
+.card[data-skin].v3 .art>img{filter:none}
+.card[data-skin] .art .polish{z-index:2;opacity:0;mask-image:radial-gradient(circle at 50% 47.67%,transparent 35%,#000 53%);mix-blend-mode:screen}
+.card[data-skin] .art .polish:after{content:'';position:absolute;inset:0;background:linear-gradient(119deg,transparent 39%,#fffbdd35 45%,#fffef2ce 49%,transparent 50%,#fff6 51%,transparent 56%)}
+.card[data-skin].v1 .art .polish:after{background:radial-gradient(closest-side,#10a8ff00 60%,#15cdff93 82%,transparent 90%)}
+.card[data-skin].v2 .art .polish:after{background:conic-gradient(from 30deg at 50% 47.67%,transparent,#ff7b08ce 13%,transparent 20% 34%,#ff9a16cc 43%,transparent 50% 62%,#ff4a0ecc 78%,transparent 90%)}
+.card[data-skin].v3 .art .polish:after{background:linear-gradient(132deg,transparent 12%,#47ffe462 28%,#8280ffab 38%,#ff7aeca3 45%,#fff 49%,#5afff5b8 51%,#6294ff7f 56%,transparent 67%)}
+.card[data-skin].v4 .art .polish:after{background:linear-gradient(112deg,transparent 29%,#ffa11b48 40%,#ffde7bb6 48%,#fffde1 49%,#ffe39180 52%,transparent 66%)}
+.card[data-skin] .body{position:relative;min-width:0;width:100%;flex:1;gap:3px;min-height:56px;padding:8px 10px 10px}
+.card.edition[data-skin] .body{
+ border-top:1px solid color-mix(in srgb,var(--metal) 65%,transparent);
+ background:linear-gradient(106deg,var(--base) 12%,transparent 86%),repeating-linear-gradient(124deg,transparent 0 4px,#fff1 4px 5px),linear-gradient(142deg,var(--base) 41%,color-mix(in srgb,var(--shade) 45%,var(--base)) 77%,var(--base));
+ box-shadow:inset 0 2px 0 #000a,inset 0 -1px 0 #ffffff26;
+}
+.card.edition[data-skin] .body:after{content:'';position:absolute;background:var(--metal);bottom:4px;right:6px;width:17px;height:5px;clip-path:polygon(0 100%,32% 0,49% 0,17% 100%,34% 100%,66% 0,83% 0,51% 100%,68% 100%,100% 0,100% 100%);opacity:.8}
+.card.edition[data-skin] .nm{font-family:var(--font-ui);font-weight:700;line-height:1.15;font-size:15px;overflow-wrap:anywhere;color:#fffaf0;text-shadow:0 1px 3px #000}
+.card.edition[data-skin] .cd{color:var(--tc);font-size:11px;letter-spacing:.045em;max-width:100%}
+.card[data-skin].edition :is(.tier,.var){top:5px;left:5px;font:700 15px/1.4 var(--font-ui);text-align:center;min-width:25px;background:linear-gradient(145deg,var(--shade) -100%,#060912 73%);color:var(--tc);border:1px solid currentColor;box-shadow:0 2px 5px #0007,inset 0 0 0 1px #0008;padding:0 6px;border-radius:3px 3px 9px 3px}
+.card[data-skin].edition .var{left:auto;right:5px;font:700 12px/21px var(--font-ui);color:var(--metal);border-radius:3px 3px 3px 9px}
+.card[data-skin] .body :is(.cnt,.newb){top:0;bottom:auto;transform:translateY(-135%);border-radius:2px;line-height:1.45;font-size:10px;z-index:4;white-space:nowrap;padding:0 4px}
+.card[data-skin] .cnt{right:5%;background:#050910ef;color:#fff}.card[data-skin] .newb{left:5%;background:var(--metal);color:#141122}
+.card[data-skin].mini .body{padding:6px 7px 9px;min-height:47px}.card[data-skin].mini .nm{font-size:12px}.card[data-skin].mini .cd{font-size:10px}
+.card[data-skin].edition.mini :is(.tier,.var){font-size:11px;min-width:18px;padding:0 4px;line-height:16px}
+:is(.modal-back,.cine) .card.edition:not(.mini) .nm{font-size:17px}
+:is(.modal-back,.cine) .card.edition:not(.mini) .cd{font-size:12px}
+@media(max-width:480px){.card.edition[data-skin] .nm{font-size:12px}.card[data-skin].edition :is(.tier,.var){font-size:10px;padding:0 3px;line-height:16px}}
+@keyframes foil-pass{0%,46%{transform:translateX(-94%)}86%,100%{transform:translateX(94%)}}
+@keyframes foil-stars{0%,100%{opacity:.13}24%{opacity:.74}32%{opacity:.43}49%{opacity:1}81%{opacity:.25}}
+@keyframes foil-signal{to{stroke-dashoffset:-193}}
+@keyframes foil-pulse{0%{transform:scale(.68);opacity:0}22%{opacity:1}90%,100%{transform:scale(1.45);opacity:0}}
+@keyframes foil-embers{0%{transform:translateY(9%);opacity:0}23%,58%{opacity:1}100%{transform:translateY(-23%);opacity:0}}
+@keyframes foil-orbit{to{transform:rotate(360deg)}}
+@keyframes foil-spectrum{0%{transform:translate(-74%,24%)}100%{transform:translate(76%,-22%)}}
+.card[data-skin] .foil-light{transform-origin:50% 47.67%;opacity:.58}
+.card[data-skin] .glints{opacity:.68}
+.card.v1 .glints,.card.v2 .glints{opacity:1}
+.card[data-skin].mini .foil-light{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-static-cards]) .card:not(.compact,.locked){
+   & .art .polish{opacity:.68}
+   & .polish:after{animation:foil-pass 5.8s ease-in-out infinite}
+   & .foil-light{animation:foil-stars 3.1s -1s ease-in-out infinite}
+   &.v1 .polish:after{animation:foil-pulse 2.4s ease-out infinite}
+   &.v2 .polish:after{animation:foil-orbit 5s linear infinite;inset:-22%}
+   &.v2 .foil-light{animation:foil-embers 1.93s -.89s ease-out infinite}
+   &.v3 .polish:after{animation:foil-spectrum 2.9s ease-in-out alternate infinite}
+   &:is(.v3,.v4) .foil-light{animation:foil-orbit 24s linear infinite;opacity:.9}
+   &.v4 .polish:after{animation-duration:4.2s}
+ }
+ html:not([data-static-cards]) .card:not(.locked){
+   & .glints{animation:foil-stars 2.53s ease-in-out infinite}
+   &.v1 .glints{animation:foil-signal 1.88s linear infinite}
+   &.v2 .glints{animation:foil-embers 1.62s ease-out infinite}
+ }
+}
+:is(.vault-item.offscreen,.results.bulk-offscreen,.cine:not(.open),.view:not(.active)) :is(.glints,.foil-light),
+:is(.vault-item.offscreen,.results.bulk-offscreen,.cine:not(.open),.view:not(.active)) .polish:after{animation-play-state:paused!important}
+/* Keep the detail panel compact; tap the illustration to inspect the full plate. */
+button.variant-face{position:relative;padding:0;background:transparent;border:0;text-align:left;cursor:zoom-in;border-radius:8px}
+button.variant-face::after{content:'⤢';position:absolute;bottom:5px;right:6px;color:#faf1d1;line-height:20px;font:18px/20px 'Segoe UI Symbol',sans-serif;text-shadow:0 1px 4px #000}
+.variant-face .card[data-skin] .body{padding-right:24px}
+.variant-face .card.edition .body:after,.mini .die text{display:none}
+.edition-loupe{margin:auto;border:0;color:#f6f2e8;padding:45px 8px 8px;background:none;width:min(98vw,630px,calc(100dvh - 215px));min-width:min(270px,92vw);max-width:100vw;max-height:100dvh;overscroll-behavior:contain}
+.edition-loupe::backdrop{background:#02050af2}
+.loupe-close{position:absolute;top:0;right:2px;background:none;font:30px/42px Arial;border:0;width:44px;color:#e3e5ea}
+.loupe-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.loupe-controls button{border:1px solid #c4daee40;border-radius:5px;background:#10131c;color:#d6dae4;font:600 13px/40px var(--font-ui);padding:0}
+.loupe-controls button[aria-pressed=true]{background:#f8e9c7;color:#171425;border-color:#fff2df}
+.loupe-print .card[data-skin] .body{padding:12px 18px}
+.loupe-print .card[data-skin] .nm{font-size:clamp(16px,3vw,24px)}
+.loupe-print .card[data-skin] .cd{font-size:13px}
+.loupe-print .card[data-skin] :is(.tier,.var){font-size:17px;line-height:26px;padding-inline:10px;top:12px}
+.loupe-print .card[data-skin] .tier{left:12px}.loupe-print .card[data-skin] .var{right:12px}
+@media(max-height:500px) and (orientation:landscape){.edition-loupe{width:min(96vw,calc(100dvh + 110px));display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;padding:8px}.edition-loupe:not([open]){display:none}.loupe-controls{grid-template-columns:100%;align-content:start;margin-top:42px}.loupe-print .card[data-skin] .body{padding:6px 10px;min-height:40px}.loupe-print .card[data-skin] .nm{font-size:14px}}
+/* XR · 极境 — crossing suns */
+:root{--t-XR:#00758d}
+:root[data-theme=dark]{--t-XR:#70eaff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--t-XR:#70eaff}}
+.card.edition.t-XR{--tc:#8df5ff;--plate:#0e1d38}
+.card.edition.t-XR.v0[data-skin]{--base:#060e22;--shade:#10708b;--edge:linear-gradient(135deg,#ffde94 3%,#8d551a 13%,#fff6d7 22%,#74faff 35%,#096ca5 49%,#9cfcff 66%,#fff2bd 77%,#cc791d 88%,#ffe598)}
+.card.edition.t-XR[data-skin] .tier{background:linear-gradient(124deg,#ffe294 4%,#fff9dd 35%,#9affff 62%,#54c3fa);color:#06142e;border-color:#fff3bd;letter-spacing:.035em;text-shadow:0 1px #ffffff70;box-shadow:0 0 0 1px #011332,0 2px 6px #0009}
+.card.edition.t-XR[data-skin] .body:before{content:'';position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(90deg,transparent,#78faff,#fffcde,#ffbd51,transparent)}
+.card.edition.t-XR[data-skin] .body:after{height:10px;width:12px;bottom:5px;background:linear-gradient(45deg,#ffe0a2 46%,#81efff 55%);clip-path:polygon(0 0,28% 0,50% 30%,72% 0,100% 0,64% 50%,100% 100%,72% 100%,50% 70%,28% 100%,0 100%,36% 50%)}
+/* 11 is a single faceted rail and an overrun star, not a clipped tenth pip. */
+.rt.rt-peak{font-weight:700;color:var(--ink);min-height:22px}
+.rt-peak .num{display:grid;place-items:center;width:25px;margin-left:-2px;font:800 14px/20px var(--font-ui);color:#fff1b6;background:linear-gradient(130deg,#09293e,#111329);border:1px solid #e8b458;border-radius:3px 7px 3px 7px;text-shadow:0 0 5px #ffbd36}
+.peak-rail{position:relative;display:block;height:10px;margin-right:4px;filter:drop-shadow(0 0 3px #45cfff55)}
+.peak-rail i{display:block;height:100%;clip-path:polygon(0 50%,5px 0,100% 0,100% 100%,5px 100%);background:linear-gradient(#04163666,transparent 40%,#fff 50%,#01134099 60%,transparent),repeating-linear-gradient(120deg,transparent 0 10px,#ffffffa8 11px,transparent 13px),linear-gradient(105deg,#2473ef,#36f2ff 35%,#fffbd7 68%,#ffad27);box-shadow:inset 0 0 0 1px #1524476b}
+.peak-rail:before,.peak-rail:after{content:'';position:absolute;right:-10px;top:-6px;width:22px;height:22px;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,37% 63%,0 50%,37% 36%);background:#915211}
+.peak-rail:after{transform:scale(.84);background:conic-gradient(from 44deg,#fff6bc,#ff9e21,#fffdf2,#54ecff,#fff6bc)}
+@media(prefers-reduced-motion:no-preference){html:not([data-static-cards]) .peak-rail i{background-size:100% 100%,26px 100%,100% 100%;animation:peak-flow 2.1s linear infinite}}
+@keyframes peak-flow{to{background-position:0 0,26px 0,0 0}}
+/* Independent stamps: the left seal always identifies rarity, even under a foil. */
+.card.edition[data-skin].t-OR{--stamp:linear-gradient(145deg,#e6ffdb,#47f4cf 48%,#82c9ff);--sigil:polygon(50% 0,92% 50%,86% 82%,50% 100%,14% 82%,8% 50%,50% 0,50% 31%,28% 58%,50% 81%,72% 58%,50% 31%)}
+.card.edition[data-skin].t-SP{--stamp:linear-gradient(138deg,#fff5a0,#fff5d3 27%,#dcb5ff 52%,#b7a0ff);--sigil:polygon(0 17%,29% 49%,50% 0,71% 49%,100% 17%,83% 92%,17% 92%)}
+.card.edition[data-skin].t-EX{--stamp:linear-gradient(133deg,#ffba4a,#fff7c9 44%,#ffb74e 87%);--sigil:polygon(0 0,34% 24%,50% 0,66% 24%,100% 0,83% 49%,50% 100%,17% 49%,0 0,50% 31%,39% 48%,50% 68%,61% 48%,50% 31%)}
+.card.edition[data-skin].t-MR{--stamp:linear-gradient(130deg,#ff919e,#fff1be 30%,#ff99d9 62%,#cd94ff);--sigil:polygon(50% 0,65% 24%,92% 12%,83% 41%,100% 60%,73% 69%,68% 100%,50% 84%,32% 100%,27% 69%,0 60%,17% 41%,8% 12%,35% 24%)}
+.card.edition[data-skin]:is(.t-OR,.t-SP,.t-EX,.t-MR) .tier{background:var(--stamp);border-color:#fff4c7;color:#180e20;text-shadow:0 1px #ffffff8c;box-shadow:0 0 0 1px #06051b,0 2px 6px #000b}
+.card.edition[data-skin].t-OR .tier{border-radius:12px 3px}
+.card.edition[data-skin].t-SP .tier{border-radius:2px 2px 10px 10px}
+.card.edition[data-skin].t-EX .tier{border-radius:2px 10px}
+.card.edition[data-skin].t-MR .tier{border-radius:10px 2px 10px 2px}
+.card.edition[data-skin]:is(.t-OR,.t-SP,.t-EX,.t-MR) .body:after{width:14px;height:12px;background:var(--stamp);clip-path:var(--sigil);bottom:5px;opacity:1}
+.card.edition[data-skin]:is(.t-OR,.t-SP,.t-EX,.t-MR):not(.mini) .tier:before{content:'';display:inline-block;vertical-align:.01em;width:.85em;height:.75em;margin-right:.22em;background:#28132c;clip-path:var(--sigil)}
+.card.edition[data-skin]:is(.t-OR,.t-SP,.t-EX,.t-MR):not(.mini) .cd{padding-right:13px}
+.card[data-skin].v1 .var{background:linear-gradient(130deg,#075a83,#020d23 70%);border-radius:1px 1px 1px 8px}
+.card[data-skin].v2 .var{background:linear-gradient(130deg,#a92204,#360008 70%);border-color:#ffb441}
+.card[data-skin].v3 .var{background:linear-gradient(130deg,#311b61,#161432) padding-box,var(--edge) border-box;border-color:transparent;color:#fff1ff}
+.card[data-skin].v4 .var{background:linear-gradient(125deg,#f2ad52,#fff6ba 41%,#d6943c);color:#221329;border-color:#ffebae;text-shadow:0 1px #fff8}
+
+/* Compact cards: one painted plate, one foil and a real serial. Avoid
+   instantiating the per-particle SVG tree in scrolling lists and draw batches. */
+img[data-print]:not(.painted){visibility:visible;opacity:0}
+.card.edition .art{background-color:#07111d;background-image:none!important}
+.card.edition .art>img{transition:opacity .12s ease}
+.card.edition .art>img.painted{opacity:1}
+.card.edition .art,.rev-world[class*="scene-"],#dexLabs [data-thumb],#dexSeries [data-thumb],#dexPinned .ic{background-size:cover;background-position:center}
+.card[data-skin].edition.compact .art::after{
+ content:'';position:absolute;inset:0;z-index:1;opacity:1;pointer-events:none;
+ background-position:center;background-size:cover;background-repeat:no-repeat;mix-blend-mode:normal;transform:none;filter:none;mask:none
+}
+.card[data-skin].edition.compact .art[data-serial]::before{
+ content:attr(data-serial);position:absolute;inset:auto auto 5.3% 50%;transform:translateX(-50%);z-index:2;
+ width:24%;height:auto;padding:0;clip-path:polygon(0 50%,16% 0,84% 0,100% 50%,84% 100%,16% 100%);
+ background:#060914ec;color:#fff9e9;font:600 8px/1.15 'Space Grotesk',monospace;letter-spacing:.1em;
+ text-align:center;pointer-events:none;opacity:1;mix-blend-mode:normal;filter:none;mask:none
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ html:not([data-static-cards]) .card.compact:is(:hover,:focus-visible) .art::after{animation:compact-sheen .62s ease-out!important}
+}
+@keyframes compact-sheen{40%{filter:brightness(1.4) saturate(1.15)}}
