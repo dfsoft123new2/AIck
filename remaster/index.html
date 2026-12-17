@@ -8002,7 +8002,7 @@ function syncDex() {
   }
   dexGrid.snapshot = di;
   dexGrid.numberFormat = S.set.numberFormat;
-  textIfChanged($('#dexCount'), `${di.n}/${DEX_TOTAL}+`);
+  textIfChanged($('#dexCount'), `${di.n}/${DEX_TOTAL}`);
   textIfChanged($('#dexBonus'), '×' + fmtMul(di.mul));
   textIfChanged($('#dexSetBonus'), '×' + fmtMul(si.mul));
   textIfChanged($('#seriesProgress'), `${si.done} / ${SERIES.length}`);
@@ -8031,7 +8031,7 @@ function syncDex() {
 function renderDex() {
   if (dexGrid) { syncDex(); return; }
   const di = dexInfo();
-  $('#dexCount').textContent = `${di.n}/${DEX_TOTAL}+`;
+  $('#dexCount').textContent = `${di.n}/${DEX_TOTAL}`;
   $('#dexBonus').textContent = '×' + fmtMul(di.mul);
   renderTierRules();
   renderSeries();
