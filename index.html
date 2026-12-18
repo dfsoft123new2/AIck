@@ -7,7 +7,7 @@
 
 
 
-<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-8b9de2af67cd0ca7f46a.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-0c68050b03ed45012da2.js" fetchpriority="high"></script>
+<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-8b9de2af67cd0ca7f46a.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-d4492dbcd876706f2df5.js" fetchpriority="high"></script>
 </head>
 <body>
 <div class="intro" id="intro" inert role="button" tabindex="0" aria-label="进入游戏">
@@ -599,69 +599,100 @@
   </div>
 </dialog>
 
-<script>(() => {
-  const selector = ':is(.ic,.sic,.chat-avatar-model,.profile-art,.room-tile)[class*="plate-"]';
-  const queue = new Map(), active = new Map();
-  const idOf = el => Array.from(el.classList).find(c=>c.startsWith('plate-'))?.slice(6);
-  const visible = new WeakSet(), retries = new WeakMap();
-  function pump() {
-    while (queue.size && active.size < 5) {
-      const [el,url] = queue.entries().next().value;
-      queue.delete(el);
-      if (!el.isConnected) continue;
-      if (active.has(url)) { active.get(url).add(el); continue; }
-      const targets = new Set([el]); active.set(url,targets);
-      const img = new Image();
-      const attempt = retries.get(el) || 0;
-      const source = attempt === 2 ? url.replace('compact/', 'thumb/') : url;
-      img.src = source;
-      const timeout = setTimeout(()=>{img.removeAttribute('src')},12000);
-      img.decode().then(()=>{
-        for (const target of targets) {
-          if (!target.isConnected || url !== 'compact/'+encodeURIComponent(idOf(target))+'.webp') continue;
-          target.style.setProperty('--local-print','url("'+source+'")');
-          target.style.setProperty('--local-size','cover');
-          target.style.setProperty('background-position','center','important');
-        }
-      }).catch(()=>{
-        for(const target of targets){
-          const n=retries.get(target)||0;
-          if(n>=2 || !target.isConnected || url!=='compact/'+encodeURIComponent(idOf(target))+'.webp') continue;
-          retries.set(target,n+1);
-          setTimeout(()=>{
-            if(!visible.has(target)||!target.isConnected||url!=='compact/'+encodeURIComponent(idOf(target))+'.webp'||target.style.getPropertyValue('--local-print')) return;
-            queue.set(target,url);pump();
-          },n ? 1400 : 450);
-        }
-      }).finally(()=>{clearTimeout(timeout);active.delete(url);pump()});
+<script>// The online build manages only public card artwork. Never cache account requests.
+(() => {
+  const selector='img[data-face],:is(.ic,.sic,.chat-avatar-model,.profile-art,.room-tile)[class*="plate-"]';
+  const idOf=el=>el.dataset.face || Array.from(el.classList).find(x=>x.startsWith('plate-'))?.slice(6);
+  const visible=new Set(), states=new WeakMap(), jobs=new Map(), waiting=[];
+  const cache=window.isSecureContext && 'caches' in window ? caches.open('aick-online-prints-8dc1909857ef3595').catch(()=>null) : Promise.resolve(null);
+  let running=0;
+  async function load(path,priority){
+    const store=await cache;
+    const saved=await store?.match(path).catch(()=>null);
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),15000);
+    try {
+      const res=saved || await fetch(path,{signal:controller.signal,priority,cache:'force-cache',credentials:'omit'});
+      if(!res.ok) throw Error('unavailable');
+      const blob=await res.blob();
+      const reader=new FileReader();
+      const src=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});
+      const test=new Image();test.src=src;await test.decode();
+      if(store && !saved) store.put(path,new Response(blob)).catch(()=>{});
+      return src;
+    } catch(e){if(saved)store.delete(path).catch(()=>{});throw e}
+    finally{clearTimeout(timer)}
+  }
+  function pump(){
+    while(running<6 && waiting.length){
+      const job=waiting.shift();
+      if(![...job.users].some(valid)){jobs.delete(job.path);job.resolve(null);continue}
+      running++;
+      load(job.path,job.high?'high':'auto').catch(()=>null).then(src=>{
+        jobs.delete(job.path);running--;job.resolve(src);pump();
+      });
     }
   }
-  const io = new IntersectionObserver(entries=>{
-    for (const entry of entries) {
-      const el=entry.target, id=idOf(el);
-      if (!entry.isIntersecting || !id) {visible.delete(el);retries.delete(el);queue.delete(el);continue;}
-      visible.add(el);
-      const url='compact/'+encodeURIComponent(id)+'.webp';
-      if (!el.style.getPropertyValue('--local-print').includes(url)) queue.set(el,url);
+  function valid(s){return visible.has(s.el)&&s.el.isConnected&&states.get(s.el)===s&&idOf(s.el)===s.id}
+  function request(s,size){
+    const path=({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp';
+    let job=jobs.get(path);
+    if(!job){
+      job={path,users:new Set(),high:s.detail};job.promise=new Promise(resolve=>job.resolve=resolve);
+      jobs.set(path,job);waiting.push(job);
     }
+    job.users.add(s);
+    if(s.detail && waiting.includes(job)){job.high=true;waiting.splice(waiting.indexOf(job),1);waiting.unshift(job)}
     pump();
-  },{rootMargin:'64px'});
-  function watch(node) {
-    if (node.nodeType!==1) return;
-    if (node.matches(selector)) io.observe(node);
-    node.querySelectorAll(selector).forEach(el=>io.observe(el));
-  }
-  watch(document.body);
-  new MutationObserver(records=>{
-    for(const record of records) {
-      if(record.type==='childList') record.addedNodes.forEach(watch);
-      else if(record.target.matches(selector) && !record.oldValue?.split(' ').includes('plate-'+idOf(record.target))) {
-        const el=record.target;
-        el.style.removeProperty('--local-print');el.style.removeProperty('--local-size');el.style.removeProperty('background-position');
-        retries.delete(el);queue.delete(el);io.unobserve(el);io.observe(el);
+    return job.promise.then(src=>{
+      if(!src || !valid(s) || s.size>=size)return;
+      const el=s.el;
+      if(el.dataset.face){el.src=src;el.classList.add('painted')}
+      else {
+        el.style.setProperty('--local-print','url("'+src+'")');
+        el.style.setProperty('--local-size','cover');el.style.setProperty('background-position','center','important');
       }
+      s.size=size;
+    });
+  }
+  async function improve(s){
+    if(!valid(s)||s.busy||s.size>=s.goal||document.hidden)return;
+    s.busy=true;clearTimeout(s.timer);
+    const tasks=[request(s,s.goal)];
+    if(s.goal===768 && s.size<240)tasks.push(request(s,240));
+    await Promise.all(tasks);
+    if(valid(s)&&!s.size)await request(s,96);
+    s.busy=false;
+    if(valid(s)&&s.size<s.goal)s.timer=setTimeout(()=>improve(s),Math.min(60000,1500*2**Math.min(6,s.fail++)));
+  }
+  function leave(el){visible.delete(el);clearTimeout(states.get(el)?.timer)}
+  const io=new IntersectionObserver(entries=>{
+    for(const {target:el,isIntersecting,boundingClientRect} of entries){
+      if(!isIntersecting){leave(el);continue}
+      const id=idOf(el);if(!id||!/^[\w-]+$/.test(id))continue;
+      const detail=el.getAttribute('width')==='768'||!!el.closest('#cineCard');
+      const goal=detail||boundingClientRect.width*devicePixelRatio>240?768:240;
+      let s=states.get(el);
+      if(!s||s.id!==id){s={el,id,detail,goal,size:0,fail:0};states.set(el,s)}
+      s.goal=goal;visible.add(el);improve(s);
     }
-  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  },{rootMargin:'80px'});
+  function scan(node){if(node.nodeType!==1)return;if(node.matches(selector))io.observe(node);node.querySelectorAll(selector).forEach(el=>io.observe(el))}
+  scan(document.body);
+  new MutationObserver(records=>{
+    let removed=false;
+    for(const r of records){
+      if(r.type==='childList'){r.addedNodes.forEach(scan);removed ||= !!r.removedNodes.length;continue}
+      const el=r.target,s=states.get(el);
+      if(s && s.id!==idOf(el)){
+        leave(el);states.delete(el);io.unobserve(el);
+        for(const name of ['--local-print','--local-size','background-position'])el.style.removeProperty(name);
+      }
+      if(el.matches(selector))io.observe(el);
+    }
+    if(removed)for(const el of visible)if(!el.isConnected)leave(el);
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-face']});
+  function resume(){for(const el of visible)improve(states.get(el))}
+  window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);
 })();
 </script></body>
 </html>
