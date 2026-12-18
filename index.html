@@ -7,7 +7,7 @@
 
 
 
-<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-c792388389cfe29b9e52.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-96467d8d13a6ec1a2de7.js" fetchpriority="high"></script>
+<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-68baa69eedf82577aee4.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-38ae0b0febb398c558a2.js" fetchpriority="high"></script>
 </head>
 <body>
 <div class="intro" id="intro" inert role="button" tabindex="0" aria-label="进入游戏">
@@ -49,7 +49,7 @@
 })();
 </script>
 <button class="btn go" id="introGo" disabled>正在载入…</button>
-</div><link rel="stylesheet" href="interface-c792388389cfe29b9e52.css" onload="document.documentElement.classList.remove('booting')" onerror="document.querySelector('#bootMeter span').textContent='界面加载失败，请刷新';document.querySelector('#bootMeter button').hidden=false">
+</div><link rel="stylesheet" href="interface-68baa69eedf82577aee4.css" onload="document.documentElement.classList.remove('booting')" onerror="document.querySelector('#bootMeter span').textContent='界面加载失败，请刷新';document.querySelector('#bootMeter button').hidden=false">
 
 <div class="shell" inert>
   <!--
@@ -326,7 +326,23 @@
 
       <!-- FEATS -->
       <section class="view" id="view-chat" aria-labelledby="chatTitle">
-        <div class="view-head"><div class="room-heading"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="3" fill="currentColor"/><path d="M14 13a9 9 0 0 0 0 14m12-14a9 9 0 0 1 0 14M10 8a15 15 0 0 0 0 24M30 8a15 15 0 0 1 0 24"/></svg><div><h1 class="view-title" id="chatTitle">全服聊天室</h1><small>双击头像，戳一戳对方</small></div></div><button type="button" class="btn" id="roomShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v10h14V10M12 15V3m-5 5 5-5 5 5"/></svg>互动</button></div>
+        <div class="view-head"><svg class="radio-night" viewBox="0 0 820 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+ <radialGradient id="rmDawn" cx="54%" cy="90%" r="50%" gradientTransform="translate(0 -0.9) scale(1 2)"><stop stop-color="#ffd296"/><stop offset=".27" stop-color="#7298ae"/><stop offset=".65" stop-color="#274863"/><stop offset="1" stop-color="#102438"/></radialGradient>
+ <linearGradient id="rmMoon" x2=".25" y2="1"><stop stop-color="#fff9d8"/><stop offset="1" stop-color="#f7c193"/></linearGradient>
+ <pattern id="rmDust" width="129" height="67" patternUnits="userSpaceOnUse"><path stroke="#d0fefe" stroke-linecap="round" d="M8 9h.3M48 61h.2M95 20h.5M115 45h.1M63 30h.1M26 39h.4"/><circle cx="31" cy="16" r="1" fill="#ffeece"/></pattern>
+ <g id="rmDish" fill="#0b1c2b"><path d="M-10 0L-2-26H2L9 0H4L0-18L-5 0Z"/><g transform="translate(0 -24) rotate(33)"><path d="M-26-13Q0 18 26-13Z"/><path d="M-22-13L0-30 22-13M0-30V-11" fill="none" stroke="#102236" stroke-width="1.4"/><circle cy="-30" r="2.4" fill="#ffbd85"/></g></g>
+</defs>
+<path fill="url(#rmDawn)" d="M0 0H820V112H0Z"/><path fill="url(#rmDust)" d="M0 0H820V80H0Z"/>
+<circle cx="458" cy="56" r="39" fill="#ffe2ad" opacity=".13"/><circle cx="458" cy="56" r="32" fill="url(#rmMoon)"/>
+<g stroke="#fff2ca" fill="none"><ellipse cx="458" cy="56" rx="97" ry="10" transform="rotate(-16 458 56)" opacity=".67"/><path d="M309 34l60-27m166 35 29-14" opacity=".5"/><path d="M382 22h9m-4.5-5v10M546 57h6m-3-3v6"/></g>
+<path fill="#425773" d="M130 105L294 60 347 80 396 62 425 74 463 67 478 71 535 52 619 83 730 67 820 112H0Z"/>
+<path fill="#223a51" d="M0 80L205 68 243 78 295 72 346 92 422 79 480 87 550 68 612 77 684 47 820 74V112H0Z"/>
+<use href="#rmDish" transform="translate(367 99) scale(1.2)"/><use href="#rmDish" transform="translate(323 101) scale(.61)"/>
+<path fill="#0b1c2b" d="M0 71L180 85 220 97 284 87 325 98 390 96 432 106 525 95 568 77 608 82 670 68 820 89V112H0Z"/>
+<path stroke="#ffd490" stroke-width="2" d="M342 101h4m4 0h2m27-1h4m8 0h2m164-12h3m4 0h6"/>
+</svg>
+<div class="room-heading"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="3" fill="currentColor"/><path d="M14 13a9 9 0 0 0 0 14m12-14a9 9 0 0 1 0 14M10 8a15 15 0 0 0 0 24M30 8a15 15 0 0 1 0 24"/></svg><div><h1 class="view-title" id="chatTitle">全服聊天室</h1><small>双击头像，戳一戳对方</small></div></div><button type="button" class="btn" id="roomShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v10h14V10M12 15V3m-5 5 5-5 5 5"/></svg>互动</button></div>
         <ol class="chat-messages" id="chatMessages" aria-label="最近消息" tabindex="0"></ol>
         <p class="note" id="chatStatus" role="status"></p>
         <div id="chatReplyDraft" class="chat-reply-draft" hidden><span id="chatReplyLabel"></span><button class="x-btn" type="button" id="chatCancelReply" aria-label="取消回复">×</button></div>
