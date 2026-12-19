@@ -177,7 +177,10 @@ function mayInterrupt(r){
 const wordmark=(await readFile(loc('fonts/frontier-circuit.woff2'))).toString('base64');
 // Keep title textures outside the critical HTML; version by content for long-lived tabs.
 // Preview sheets also contain the compact foils and cinematic fallbacks.
-const atlasCSS=online ? (await text('atlas.css')).replace('background-image:var(--preview)!important','background-image:var(--local-print,var(--preview))!important').replace('background-size:3000% 2900%','background-size:var(--local-size,3000% 2900%)') : '';
+const atlasCSS=online ? (await text('atlas.css'))
+  .replace('background-image:var(--preview)!important','background-image:var(--local-print,var(--preview))!important')
+  // Dynamically loaded art/compact/thumb files are single images, not atlas sheets.
+  .replace(/background-size:3000% (?:2900|3000)%/g,'background-size:var(--local-size,3000% 3000%)') : '';
 if(online) for(const [id] of prints) assert(atlasCSS.includes('.plate-'+id+'{'),`Run python remaster/atlas.py for ${id}`);
 const effectsCSS=previews.split('\n').filter(r=>r.startsWith('.card.edition.')||r.startsWith('.rev-world.scene-')).join('\n');
 for(let i=0;i<5;i++) assert(effectsCSS.includes(`.card.edition.v${i}.compact`));
