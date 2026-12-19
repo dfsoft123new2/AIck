@@ -43,9 +43,6 @@ const WEAVE_HIDDEN = Object.freeze({id:'weave-zero-meridian', n:'第零经纬', 
   t:WEAVE_TIER, base:1e45, lab:'weave', s:'all', d:'所有经纬线的起点，也是天渊唯一无法被测量的中心。'});
 // Empty hooks for the shared engine; this edition has no hidden or layered cards.
 const HIDDEN_MODELS = Object.freeze([]), HIDDEN_BY_ID = new Map();
-const singularityEnabled = false;
-const layerMarks = ['0','I','II'];
-const layerModels = new Map(), layerHidden = [null,new Map(),new Map()], layerCores = [];
 const PULLED_HIDDEN_CARD_ID = 'hidden-nullpoint';
 const HIDDEN_CARD_LABEL = '隐藏';
 const TIERS = [
@@ -152,7 +149,8 @@ const STATUS = {
 };
 
 // t = tier index, s = specialty, st = release status (optional)
-const EXPERIENCE = {"transformer":7,"bert":8,"gpt2":6,"alphago":6,"llama1":8,"gpt35":10,"sd15":9,"claude1":8,"gpt4o":9,"o1":7,"sonnet35":10,"gemini15":9,"llama31":6,"r1":9,"qwen25":8,"mistral7b":9,"haiku55":8,"luna6":5,"flash38":9,"ember":6,"dsv4flash":7,"qwenfn":7,"glm53f":7,"grokimg":7,"sora2":8,"wan27":8,"dsv4pro":7,"dsv41f":8,"glm53":8,"k27code":7,"k3":8,"q38max":8,"mistrall4":7,"mimo":8,"hy4":7,"spark":7,"glimmer":7,"seedance2":9,"kling3":8,"veo31":9,"minimaxh3":9,"grok46":7,"sol56":8,"opus5":9,"sol6":5,"sol61":6,"hydrogen":10,"neon":11,"sonnet55":9,"fable51":8,"k31pro":9,"qwen4max":8,"grok47":7,"omniflash":8,"carbon":8,"argon":9,"opus55":10,"fable52":9,"astra":7,"wonder":7,"mcp43":5,"ibm1":6,"ibm2":6,"alexnet":8,"word2vec":9,"resnet":9,"alphafold2":9,"gpt3":8,"dalle":7,"whisper":9,"palm":6,"grok1":5,"gpt4":10,"o3":8,"gpt5":5,"gpt52":6,"gptoss":7,"claude2":8,"claude3opus":9,"sonnet45":9,"haiku45":8,"opus46":10,"gemini25pro":9,"gemini3pro":9,"nanobanana":9,"veo3":9,"llama2":7,"llama4":4,"mixtral":8,"devstral2":8,"dsv3":9,"qwen3":8,"kimik2":9,"k2thinking":8,"k25":9,"glm45":8,"grok3":8,"grok4":7,"minimaxm1":7,"seed20":8,"mimo1":7,"ernie45":6,"phi4":8,"flux1":9,"terra56":7,"gemini35fl":8,"nanobanana21":9,"grok3mini":7,"m31flash":7,"mistrals4":7,"qwen38_27b":8,"qwen38omni":8,"mimov2pro":8,"step5":7,"flux3":8,"ltx25":7,"seedream5":8,"terra61":6,"sonnet5":9,"k31hs":8,"qwen37max":8,"happyhorse":8,"doubao21":8,"genie4":8,"robotics25":7,"sparkopen":7,"minimaxm3":8,"grok45":7,"sol62":3,"fable5":9,"seedance25":9,"omni12":9,"astra62":5,"wonderfull":8,"gpt1":6,"instructgpt":9,"clip":9,"codex21":8,"dalle2":8,"dalle3":9,"gpt4omini":8,"gpt4oimg":9,"sora1":6,"o3mini":8,"o4mini":8,"gpt41":8,"gpt45":8,"vpt":5,"cuapreview":4,"gpt52pro":6,"lamda":7,"meena":6,"t5":8,"alphazero":6,"graphcast":8,"alphafold3":8,"alphaproof":6,"deepthink":8,"alphamissense":8,"gemini25flash":9,"gemma3":8,"audiopalm":6,"veo2":8,"genie3":8,"nanobananapro":9,"sonnet37":8,"sonnet4":9,"opus4":9,"sonnet3510":9,"llama3":8,"sam":9,"galactica":3,"esmfold":8,"dialogpt":5,"unilm":7,"mtnlg":5,"starcoder2":7,"openelm":5,"afmdevice":6,"titanlite":5,"nova":7,"nemotron":6,"commandr":8,"falcon":5,"gptj":7,"bloom":6,"alpaca":8,"vicuna":8,"olmo":7,"mjv5":9,"mjv7":8,"sdxl":9,"gen2":7,"suno":9,"eleven":9,"kling1":8,"hailuo":8,"hyvideo":7,"wan21":9,"minimaxm2":8,"chatglm6b":8,"glm46":8,"moonshot128k":9,"dsv2":8,"dsv31":8,"dsv32":7,"qwen7b":7,"qwq":8,"qwen3coder":9,"ernie35":6,"xfspark":6,"yi34b":8,"doubao15":8,"grok2":7,"grokcodefast":8,"magistral":6,"composer":8,"sonar":8,"blenderbot":5,"qwen32b":8,"bevformer":7,"pointpillars":8,"gpt55":8,"gptimage26":9,"terra61pro":7,"rosalind":7,"opus48":9,"nanobanana2":9,"gemma4":8,"diffusiongemma":7,"gemini35flash":9,"alphacode":6,"gato":5,"grok420":7,"grokvoice3":8,"inkling":7,"inkling2mini":7,"ling32":7,"ring26":7,"hy4flash":7,"seedance25flash":8,"seedream55":8,"codellama70":6,"museimage":7,"mercury3":8,"nemotron35":7,"granite42":7,"commandaplus":7,"wan30":8,"longcat25":7,"evollmjp":7,"beam":6,"gen45":9,"nova2pro":7,"perceptron":6,"lenet":8,"gan":5,"yolo":9,"ddpm":6,"minimaxm4":9,"glm54":6,"dsv4pro0813":4,"dsv41flash":6,"dsv4flash0731":9,"vgg16":8,"mobilenetv1":8,"efficientnetb0":8,"vitb16":7,"unet":9,"maskrcnn":8,"detr":7,"roberta":8,"distilbert":9,"albert":7,"electra":8,"codebert":7,"wavenet":7,"tacotron2":8,"wav2vec2":9,"hubert":8,"stylegan":8,"stylegan2":9,"stylegan3":8,"vqgan":7,"gptneox20b":7,"pythia12b":8,"cerebrasgpt13b":7,"olmo1_7b":8,"glove":8,"fasttextvec":9,"elmo":8,"sentencebert":9,"simcse":8,"simclr":7,"moco":8,"byol":7,"dinov1":8,"maevision":8,"dqn2013":6,"doubledqn":7,"a3c":7,"rainbowdqn":7,"muzero":6,"seq2seq2014":7,"bahdanaunmt":8,"gnmt":8,"convs2s":7,"nat2017":6,"sr3":7,"adm":7,"glide":7,"ditxl2":7,"consistencymodel":8,"codet5":8,"santacoder":7,"starcoder":8,"codellama34b":7,"dscoder33b":8,"visualbert":6,"lxmert":6,"albef":7,"blip":8,"blip2":9,"t0":7,"mt5":8,"byt5":7,"ul2":7,"flant5":9,"rm-gpt63astra":10,"rm-gpt35turbo":9,"rm-gpt4turbo":8,"rm-gpt4vision":9,"rm-gpt41mini":8,"rm-gpt41nano":7,"rm-openaio1preview":8,"rm-openaio1mini":7,"rm-openaio1pro":7,"rm-openaio3pro":7,"rm-o3deepresearch":8,"rm-o4minideepresearch":7,"rm-gpt5mini":7,"rm-gpt5nano":6,"rm-gpt5pro":6,"rm-gpt5codex":8,"rm-gpt51":7,"rm-gpt51codexmax":8,"rm-gpt52codex":8,"rm-gpt53codex":9,"rm-gpt53codexspark":8,"rm-gpt54":8,"rm-gpt54mini":7,"rm-gpt54nano":6,"rm-gptoss20b":8,"rm-gptimage1":8,"rm-gptimage15":8,"rm-gptimage2":9,"rm-gptrealtime":8,"rm-gpt4otranscribe":8,"rm-gpt4ominitts":8,"rm-textembeddingada002":9,"rm-textembedding3large":8,"rm-deepseekv41flash1214":8,"rm-deepseekllm67b":7,"rm-deepseekmoe16b":7,"rm-deepseekmath7b":8,"rm-deepseekvl":7,"rm-deepseekv2lite":8,"rm-deepseekcoderv2":9,"rm-deepseekv25":8,"rm-deepseekvl2":8,"rm-deepseekr1zero":5,"rm-deepseekr10528":9,"rm-deepseekv30324":9,"rm-deepseekv31terminus":8,"rm-deepseekv32":8,"rm-deepseekv32speciale":7,"rm-deepseekocr":8,"rm-deepseekocr2":8,"rm-januspro7b":7,"rm-deepseekproverv2":7,"rm-deepseekmathv2":8,"rm-claudeinstant12":8,"rm-claude21":6,"rm-claude3haiku":9,"rm-claude3sonnet":8,"rm-claude35haiku":8,"rm-claudeopus41":9,"rm-claudeopus45":9,"rm-claudesonnet46":9,"rm-claudeopus47":9,"rm-gemini10nano":7,"rm-gemini10pro":6,"rm-gemini10ultra":7,"rm-gemini15flash":8,"rm-gemini20flash":9,"rm-gemini20flashlite":8,"rm-gemini25flashlite":8,"rm-gemini3flash":9,"rm-gemini31pro":9,"rm-gemini31flashlite":8,"rm-palm2":7,"rm-medpalm":6,"rm-medpalm2":7,"rm-codey":7,"rm-gemma2":8,"rm-codegemma":7,"rm-paligemma":8,"rm-paligemma2":8,"rm-recurrentgemma":7,"rm-shieldgemma":7,"rm-gemma3n":8,"rm-medgemma":7,"rm-imagen":7,"rm-imagen2":8,"rm-imagen3":8,"rm-imagen4":8,"rm-veo":7,"rm-musiclm":7,"rm-mulan":7,"rm-lyria2":8,"rm-audiolm":7,"rm-soundstream":8,"rm-alphagozero":6,"rm-alphafold":7,"rm-alphageometry":7,"rm-alphageometry2":8,"rm-alphacode2":7,"rm-genie":6,"rm-genie2":7,"rm-rt1":7,"rm-rt2":7,"rm-palme":6,"rm-switchtransformer":6,"rm-bigbird":8,"rm-longt5":8,"rm-mobilenetv2":9,"rm-mobilenetv3":8,"rm-inceptionv3":8,"rm-googlenet":7,"rm-siglip":8,"rm-siglip2":8,"rm-qwenvl":7,"rm-qwenaudio":7,"rm-qwen15110b":7,"rm-qwen272b":8,"rm-qwen2vl":9,"rm-qwen2audio":8,"rm-qwen25math":8,"rm-qwen25coder":9,"rm-qwen25vl":9,"rm-qwen25omni":8,"rm-qwen3embedding":8,"rm-qwen3reranker":8,"rm-qwen3next":8,"rm-qwen3omni":8,"rm-qwen3vl":9,"rm-qwen3max":8,"rm-qwen3codernext":8,"rm-qwen3tts":8,"rm-qwen3asr":8,"rm-qwen35397ba17b":9,"rm-qwen36plus":8,"rm-qwenimage":9,"rm-qwenimageedit":9,"rm-qwenimagelayered":8,"rm-qwq32bpreview":6,"rm-qvq72bpreview":7,"rm-wan22":9,"rm-wan25":8,"rm-wan26":8,"rm-amazonnovalite":7,"rm-llama32vision":7,"rm-llama3370b":8,"rm-llama4scout":5,"rm-llamaguard3":7,"rm-opt175b":5,"rm-bart":8,"rm-xlmr":8,"rm-nllb200":9,"rm-seamlessm4t":8,"rm-encodec":8,"rm-audiogen":7,"rm-musicgen":8,"rm-voicebox":7,"rm-imagebind":8,"rm-videomae":8,"rm-ijepa":7,"rm-vjepa2":7,"rm-dinov2":9,"rm-dinov3":9,"rm-sam2":9,"rm-sam3":9,"rm-sam3dobjects":8,"rm-samaudio":8,"rm-vggt":9,"rm-convnext":8,"rm-regnet":7,"rm-deit":8,"rm-chatglm26b":8,"rm-chatglm36b":7,"rm-glm49b":8,"rm-glm4v":7,"rm-glm4voice":8,"rm-glmz1":7,"rm-glm45air":8,"rm-glm45v":8,"rm-glm46v":8,"rm-glm47":9,"rm-glm5":8,"rm-glmocr":9,"rm-cogview3":7,"rm-cogvideox":8,"rm-mixtral8x22b":7,"rm-mistrallarge2":8,"rm-mistrallarge3":8,"rm-mistralsmall31":8,"rm-ministral8b":7,"rm-codestral":8,"rm-codestralmamba":7,"rm-pixtral12b":8,"rm-pixtrallarge":8,"rm-mistralocr":9,"rm-devstralsmall":8,"rm-voxtralmini":8,"rm-voxtralrealtime":8,"rm-phi1":6,"rm-phi15":7,"rm-phi2":8,"rm-phi3mini":9,"rm-phi3vision":7,"rm-phi35moe":7,"rm-phi4mini":8,"rm-phi4multimodal":8,"rm-phi4reasoning":8,"rm-phi4reasoningvision":7,"rm-florence2":9,"rm-kosmos2":7,"rm-deberta":8,"rm-layoutlm":8,"rm-swintransformer":8,"rm-beit":7,"rm-wavlm":8,"rm-valle":7,"rm-graphcodebert":7,"rm-unixcoder":7,"rm-stablediffusion21":5,"rm-sdxlturbo":8,"rm-stablecascade":7,"rm-stablediffusion3medium":3,"rm-stablediffusion35large":8,"rm-stablevideodiffusion":7,"rm-stableaudioopen":7,"rm-stablezero123":7,"rm-flux1kontext":9,"rm-flux1fill":8,"rm-flux2pro":9,"rm-flux2klein":8,"rm-kimik15":8,"rm-kimivl":8,"rm-kimilinear":7,"rm-kimik2instruct0905":9,"rm-minimaxtext01":8,"rm-minimaxvl01":7,"rm-minimaxm21":8,"rm-minimaxm25":8,"rm-minimaxm27":8,"rm-lstm":8,"rm-gru":8,"rm-vae":7,"rm-dcgan":7,"rm-cyclegan":8,"rm-pix2pix":9,"rm-nerf":8,"rm-densenet":8,"rm-yolov3":9,"rm-yolov8":9,"rm-fasterrcnn":8,"rm-ssd":8,"rm-pointnet":8,"rm-llava":9,"rm-instructblip":8,"rm-controlnet":10,"rm-adaline":6,"rm-madaline":5,"rm-hopfieldnetwork":7,"rm-neocognitron":5,"rm-lenet1":7,"rm-jordannetwork":5,"rm-elmannetwork":6,"rm-kohonensom":7,"rm-boltzmannmachine":4,"rm-restrictedboltzmannmachine":6,"rm-deepbeliefnetwork":7,"rm-rcnn":5,"rm-fastrcnn":7,"rm-zfnet":7,"rm-squeezenet":8,"rm-shufflenet":8,"rm-seedance26":9,"rm-happywan":9,"rm-composer15":8,"rm-composer2":9,"rm-composer25":9,"rm-gpt56luna":7,"rm-gpt56cyber":6,"rm-gpt51codex":7,"rm-gpt51codexmini":6,"rm-gptaudio":7,"rm-gptaudiomini":7,"rm-gptosssafeguard20b":6,"rm-textembedding3small":8,"rm-nanobanana2lite":8,"rm-nanobanana3":9,"rm-gemini36flash":8,"rm-gemini37flash":9,"rm-geminiomni11flash":8,"rm-lyria3clippreview":7,"rm-lyria3propreview":8,"rm-lyria4":9,"rm-gemma426ba4b":8,"rm-gemma431b":8,"rm-musespark11":7,"rm-musespark12":8,"rm-musespark13":8,"rm-museember11":8,"rm-llama318b":8,"rm-llama3170b":8,"rm-llama323b":7,"rm-llamaguard412b":7,"rm-step1":6,"rm-step1v":6,"rm-step15v":7,"rm-step2":7,"rm-step2mini":6,"rm-step3":8,"rm-step3vl10b":8,"rm-step35flash":8,"rm-step37flash":8,"rm-step5":8,"rm-stepaudio":7,"rm-stepaudio2":8,"rm-stepaudio2mini":7,"rm-stepaudio2minithink":7,"rm-stepaudioeditx":8,"rm-stepaudior1":7,"rm-stepaudio3realtime":8,"rm-stepaudio3tts":8,"rm-stepaudio3gen":7,"rm-stepaudio3music":8,"rm-stepaudio3asr":8,"rm-stepvideot2v":6,"rm-stepvideoti2v":7,"rm-step1xedit":8,"rm-step1xedit11":7,"rm-step1xedit12":8,"rm-step1x3d":6,"rm-step2xlarge":7,"rm-stepimageedit2":8,"rm-nextstep1":7,"rm-stepfunproverpreview":6,"rm-stepfunformalizer":6,"rm-midjourneyv1":5,"rm-midjourneyv2":6,"rm-midjourneyv3":8,"rm-midjourneyv4":9,"rm-midjourneyv51":8,"rm-midjourneyv52":8,"rm-midjourneyv6":9,"rm-midjourneyv61":8,"rm-midjourneyv8alpha":7,"rm-midjourneyv81":8,"rm-niji4":7,"rm-niji5":8,"rm-niji6":8,"rm-niji7":8,"rm-midjourneyvideov1":8,"rm-qwen314b":7,"rm-qwen330ba3b":8,"rm-qwen3coder30ba3b":8,"rm-qwen3coderflash":7,"rm-qwen3vl8b":8,"rm-qwen3vl30ba3b":8,"rm-qwen35flash":7,"rm-qwen35plus":8,"rm-qwen359b":8,"rm-qwen3527b":8,"rm-qwen3535ba3b":8,"rm-qwen35122ba10b":7,"rm-qwen36flash":7,"rm-qwen3635ba3b":8,"rm-qwen3627b":8,"rm-qwen37flash":8,"rm-qwen37plus":8,"rm-qwen38flash":8,"rm-qwen435ba3b":8,"rm-glm47flash":7,"rm-glm5turbo":8,"rm-glm5vturbo":8,"rm-glm51":8,"rm-glm52":9,"rm-glm53flashxlegal":7,"rm-deepseekv4flashvisionexp":7,"rm-deepseekr1distillqwen7b":8,"rm-deepseekr1distillqwen32b":8,"rm-deepseekr1distillllama70b":7,"rm-deepseekcoder67binstruct":7,"rm-deepseekcoderv2lite":7,"rm-janusflow13b":6,"rm-kimik26":8,"rm-kimidev72b":7,"rm-mimovl7b":7,"rm-mimoaudio":7,"rm-mimov2flash":8,"rm-mimov2omni":8,"rm-mimov2tts":8,"rm-mimov26flash":8,"rm-mimov26flashmopd":7,"rm-hunyuanlarge":7,"rm-hunyuana13b":7,"rm-hunyuan3d10":7,"rm-hunyuan3d20":8,"rm-hunyuan3d21":8,"rm-hunyuanimage30":8,"rm-hunyuanvideo15":8,"rm-hymt218b":8,"rm-hymt27b":8,"rm-hymt230ba3b":8,"rm-midjourneyv82":8,"rm-niji8":9,"rm-midjourneyv9":9,"rm-seed20lite":7,"rm-seed20mini":7,"rm-seed21turbo":8,"rm-seedance10":8,"rm-seedance15pro":9,"rm-seedream30":8,"rm-seedream40":9,"rm-seedream45":8,"rm-ling30flash":7,"rm-ling31flash":8,"rm-ling32air":8,"rm-lingsante31airvl":7,"rm-ernie40":7,"rm-erniex1":6,"rm-ernie55flashpreview":7,"rm-ernielightdt10":7,"rm-grok43":8,"rm-mistralnemo":8,"rm-mistralmedium35":8,"rm-mistralsmall32":7,"rm-ministral33b":7,"rm-ministral38b":8,"rm-ministral314b":7,"rm-voxtralsmall24b":8,"rm-nemotron3nano":8,"rm-nemotron3super":8,"rm-nemotron3ultra":7,"rm-nemotron35lightning":8,"rm-inklingsmall":7,"rm-inkling2small":8,"rm-amazonergo10":8,"rm-amazonnovamicro":7,"rm-amazonnova2lite":7,"rm-sakananamazu":8,"rm-commandr":8,"rm-commandr7b":7,"rm-commanda":8,"rm-yi6b":7,"rm-yi1534b":7,"rm-yivl34b":7,"rm-yicoder9b":8,"rm-runwaygen1":6,"rm-runwaygen3alpha":8,"rm-runwaygen4":8,"rm-runwaygen4turbo":8,"rm-sunov2":6,"rm-sunov3":9,"rm-sunov35":8,"rm-sunov4":8,"rm-sunov45":9};
+const EXPERIENCE = {"gemhelium":8,"transformer":7,"bert":8,"gpt2":6,"alphago":6,"llama1":8,"gpt35":10,"sd15":9,"claude1":8,"gpt4o":9,"o1":7,"sonnet35":10,"gemini15":9,"llama31":6,"r1":9,"qwen25":8,"mistral7b":9,"haiku55":8,"luna6":5,"flash38":9,"ember":6,"dsv4flash":7,"qwenfn":7,"glm53f":7,"grokimg":7,"sora2":8,"wan27":8,"dsv4pro":7,"dsv41f":8,"glm53":8,"k27code":7,"k3":8,"q38max":8,"mistrall4":7,"mimo":8,"hy4":7,"spark":7,"glimmer":7,"seedance2":9,"kling3":8,"veo31":9,"minimaxh3":9,"grok46":7,"sol56":8,"opus5":9,"sol6":5,"sol61":6,"hydrogen":10,"neon":11,"sonnet55":9,"fable51":8,"k31pro":9,"qwen4max":8,"grok47":7,"omniflash":8,"carbon":8,"argon":9,"opus55":10,"fable52":9,"astra":7,"wonder":7,"mcp43":5,"ibm1":6,"ibm2":6,"alexnet":8,"word2vec":9,"resnet":9,"alphafold2":9,"gpt3":8,"dalle":7,"whisper":9,"palm":6,"grok1":5,"gpt4":10,"o3":8,"gpt5":5,"gpt52":6,"gptoss":7,"claude2":8,"claude3opus":9,"sonnet45":9,"haiku45":8,"opus46":10,"gemini25pro":9,"gemini3pro":9,"nanobanana":9,"veo3":9,"llama2":7,"llama4":4,"mixtral":8,"devstral2":8,"dsv3":9,"qwen3":8,"kimik2":9,"k2thinking":8,"k25":9,"glm45":8,"grok3":8,"grok4":7,"minimaxm1":7,"seed20":8,"mimo1":7,"ernie45":6,"phi4":8,"flux1":9,"terra56":7,"gemini35fl":8,"nanobanana21":9,"grok3mini":7,"m31flash":7,"mistrals4":7,"qwen38_27b":8,"qwen38omni":8,"mimov2pro":8,"step5":7,"flux3":8,"ltx25":7,"seedream5":8,"terra61":6,"sonnet5":9,"k31hs":8,"qwen37max":8,"happyhorse":8,"doubao21":8,"genie4":8,"robotics25":7,"sparkopen":7,"minimaxm3":8,"grok45":7,"sol62":3,"fable5":9,"seedance25":9,"omni12":9,"astra62":5,"wonderfull":8,"gpt1":6,"instructgpt":9,"clip":9,"codex21":8,"dalle2":8,"dalle3":9,"gpt4omini":8,"gpt4oimg":9,"sora1":6,"o3mini":8,"o4mini":8,"gpt41":8,"gpt45":8,"vpt":5,"cuapreview":4,"gpt52pro":6,"lamda":7,"meena":6,"t5":8,"alphazero":6,"graphcast":8,"alphafold3":8,"alphaproof":6,"deepthink":8,"alphamissense":8,"gemini25flash":9,"gemma3":8,"audiopalm":6,"veo2":8,"genie3":8,"nanobananapro":9,"sonnet37":8,"sonnet4":9,"opus4":9,"sonnet3510":9,"llama3":8,"sam":9,"galactica":3,"esmfold":8,"dialogpt":5,"unilm":7,"mtnlg":5,"starcoder2":7,"openelm":5,"afmdevice":6,"titanlite":5,"nova":7,"nemotron":6,"commandr":8,"falcon":5,"gptj":7,"bloom":6,"alpaca":8,"vicuna":8,"olmo":7,"mjv5":9,"mjv7":8,"sdxl":9,"gen2":7,"suno":9,"eleven":9,"kling1":8,"hailuo":8,"hyvideo":7,"wan21":9,"minimaxm2":8,"chatglm6b":8,"glm46":8,"moonshot128k":9,"dsv2":8,"dsv31":8,"dsv32":7,"qwen7b":7,"qwq":8,"qwen3coder":9,"ernie35":6,"xfspark":6,"yi34b":8,"doubao15":8,"grok2":7,"grokcodefast":8,"magistral":6,"composer":8,"sonar":8,"blenderbot":5,"qwen32b":8,"bevformer":7,"pointpillars":8,"gpt55":8,"gptimage26":9,"terra61pro":7,"rosalind":7,"opus48":9,"nanobanana2":9,"gemma4":8,"diffusiongemma":7,"gemini35flash":9,"alphacode":6,"gato":5,"grok420":7,"grokvoice3":8,"inkling":7,"inkling2mini":7,"ling32":7,"ring26":7,"hy4flash":7,"seedance25flash":8,"seedream55":8,"codellama70":6,"museimage":7,"mercury3":8,"nemotron35":7,"granite42":7,"commandaplus":7,"wan30":8,"longcat25":7,"evollmjp":7,"beam":6,"gen45":9,"nova2pro":7,"perceptron":6,"lenet":8,"gan":5,"yolo":9,"ddpm":6,"minimaxm4":9,"glm54":6,"dsv4pro0813":4,"dsv41flash":6,"dsv4flash0731":9,"vgg16":8,"mobilenetv1":8,"efficientnetb0":8,"vitb16":7,"unet":9,"maskrcnn":8,"detr":7,"roberta":8,"distilbert":9,"albert":7,"electra":8,"codebert":7,"wavenet":7,"tacotron2":8,"wav2vec2":9,"hubert":8,"stylegan":8,"stylegan2":9,"stylegan3":8,"vqgan":7,"gptneox20b":7,"pythia12b":8,"cerebrasgpt13b":7,"olmo1_7b":8,"glove":8,"fasttextvec":9,"elmo":8,"sentencebert":9,"simcse":8,"simclr":7,"moco":8,"byol":7,"dinov1":8,"maevision":8,"dqn2013":6,"doubledqn":7,"a3c":7,"rainbowdqn":7,"muzero":6,"seq2seq2014":7,"bahdanaunmt":8,"gnmt":8,"convs2s":7,"nat2017":6,"sr3":7,"adm":7,"glide":7,"ditxl2":7,"consistencymodel":8,"codet5":8,"santacoder":7,"starcoder":8,"codellama34b":7,"dscoder33b":8,"visualbert":6,"lxmert":6,"albef":7,"blip":8,"blip2":9,"t0":7,"mt5":8,"byt5":7,"ul2":7,"flant5":9,"rm-gpt63astra":10,"rm-gpt35turbo":9,"rm-gpt4turbo":8,"rm-gpt4vision":9,"rm-gpt41mini":8,"rm-gpt41nano":7,"rm-openaio1preview":8,"rm-openaio1mini":7,"rm-openaio1pro":7,"rm-openaio3pro":7,"rm-o3deepresearch":8,"rm-o4minideepresearch":7,"rm-gpt5mini":7,"rm-gpt5nano":6,"rm-gpt5pro":6,"rm-gpt5codex":8,"rm-gpt51":7,"rm-gpt51codexmax":8,"rm-gpt52codex":8,"rm-gpt53codex":9,"rm-gpt53codexspark":8,"rm-gpt54":8,"rm-gpt54mini":7,"rm-gpt54nano":6,"rm-gptoss20b":8,"rm-gptimage1":8,"rm-gptimage15":8,"rm-gptimage2":9,"rm-gptrealtime":8,"rm-gpt4otranscribe":8,"rm-gpt4ominitts":8,"rm-textembeddingada002":9,"rm-textembedding3large":8,"rm-deepseekv41flash1214":8,"rm-deepseekllm67b":7,"rm-deepseekmoe16b":7,"rm-deepseekmath7b":8,"rm-deepseekvl":7,"rm-deepseekv2lite":8,"rm-deepseekcoderv2":9,"rm-deepseekv25":8,"rm-deepseekvl2":8,"rm-deepseekr1zero":5,"rm-deepseekr10528":9,"rm-deepseekv30324":9,"rm-deepseekv31terminus":8,"rm-deepseekv32":8,"rm-deepseekv32speciale":7,"rm-deepseekocr":8,"rm-deepseekocr2":8,"rm-januspro7b":7,"rm-deepseekproverv2":7,"rm-deepseekmathv2":8,"rm-claudeinstant12":8,"rm-claude21":6,"rm-claude3haiku":9,"rm-claude3sonnet":8,"rm-claude35haiku":8,"rm-claudeopus41":9,"rm-claudeopus45":9,"rm-claudesonnet46":9,"rm-claudeopus47":9,"rm-gemini10nano":7,"rm-gemini10pro":6,"rm-gemini10ultra":7,"rm-gemini15flash":8,"rm-gemini20flash":9,"rm-gemini20flashlite":8,"rm-gemini25flashlite":8,"rm-gemini3flash":9,"rm-gemini31pro":9,"rm-gemini31flashlite":8,"rm-palm2":7,"rm-medpalm":6,"rm-medpalm2":7,"rm-codey":7,"rm-gemma2":8,"rm-codegemma":7,"rm-paligemma":8,"rm-paligemma2":8,"rm-recurrentgemma":7,"rm-shieldgemma":7,"rm-gemma3n":8,"rm-medgemma":7,"rm-imagen":7,"rm-imagen2":8,"rm-imagen3":8,"rm-imagen4":8,"rm-veo":7,"rm-musiclm":7,"rm-mulan":7,"rm-lyria2":8,"rm-audiolm":7,"rm-soundstream":8,"rm-alphagozero":6,"rm-alphafold":7,"rm-alphageometry":7,"rm-alphageometry2":8,"rm-alphacode2":7,"rm-genie":6,"rm-genie2":7,"rm-rt1":7,"rm-rt2":7,"rm-palme":6,"rm-switchtransformer":6,"rm-bigbird":8,"rm-longt5":8,"rm-mobilenetv2":9,"rm-mobilenetv3":8,"rm-inceptionv3":8,"rm-googlenet":7,"rm-siglip":8,"rm-siglip2":8,"rm-qwenvl":7,"rm-qwenaudio":7,"rm-qwen15110b":7,"rm-qwen272b":8,"rm-qwen2vl":9,"rm-qwen2audio":8,"rm-qwen25math":8,"rm-qwen25coder":9,"rm-qwen25vl":9,"rm-qwen25omni":8,"rm-qwen3embedding":8,"rm-qwen3reranker":8,"rm-qwen3next":8,"rm-qwen3omni":8,"rm-qwen3vl":9,"rm-qwen3max":8,"rm-qwen3codernext":8,"rm-qwen3tts":8,"rm-qwen3asr":8,"rm-qwen35397ba17b":9,"rm-qwen36plus":8,"rm-qwenimage":9,"rm-qwenimageedit":9,"rm-qwenimagelayered":8,"rm-qwq32bpreview":6,"rm-qvq72bpreview":7,"rm-wan22":9,"rm-wan25":8,"rm-wan26":8,"rm-amazonnovalite":7,"rm-llama32vision":7,"rm-llama3370b":8,"rm-llama4scout":5,"rm-llamaguard3":7,"rm-opt175b":5,"rm-bart":8,"rm-xlmr":8,"rm-nllb200":9,"rm-seamlessm4t":8,"rm-encodec":8,"rm-audiogen":7,"rm-musicgen":8,"rm-voicebox":7,"rm-imagebind":8,"rm-videomae":8,"rm-ijepa":7,"rm-vjepa2":7,"rm-dinov2":9,"rm-dinov3":9,"rm-sam2":9,"rm-sam3":9,"rm-sam3dobjects":8,"rm-samaudio":8,"rm-vggt":9,"rm-convnext":8,"rm-regnet":7,"rm-deit":8,"rm-chatglm26b":8,"rm-chatglm36b":7,"rm-glm49b":8,"rm-glm4v":7,"rm-glm4voice":8,"rm-glmz1":7,"rm-glm45air":8,"rm-glm45v":8,"rm-glm46v":8,"rm-glm47":9,"rm-glm5":8,"rm-glmocr":9,"rm-cogview3":7,"rm-cogvideox":8,"rm-mixtral8x22b":7,"rm-mistrallarge2":8,"rm-mistrallarge3":8,"rm-mistralsmall31":8,"rm-ministral8b":7,"rm-codestral":8,"rm-codestralmamba":7,"rm-pixtral12b":8,"rm-pixtrallarge":8,"rm-mistralocr":9,"rm-devstralsmall":8,"rm-voxtralmini":8,"rm-voxtralrealtime":8,"rm-phi1":6,"rm-phi15":7,"rm-phi2":8,"rm-phi3mini":9,"rm-phi3vision":7,"rm-phi35moe":7,"rm-phi4mini":8,"rm-phi4multimodal":8,"rm-phi4reasoning":8,"rm-phi4reasoningvision":7,"rm-florence2":9,"rm-kosmos2":7,"rm-deberta":8,"rm-layoutlm":8,"rm-swintransformer":8,"rm-beit":7,"rm-wavlm":8,"rm-valle":7,"rm-graphcodebert":7,"rm-unixcoder":7,"rm-stablediffusion21":5,"rm-sdxlturbo":8,"rm-stablecascade":7,"rm-stablediffusion3medium":3,"rm-stablediffusion35large":8,"rm-stablevideodiffusion":7,"rm-stableaudioopen":7,"rm-stablezero123":7,"rm-flux1kontext":9,"rm-flux1fill":8,"rm-flux2pro":9,"rm-flux2klein":8,"rm-kimik15":8,"rm-kimivl":8,"rm-kimilinear":7,"rm-kimik2instruct0905":9,"rm-minimaxtext01":8,"rm-minimaxvl01":7,"rm-minimaxm21":8,"rm-minimaxm25":8,"rm-minimaxm27":8,"rm-lstm":8,"rm-gru":8,"rm-vae":7,"rm-dcgan":7,"rm-cyclegan":8,"rm-pix2pix":9,"rm-nerf":8,"rm-densenet":8,"rm-yolov3":9,"rm-yolov8":9,"rm-fasterrcnn":8,"rm-ssd":8,"rm-pointnet":8,"rm-llava":9,"rm-instructblip":8,"rm-controlnet":10,"rm-adaline":6,"rm-madaline":5,"rm-hopfieldnetwork":7,"rm-neocognitron":5,"rm-lenet1":7,"rm-jordannetwork":5,"rm-elmannetwork":6,"rm-kohonensom":7,"rm-boltzmannmachine":4,"rm-restrictedboltzmannmachine":6,"rm-deepbeliefnetwork":7,"rm-rcnn":5,"rm-fastrcnn":7,"rm-zfnet":7,"rm-squeezenet":8,"rm-shufflenet":8,"rm-seedance26":9,"rm-happywan":9,"rm-composer15":8,"rm-composer2":9,"rm-composer25":9,"rm-gpt56luna":7,"rm-gpt56cyber":6,"rm-gpt51codex":7,"rm-gpt51codexmini":6,"rm-gptaudio":7,"rm-gptaudiomini":7,"rm-gptosssafeguard20b":6,"rm-textembedding3small":8,"rm-nanobanana2lite":8,"rm-nanobanana3":9,"rm-gemini36flash":8,"rm-gemini37flash":9,"rm-geminiomni11flash":8,"rm-lyria3clippreview":7,"rm-lyria3propreview":8,"rm-lyria4":9,"rm-gemma426ba4b":8,"rm-gemma431b":8,"rm-musespark11":7,"rm-musespark12":8,"rm-musespark13":8,"rm-museember11":8,"rm-llama318b":8,"rm-llama3170b":8,"rm-llama323b":7,"rm-llamaguard412b":7,"rm-step1":6,"rm-step1v":6,"rm-step15v":7,"rm-step2":7,"rm-step2mini":6,"rm-step3":8,"rm-step3vl10b":8,"rm-step35flash":8,"rm-step37flash":8,"rm-step5":8,"rm-stepaudio":7,"rm-stepaudio2":8,"rm-stepaudio2mini":7,"rm-stepaudio2minithink":7,"rm-stepaudioeditx":8,"rm-stepaudior1":7,"rm-stepaudio3realtime":8,"rm-stepaudio3tts":8,"rm-stepaudio3gen":7,"rm-stepaudio3music":8,"rm-stepaudio3asr":8,"rm-stepvideot2v":6,"rm-stepvideoti2v":7,"rm-step1xedit":8,"rm-step1xedit11":7,"rm-step1xedit12":8,"rm-step1x3d":6,"rm-step2xlarge":7,"rm-stepimageedit2":8,"rm-nextstep1":7,"rm-stepfunproverpreview":6,"rm-stepfunformalizer":6,"rm-midjourneyv1":5,"rm-midjourneyv2":6,"rm-midjourneyv3":8,"rm-midjourneyv4":9,"rm-midjourneyv51":8,"rm-midjourneyv52":8,"rm-midjourneyv6":9,"rm-midjourneyv61":8,"rm-midjourneyv8alpha":7,"rm-midjourneyv81":8,"rm-niji4":7,"rm-niji5":8,"rm-niji6":8,"rm-niji7":8,"rm-midjourneyvideov1":8,"rm-qwen314b":7,"rm-qwen330ba3b":8,"rm-qwen3coder30ba3b":8,"rm-qwen3coderflash":7,"rm-qwen3vl8b":8,"rm-qwen3vl30ba3b":8,"rm-qwen35flash":7,"rm-qwen35plus":8,"rm-qwen359b":8,"rm-qwen3527b":8,"rm-qwen3535ba3b":8,"rm-qwen35122ba10b":7,"rm-qwen36flash":7,"rm-qwen3635ba3b":8,"rm-qwen3627b":8,"rm-qwen37flash":8,"rm-qwen37plus":8,"rm-qwen38flash":8,"rm-qwen435ba3b":8,"rm-glm47flash":7,"rm-glm5turbo":8,"rm-glm5vturbo":8,"rm-glm51":8,"rm-glm52":9,"rm-glm53flashxlegal":7,"rm-deepseekv4flashvisionexp":7,"rm-deepseekr1distillqwen7b":8,"rm-deepseekr1distillqwen32b":8,"rm-deepseekr1distillllama70b":7,"rm-deepseekcoder67binstruct":7,"rm-deepseekcoderv2lite":7,"rm-janusflow13b":6,"rm-kimik26":8,"rm-kimidev72b":7,"rm-mimovl7b":7,"rm-mimoaudio":7,"rm-mimov2flash":8,"rm-mimov2omni":8,"rm-mimov2tts":8,"rm-mimov26flash":8,"rm-mimov26flashmopd":7,"rm-hunyuanlarge":7,"rm-hunyuana13b":7,"rm-hunyuan3d10":7,"rm-hunyuan3d20":8,"rm-hunyuan3d21":8,"rm-hunyuanimage30":8,"rm-hunyuanvideo15":8,"rm-hymt218b":8,"rm-hymt27b":8,"rm-hymt230ba3b":8,"rm-midjourneyv82":8,"rm-niji8":9,"rm-midjourneyv9":9,"rm-seed20lite":7,"rm-seed20mini":7,"rm-seed21turbo":8,"rm-seedance10":8,"rm-seedance15pro":9,"rm-seedream30":8,"rm-seedream40":9,"rm-seedream45":8,"rm-ling30flash":7,"rm-ling31flash":8,"rm-ling32air":8,"rm-lingsante31airvl":7,"rm-ernie40":7,"rm-erniex1":6,"rm-ernie55flashpreview":7,"rm-ernielightdt10":7,"rm-grok43":8,"rm-mistralnemo":8,"rm-mistralmedium35":8,"rm-mistralsmall32":7,"rm-ministral33b":7,"rm-ministral38b":8,"rm-ministral314b":7,"rm-voxtralsmall24b":8,"rm-nemotron3nano":8,"rm-nemotron3super":8,"rm-nemotron3ultra":7,"rm-nemotron35lightning":8,"rm-inklingsmall":7,"rm-inkling2small":8,"rm-amazonergo10":8,"rm-amazonnovamicro":7,"rm-amazonnova2lite":7,"rm-sakananamazu":8,"rm-commandr":8,"rm-commandr7b":7,"rm-commanda":8,"rm-yi6b":7,"rm-yi1534b":7,"rm-yivl34b":7,"rm-yicoder9b":8,"rm-runwaygen1":6,"rm-runwaygen3alpha":8,"rm-runwaygen4":8,"rm-runwaygen4turbo":8,"rm-sunov2":6,"rm-sunov3":9,"rm-sunov35":8,"rm-sunov4":8,"rm-sunov45":9};
+Object.assign(EXPERIENCE, {"rm-seed22preview":8,"rm-seed22turbo":8,"rm-seedream50flash":8,"mr-seedream5":8});
 const MODELS = [
   // N 古典
   { id: 'transformer', n: 'Transformer', c: 'Attention Is All You Need', lab: 'google', a: [1, 10, 10, 11], s: 'rs', d: '2017 年提出的注意力架构，几乎所有大模型的共同祖先。' },
@@ -443,7 +441,7 @@ const MODELS = [
   // 未公开发布：全部归入 MR 封印
   { id: 'gemkrypton', n: 'Gemini 4 Krypton', c: '氪 Kr', lab: 'google', s: 'rs', d: '传闻中的 Gemini 4 检查点。有测试者称它比 Carbon 强、同一道题要想两倍久，但“已在竞技场测试”的说法被爆料者本人收回。', st: 'rumor' },
   { id: 'gemoxygen', n: 'Gemini 4 Oxygen', c: '氧 O', lab: 'google', s: 'ef', d: '社区猜测的下一款 Flash 级型号，依据是竞技场里挂着 Hydrogen 名字的输出，谷歌从未提过这个名字。', st: 'rumor' },
-  { id: 'gemhelium', n: 'Gemini 4 Helium', c: '氦 He', lab: 'google', s: 'ef', d: '只出自 11 月 19 日的一条推文，被猜是 Flash-Lite 级，没有任何模型 ID。', st: 'rumor' },
+  { id: 'gemhelium', n: 'Gemini Helium', c: '氦 He', lab: 'google', a: [6, 4, 5, 3], s: 'ef', d: 'Google 已上线的 Gemini 系列模型。' },
   { id: 'gemhelix', n: 'Gemini 4 Helix', c: 'Helix', lab: 'google', s: 'ef', d: '一位谷歌工程师的公开代码把 Flash-Lite 档指向 gemini-4-helix，仓库第二天就被删除了。', st: 'rumor' },
   { id: 'gemcobalt', n: 'Gemini 4 Cobalt', c: '钴 Co', lab: 'google', s: 'ag', d: 'AI Studio 前端代码里和 Neon 并排出现的 models/cobalt，用途未知。', st: 'rumor' },
   { id: 'gemsodium', n: 'Gemini 4 Sodium', c: '钠 Na', lab: 'google', s: 'rs', d: '一条推文声称它“明天发布”，事后查证没有任何官方痕迹；谷歌只发了一句“Gemini 4 will return”。', st: 'rumor' },
@@ -551,6 +549,37 @@ const MODELS = [
   { id: 'claudesaga6', n: 'ClaudeSaga6', c: '网传 2294 分', lab: 'anthropic', s: 'rs', st: 'rumor', d: '2026 年 11 月 21 日流传的榜单截图把 Claude Saga 6 列为第一，标注 2294 分。Contra Labs 公开榜单未收录该名称，Anthropic 也未确认。截图分数不是官方跑分。' },
   ...EXPANSION
 ];
+// Fictional sealed archive entries for the game's next progression window.
+MODELS.push(
+  {id:'mr-opus56',n:'Claude Opus 5.6',c:'游戏设定 · 内部档案',lab:'anthropic',t:MR_TIER,s:'cd',st:'internal',d:'游戏设定中的下一代 Opus 档案，非官方发布信息。'},
+  {id:'mr-sonnet56',n:'Claude Sonnet 5.6',c:'游戏设定 · 内部档案',lab:'anthropic',t:MR_TIER,s:'cd',st:'internal',d:'游戏设定中的下一代 Sonnet 档案，非官方发布信息。'},
+  {id:'mr-gpt66',n:'GPT-6.6 Astra',c:'游戏设定 · 内部档案',lab:'openai',t:MR_TIER,s:'ag',st:'internal',d:'游戏设定中的后续 Astra 档案，非官方发布信息。'},
+  {id:'mr-gpt66sol',n:'GPT-6.6 Sol',c:'游戏设定 · 内部档案',lab:'openai',t:MR_TIER,s:'cd',st:'internal',d:'游戏设定中的后续 Sol 档案，非官方发布信息。'},
+  {id:'mr-gemini5',n:'Gemini 5 Apex',c:'游戏设定 · 内部档案',lab:'google',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的 Gemini 下一代旗舰档案，非官方发布信息。'},
+  {id:'mr-gemini5multimodal',n:'Gemini 5 Multimodal',c:'游戏设定 · 内部档案',lab:'google',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的多模态研究档案，非官方发布信息。'},
+  {id:'mr-dsv5pro',n:'DeepSeek V5 Pro',c:'游戏设定 · 内部档案',lab:'deepseek',t:MR_TIER,s:'rs',st:'internal',d:'游戏设定中的下一代推理旗舰档案，非官方发布信息。'},
+  {id:'mr-dsv5reasoner',n:'DeepSeek V4.2 Flash',c:'游戏设定 · 内部档案',lab:'deepseek',t:MR_TIER,s:'rs',st:'internal',d:'游戏设定中的高速推理档案；沿用旧卡 ID，避免影响已有玩家存档。'},
+  {id:'mr-grok6',n:'Grok 6',c:'游戏设定 · 内部档案',lab:'xai',t:MR_TIER,s:'rs',st:'internal',d:'游戏设定中的新一代 Grok 档案，非官方发布信息。'},
+  {id:'mr-grok6code',n:'Grok 6 Turbo',c:'游戏设定 · 内部档案',lab:'xai',t:MR_TIER,s:'ag',st:'internal',d:'游戏设定中的高速通用 Grok 档案；沿用旧卡 ID，避免影响已有玩家存档。'},
+  {id:'mr-llama5',n:'Llama 5 Behemoth',c:'游戏设定 · 内部档案',lab:'meta',t:MR_TIER,s:'rs',st:'internal',d:'游戏设定中的开放权重旗舰档案，非官方发布信息。'},
+  {id:'mr-qwen5max',n:'Qwen 5 Max',c:'游戏设定 · 内部档案',lab:'qwen',t:MR_TIER,s:'rs',st:'internal',d:'游戏设定中的通义下一代旗舰档案，非官方发布信息。'},
+  {id:'mr-kimik5',n:'Kimi K5',c:'游戏设定 · 内部档案',lab:'moonshot',t:MR_TIER,s:'rs',st:'internal',d:'游戏设定中的 K 系列下一代旗舰档案，非官方发布信息。'},
+  {id:'mr-glm6max',n:'GLM 6 Flash',c:'游戏设定 · 内部档案',lab:'zhipu',t:MR_TIER,s:'cd',st:'internal',d:'游戏设定中的 GLM 6 高速档案；沿用旧卡 ID，避免影响已有玩家存档。'},
+  {id:'mr-minimaxm5',n:'MiniMax M5',c:'游戏设定 · 内部档案',lab:'minimax',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的多模态旗舰档案，非官方发布信息。'},
+  {id:'mr-minimaxh4',n:'MiniMax H4',c:'游戏设定 · 内部档案',lab:'minimax',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的视频生成档案，非官方发布信息。'},
+  {id:'mr-seedance4',n:'Seedance 4.0',c:'游戏设定 · 内部档案',lab:'bytedance',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的新一代音视频生成档案，非官方发布信息。'},
+  {id:'mr-seedream5',n:'Seedream 5.0 Flash',c:'即梦',lab:'bytedance',a:[7,4,7,4],s:'mm',d:'Seedream 5.0 的高速图像生成版本；沿用旧卡 ID，避免影响已有玩家存档。'},
+  {id:'mr-mjv10',n:'Midjourney V10',c:'游戏设定 · 内部档案',lab:'midjourney',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的下一代图像生成档案，非官方发布信息。'},
+  {id:'mr-runwaygen5',n:'Runway Gen-5',c:'游戏设定 · 内部档案',lab:'runway',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的新一代视频生成档案，非官方发布信息。'},
+  {id:'mr-suno5',n:'Suno 5',c:'游戏设定 · 内部档案',lab:'suno',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的新一代音乐生成档案，非官方发布信息。'},
+  {id:'mr-hunyuan5',n:'混元 Hy5 Preview',c:'预览版 · 未发布',lab:'tencent',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的混元下一代预览版档案；Hy5 尚未公开发布，非官方型号信息。'},
+  {id:'mr-hy5',n:'混元 Hy5',c:'正式版 · 未发布',lab:'tencent',t:MR_TIER,s:'mm',st:'internal',d:'游戏设定中的混元下一代正式版档案；Hy5 尚未公开发布，非官方型号信息。'},
+  {id:'mr-gemtitanium',n:'Gemini Titanium',c:'网络安全专用',lab:'google',t:MR_TIER,s:'cd',st:'limited',d:'Google 的网络安全专用 Gemini 模型，受限提供。'},
+  {id:'mr-deepseek-unknown',n:'DeepSeek Unknown',c:'未发布 · 灰度测试',lab:'deepseek',t:MR_TIER,s:'rs',st:'limited',d:'据用户提供的信息，该未命名 DeepSeek 模型曾于 7 月及 8 月底至 9 月初进行灰度测试，至今未发布。'},
+  {id:'mr-kimik32pro',n:'Kimi K3.2 Pro',c:'灰度测试',lab:'moonshot',t:MR_TIER,s:'rs',st:'limited',d:'尚未正式公开发布，作为灰度阶段 MR 收录。'},
+  {id:'mr-kimik32flash',n:'Kimi K3.2 Flash',c:'灰度测试',lab:'moonshot',t:MR_TIER,s:'rs',st:'limited',d:'尚未正式公开发布，作为灰度阶段 MR 收录。'},
+  {id:'mr-gpt63luna',n:'GPT-6.3 Luna',c:'灰度测试',lab:'openai',t:MR_TIER,s:'rs',st:'limited',d:'尚未正式公开发布，按用户提供的灰测信息作为 MR 收录。'}
+);
 // Rarity = 能力 + 影响力 + 调用量 + 开创性 + 体感 (1–10, exceptional 11). TIER_CUTS[t] is the lowest total for tier t.
 // 体感记录的是模型刚推出后一段时间的实际使用体验：主动性、返工量、稳定性与等待感。
 for (const m of MODELS) if (m.a && m.a.length === 4) {
@@ -690,7 +719,7 @@ function leakOutput(best) { return S.leaks * best; }
 // Standard Token/s is permanent; the cluster changes the odds, not the card.
 const MR_OUTPUT = {
   'doug':140, 'bel':260, 'rm-esm2':340, 'rm-gencast':420,
-  'model4':720, 'gemhelium':900, 'gemlithium':1800, 'rm-gnome':2200,
+  'model4':720, 'gemlithium':1800, 'rm-gnome':2200,
   'rm-aurora':2700, 'onigiri':3900, 'qwen4_27b':5200, 'gemoxygen':7600,
   'rm-alphatensor':9400, 'rm-anthropicmodel5':11600, 'qwen4flash':14800, 'magnesium':21000,
   'gemsodium':34000, 'rm-alphagenome':41000, 'rm-alphaearthfoundations':48000, 'zinc':63000,
@@ -706,26 +735,58 @@ const MR_OUTPUT = {
   'rm-gpt62cyber':320000000, 'mythos52':460000000, 'fable55':680000000, 'rm-gpt63sol':760000000,
   'rm-anthropicmodel7':850000000, 'dsv5':960000000, 'claudesaga6':1200000000, 'rm-sora3':2300000000,
   'mythos55':3600000000, 'gpt65':12000000000,
+  'mr-gemtitanium':1000000,
+  'mr-kimik32flash':1740000,
+  'mr-kimik32pro':3040000,
+  'mr-gpt63luna':5300000,
+  'mr-deepseek-unknown':9240000,
+  'mr-opus56':16100000,
+  'mr-sonnet56':28100000,
+  'mr-gpt66':49000000,
+  'mr-gpt66sol':85400000,
+  'mr-gemini5':149000000,
+  'mr-gemini5multimodal':260000000,
+  'mr-dsv5pro':453000000,
+  'mr-dsv5reasoner':789000000,
+  'mr-grok6':1380000000,
+  'mr-grok6code':2400000000,
+  'mr-llama5':4180000000,
+  'mr-qwen5max':7290000000,
+  'mr-kimik5':12700000000,
+  'mr-glm6max':22200000000,
+  'mr-minimaxm5':38600000000,
+  'mr-minimaxh4':67400000000,
+  'mr-seedance4':117000000000,
+  'mr-mjv10':357000000000,
+  'mr-runwaygen5':623000000000,
+  'mr-hunyuan5':1090000000000,
+  'mr-suno5':1890000000000,
+  'mr-hy5':3300000000000,
 };
 const sharedMR = Object.entries(MR_OUTPUT).map(([id,base]) =>
   Object.assign(MODEL_BY_ID[id], {base,sourcePack:'全集群共享'})
 ).sort((a,b)=>b.base-a.base);
-// In price order, not save-id order. Above the knee apply a cubic penalty.
-// A tiny decreasing tail keeps even the first cluster's strongest MR reachable.
+// In price order, not save-id order. Higher-output MR entries receive a
+// progressively stronger penalty, while later clusters move the knee upward.
 const MR_KNEES = [380,1800,7600,34000,145000,690000,2.3e6,7.2e6,2.6e7,9.2e7,4.6e8,2.8e9];
 function mrPool(i) {
   let total=0;
   const entries=sharedMR.map(model=>{
     const b=model.base;
-    const chance=.00055*(140/b)**.27/(1+(b/MR_KNEES[i])**3) + 1e-15*2.4**i*(sharedMR[0].base/b)**.35;
+    const chance=.00055*(140/b)**.27/(1+(b/MR_KNEES[i])**3);
     return {model,t:MR_TIER,chance,upper:total+=chance};
   });
   return {entries,total,weights:entries.map(e=>e.chance)};
 }
 // Sample from zero, rarest first, rather than subtracting tiny weights from 1.
 function rollMR(pool) {
-  const ticket=Math.random()*pool.total;
-  return pool.entries.find(e=>ticket<e.upper) ?? pool.entries.at(-1);
+  let selected=null, best=Infinity;
+  for(const entry of pool.entries) {
+    const u=Math.max(Number.MIN_VALUE,Math.random());
+    const key=Math.log(-Math.log(u))-Math.log(entry.chance);
+    if(key<best) { best=key; selected=entry; }
+  }
+  return selected;
 }
 const PACKS = [
   {id:1, name:'晶核工作站', hw:'单芯启动', cost:100, r:[[0,.65],[1,.285],[2,.058],[3,.007]],pt:3,pn:100},
@@ -741,12 +802,10 @@ const PACKS = [
   {id:8, name:'脉冲星矩阵', hw:'毫秒同步', cost:1.8e19, r:[[5,.38],[6,.58],[7,.04]],pt:7,pn:65},
   {id:12, name:'视界计算机', hw:'时空折叠', cost:2e20, r:[[5,.08],[6,.62],[7,.30]],pt:7,pn:12}
 ].map((p,i) => {
-  const mr=mrPool(i), rare=[[MR_TIER,mr.total]];
+  const mr=mrPool(i), rare=[];
   if (p.id === 12) rare.push([SP_TIER,1e-6],[EX_TIER,1e-8]);
   return {...p,rare,mr};
 });
-function filmPlate(){return null}
-function layerModel(){return null}
 
 const UPGRADES = [
   { key: 'multi', name: '并行推理', desc: '每级增加基础抽数，费用同比增加。', base: 1e8, g: 20, max: 99, eff: lv => `每批 ${(lv + 1) * techDouble('doubleDraw') * omniResearchMul() * drawBoost()} 抽` },
@@ -758,18 +817,14 @@ const UPGRADES = [
 const HOTSPOT_FREQUENCY_COSTS = [40_000,100_000,250_000];
 const HOTSPOT_FREQUENCY_MULTIPLIERS = [1,1.5,2,2.5];
 const hotspotFrequencyMul = level => HOTSPOT_FREQUENCY_MULTIPLIERS[level] ?? 1;
-// One-time unlock, not the original multiplier tree.
-const onlineGpuMul = level => level === 1 ? 1 : 0;
-const HIDDEN_GPU_BONUS = [0.5,1,1.5];
-const hiddenGpuBonus = level => HIDDEN_GPU_BONUS[level] ?? HIDDEN_GPU_BONUS[0];
 const TECH = [
-  { key: 'luck', name: '量子采样', desc: '非标准变体概率提高 25%。', max: 10, cost: lv => 3 + 2 * lv, eff: lv => `变体概率 ×${(1 + 0.25 * lv).toFixed(2)}` },
+  { key: 'luck', name: '量子采样', desc: '非标准变体概率提高 25%。', max: 12, cost: lv => lv === 10 ? 1000 : lv === 11 ? 4000 : 3 + 2 * lv, eff: lv => `变体概率 ×${(1 + 0.25 * lv).toFixed(2)}` },
   { key: 'offline', name: '离线推理', desc: '离线收益比例 +10%。', max: 8, cost: lv => 2 + lv, eff: lv => `离线收益 ${20 + 10 * lv}%` },
   { key: 'pity', name: '保底协议', desc: '所有卡池的保底所需抽数 −10%。', max: 5, cost: lv => 4 + 3 * lv, eff: lv => `保底 ×${(1 - 0.1 * lv).toFixed(1)}` },
   { key: 'discount', name: '算力团购', desc: '所有卡池费用 −3%。', max: 10, cost: lv => 3 + 2 * lv, eff: lv => `卡池费用 −${3 * lv}%` },
   { key: 'news', name: '热点雷达', desc: '热点出现更频繁，效果持续更久。', max: 5, cost: lv => 3 + 2 * lv, eff: lv => `频率 ×${(1 / (1 - 0.12 * lv)).toFixed(2)}` },
   { key: 'eventDuration', name: '事件延时', desc: '延长热点领取时间与限时效果，每级 +20%。', max: 5, cost: lv => 4 + 3 * lv, eff: lv => `事件时长 +${20 * lv}%` },
-  { key: 'leak', name: '泄露追踪', desc: '抽到“权重泄露”卡的概率翻倍。', max: 5, cost: lv => 5 + 3 * lv, eff: lv => `泄露率 ×${Math.pow(2, lv)}` },
+  { key: 'leak', name: '泄露追踪', desc: '抽到“权重泄露”卡的概率翻倍。', max: 7, cost: lv => lv === 5 ? 3000 : lv === 6 ? 9000 : 5 + 3 * lv, eff: lv => `泄露率 ×${Math.pow(2, lv)}` },
   { key: 'autoBench', name: '自动评测', desc: '解锁自动评测开关，每 8 秒自动挑战一次。', max: 1, cost: () => 8, eff: lv => lv ? '已解锁' : '未解锁' },
   { key: 'autoReb', name: '自动迭代', desc: '解锁自动版本迭代开关，Token 足够时自动迭代。', max: 1, cost: () => 12, eff: lv => lv ? '已解锁' : '未解锁' },
   { key: 'curate', name: '策展研究', desc: '系列收藏的加成提高 20%。', max: 5, cost: lv => 4 + 3 * lv, eff: lv => `系列加成 ×${(1 + 0.2 * lv).toFixed(1)}` },
@@ -778,8 +833,11 @@ const TECH = [
   { key: 'distill', name: '知识蒸馏', desc: '微调费用 −8%。', max: 5, cost: lv => 2 + 2 * lv, eff: lv => `微调费用 −${8 * lv}%` },
   { key: 'redteam', name: '红队演练', desc: '评测战力 ×1.25。', max: 8, cost: lv => 3 + 2 * lv, eff: lv => `战力 ×${fmtMul(Math.pow(1.25, lv))}` },
   { key: 'compound', name: '算力复利', desc: '全局产出 ×1.5，可以无限升级。', max: null, cost: lv => Math.ceil(10 * Math.pow(1.7, lv)), eff: lv => `产出 ×${fmtMul(Math.pow(1.5, lv))}` },
-  { key: 'onlineGpu', name: '在线 GPU', desc: '基础收益为 0。达到 10 Token/s 时每分钟获得 0.1 GPU，此后产出每翻 10 倍，每分钟再加 0.1 GPU。', max: 1, cost: () => 200, eff: lv => lv ? '在线收益已开启' : '未解锁' },
+  { key: 'onlineGpu', name: '在线 GPU', desc: '在线时每分钟结算一次 GPU。', max: 1, cost: () => 200, eff: lv => lv ? '在线收益已开启' : '未解锁' },
   { key: 'autoNews', name: '自动热点', desc: '热点出现时自动领取奖励，无需点击。关闭游戏期间不补领。', max: 1, cost: () => 1200, eff: lv => lv ? '自动领取已开启' : '未解锁' },
+  { key: 'doubleDraw', name: '双核推理', desc: '提高每批独立抽数，Token 费用同比增加。', max: 9, cost: lv => 6000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `每批抽数 ×${1 + lv}` },
+  { key: 'doubleCopies', name: '镜像复制', desc: '增加每次命中的卡片份数，不增加抽数或保底进度。', max: 9, cost: lv => 8000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `卡片份数 ×${1 + lv}` },
+  { key: 'doubleSpeed', name: '瞬时推理', desc: '提高自动抽卡速度。', max: 9, cost: lv => 12000 * (lv >= 3 ? (lv - 2) * 2.5 : 1), eff: lv => `自动抽卡速度 ×${1 + lv}` },
 ];
 
 const BENCHES = [
@@ -819,7 +877,6 @@ const CODES = {
   QWEN4: { desc: '3 枚 GPU 芯片', apply: () => { S.gpu += 3; } }
 };
 
-const singularityDeck = singularityEnabled ? [layerCores[1],layerCores[2],...layerHidden[1].values(),...layerHidden[2].values()] : [];
 const ACH = [
   { id: 'p1', n: '第一次推理', d: '完成第一次抽卡', r: 1, ok: () => S.stats.pulls >= 1 },
   { id: 'p100', n: '百次迭代', d: '累计抽到 100 张卡', r: 1, ok: () => S.stats.pulls >= 100 },
@@ -883,3 +940,4 @@ const ACH = [
   { id: 'daily7', n: '七日打卡', d: '连续 7 天领取补给', r: 3, ok: () => S.daily.streak >= 7 },
   { id: 'sig', n: '镇馆之宝', d: '设置一个镇馆模型', r: 1, ok: () => !!S.sig }
 ];
+

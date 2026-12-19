@@ -1,0 +1,54 @@
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+const require=createRequire(import.meta.url);
+const {PGlite}=require(require.resolve('@electric-sql/pglite',{paths:[process.cwd(),join(tmpdir(),'frontier-username-pg-check')]}));
+const db=new PGlite();
+async function run(sql) {
+ try {await db.exec(sql)} catch(e){ console.error(e.message,e.detail,e.where,sql.slice(Math.max(0,+e.position-125),+e.position+125));process.exit(1) }
+}
+await run(`create role authenticator; create role anon; create role authenticated; create role service_role; create schema auth;
+create table auth.users(id uuid primary key,is_anonymous boolean default false, email text,raw_app_meta_data jsonb default '{}',raw_user_meta_data jsonb default '{}',created_at timestamptz default now(),email_confirmed_at timestamptz default now());
+create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now());
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('session_id', auth.uid())$$;
+grant usage on schema auth to authenticated;`);
+const file=p=>readFileSync(p,'utf8').replace(/^\uFEFF/,'');
+
+import assert from 'node:assert/strict';
+await run(file('dist/remaster-online-install.sql'));
+const repair=file('dist/remaster-online-repair.sql');
+const hookCount=async name=>(await db.query(`select count(*)::int as n from pg_db_role_setting where setrole='authenticator'::regrole and $1=any(setconfig)`,['pgrst.db_pre_request=public.'+name])).rows[0].n;
+const legacy=()=>hookCount('frontier_account_request');
+assert.equal(await legacy(),1);
+await run(repair);
+assert.equal(await legacy(),1);
+await run(file('remaster/supabase/username.sql'));
+await run(`insert into auth.users(id,email,raw_app_meta_data) values(gen_random_uuid(),'test@example.invalid','{"frontier_username":"testname"}'); create table public.other_app(i int); insert into public.other_app values(47);`);
+const reset=file('dist/remaster-online-reinstall.sql');
+await run(`create view public.keep_my_view as select player_id from public.leaderboard_players`);
+await assert.rejects(db.exec(reset),/depend/);await run('rollback');
+assert.equal((await db.query('select username from remaster_entry.names')).rows[0].username,'testname');
+await run('drop view public.keep_my_view');
+await assert.rejects(db.exec(reset.replace('commit;','select 1/0; commit;')),/division by zero/);await run('rollback');
+assert.equal((await db.query('select username from remaster_entry.names')).rows[0].username,'testname');
+await run(`insert into auth.users(id,email) values(gen_random_uuid(),'legacy@example.invalid');insert into frontier_guard.login_names(player_id,username,alias,lease) select id,'legacy',email,gen_random_uuid() from auth.users where email='legacy@example.invalid'`);
+assert.equal(await legacy(),1);
+await run(reset);
+assert.equal(await legacy(),0);
+await run(`alter role authenticator set pgrst.db_pre_request='public.frontier_account_request';
+do $$begin execute format('alter role authenticator in database %I set pgrst.db_pre_request=%L',current_database(),'public.frontier_account_request');end$$;`);
+assert.equal(await legacy(),2);
+await run(repair);
+assert.equal(await legacy(),0);
+await run(repair);
+await run(`alter role authenticator set pgrst.db_pre_request='public.custom_hook';`);
+await run(repair);
+assert.equal(await hookCount('custom_hook'),1);
+assert.equal((await db.query('select count(*)::int as n from rm.catalog')).rows[0].n,846);
+assert.equal((await db.query('select username from rm.names join auth.users on id=uid where email=\'legacy@example.invalid\'')).rows[0].username,'legacy');
+assert.equal((await db.query('select username from rm.names join auth.users on id=uid where email=\'test@example.invalid\'')).rows[0].username,'testname');
+assert.equal((await db.query('select i from public.other_app')).rows[0].i,47);
+await assert.rejects(db.exec(reset),/RESET_STOP/);await run('rollback');
+console.log('OK: legacy install, reset, account and unrelated table preserved, repeat blocked');await db.close();

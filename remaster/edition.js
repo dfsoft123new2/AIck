@@ -3,8 +3,9 @@
 function editionArt(m,v,small,lazy){
   const dir = small === 'compact' ? 'compact' : small ? 'thumb' : 'art';
   const size = dir==='compact' ? 240 : small ? 96 : 768;
-  const priority = small === 'thumb' ? 'low' : 'high';
-  const loading = lazy && small !== 'compact' ? 'loading="lazy"' : 'loading="eager"';
+  const priority = small === 'compact' ? 'auto' : small ? 'low' : 'high';
+  if (!OFFLINE_RELEASE_EDITION) return `<img data-print data-face="${esc(m.id)}" decoding="async" width="${size}" height="${size}" alt="${esc(LABS[m.lab].sym)}">`;
+  const loading = lazy || small === 'compact' ? 'loading="lazy"' : 'loading="eager"';
   return `<img data-print decoding="async" fetchpriority="${priority}" ${loading} src="${dir}/${encodeURIComponent(m.id)}.webp" width="${size}" height="${size}" alt="${esc(LABS[m.lab].sym)}">`;
 }
 // Capture non-bubbling image events once, including for dynamically mounted cards.
@@ -16,7 +17,13 @@ document.addEventListener('error', e=>{
   const img=e.target;
   if(!(img instanceof HTMLImageElement) || !img.hasAttribute('data-print')) return;
   img.classList.remove('painted');
+  if(img.hasAttribute('srcset')) {img.removeAttribute('srcset');return;}
   const src=img.getAttribute('src'), url=src.split('?')[0];
+  if(img.closest('.profile-art') && !img.dataset.retries){
+    img.dataset.retries='1';
+    img.src=url.replace(/^thumb\//,'compact/');
+    return;
+  }
   const attempts=Number(img.dataset.retries || 0);
   if(attempts>=2) return;
   img.dataset.retries=attempts+1;

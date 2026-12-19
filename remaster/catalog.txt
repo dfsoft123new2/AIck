@@ -477,6 +477,8 @@ Midjourney V9|mm9,7,8,6|长提示绘图|从长提示中提取画面布局、文�
 @bytedance
 Seed 2.0 Lite|mm6,5,6,4|轻量多模态|以较小的计算开销处理文档、图片问答和日常指令。
 Seed 2.0 Mini|ef5,4,6,3|高频推理|将短问答、分类和信息提取交给更小的模型执行。
+Seed 2.2 Preview|mm7,5,7,5|preview multimodal|ByteDance Seed preview general multimodal model.
+Seed 2.2 Turbo|mm7,5,8,4|fast multimodal|ByteDance Seed high-throughput multimodal model.
 Seed 2.1 Turbo|cd7,6,7,4|工程推理|面向代码工程和长流程工具使用的 2.1 系列模型。
 Seedance 1.0|mm5,7,7,6|多镜头视频|从文字或图片出发，生成同一场景内的连续运动与镜头切换。
 Seedance 1.5 Pro|mm6,7,8,6|音画联合生成|在同一次生成中处理对白、环境音、动作和镜头运动。

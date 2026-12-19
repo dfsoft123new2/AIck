@@ -23,12 +23,6 @@ function renderHUD(force = false) {
   const now = Date.now();
   if (!force && now - lastHudRender < 250) return;
   lastHudRender = now;
-  const switcher = $('#layerSwitch');
-  switcher.hidden = !S.tech.singularityGate;
-  if (!switcher.hidden && switcher.dataset.current !== String(S.layer)) {
-    switcher.dataset.current = S.layer;
-    for (const b of switcher.querySelectorAll('button')) b.setAttribute('aria-pressed',String(Number(b.dataset.layer)===S.layer));
-  }
   hud ??= Object.fromEntries(['hudTokens','hudRate','hudGpu','hudMul','hudBuffs','dotFeats','dotResearch'].map(id => [id, document.getElementById(id)]));
   const balance = fmt(S.tokens);
   textIfChanged(hud.hudTokens, balance);
@@ -102,11 +96,32 @@ function clusterGoal(){
   textIfChanged(status,gap?`还差 ${fmt(gap)} Token${income>0?' · 停抽约 '+eta:''}`:'已够抽一批');
 }
 function leakPercent(chance) { return trim0((chance * 100).toFixed(8)) + '%'; }
+// Compare generated markup, never serialize the live DOM. Only use on fixed-order
+// lists with one root per item; live progress widgets are updated separately.
+const panelMarkup = new WeakMap();
+function updateStaticPanel(root, html) {
+  if (WORLD_CONFIG && panelMarkup.get(root) === html) return;
+  root.innerHTML = html;
+  if (WORLD_CONFIG) panelMarkup.set(root, html);
+}
+const panelRows = new WeakMap();
+function updatePanelRows(root, rows) {
+  if (!WORLD_CONFIG) { root.innerHTML = rows.join(''); return; }
+  const previous = panelRows.get(root);
+  if (!previous || previous.length !== rows.length || root.children.length !== rows.length) {
+    root.innerHTML = rows.join('');
+  } else {
+    for (let i=0;i<rows.length;i++) {
+      if (previous[i] !== rows[i]) root.children[i].outerHTML = rows[i];
+    }
+  }
+  panelRows.set(root, rows);
+}
 function renderPull() {
   clusterGoal();
   const packs = $('#packs');
   const focusedPack = pureMode && packs.contains(document.activeElement) ? document.activeElement.dataset.pack : null;
-  packs.innerHTML = PACKS.map((p, pi) => {
+  updatePanelRows(packs, PACKS.map((p, pi) => {
     const rates = groupedRareRates(p.rare);
     const top = rates[rates.length-1] ?? (p.special ? [p.special.t, p.special.chance] : p.r[p.r.length-1]);
     const cost = pullCost(p);
@@ -114,16 +129,16 @@ function renderPull() {
       <span class="leds">${Array.from({ length: PACKS.length }, (_, i) => `<i class="${i <= pi ? 'on' : ''}"></i>`).join('')}</span>
       <span class="pname">${esc(p.name)}</span>
       <span class="pcost">${fmt(cost)}</span>
-    <span class="ptop"><span class="top-label">最高 </span>${top[2] ? modelNameHTML(MODEL_BY_ID[top[2]]) : tierMark(top[0])} ${p.ordinal || p.unknownRates ? '？？？' : S.layer ? fmtProb(top[1]/100**S.layer) : top[3] ?? fmtProb(top[1])}</span>
+    <span class="ptop"><span class="top-label">最高 </span>${top[2] ? modelNameHTML(MODEL_BY_ID[top[2]]) : tierMark(top[0])} ${p.ordinal || p.unknownRates ? '？？？' : top[3] ?? fmtProb(top[1])}</span>
     </button>`;
-  }).join('');
+  }));
   if (focusedPack) packs.querySelector(`[data-pack="${focusedPack}"]`)?.focus({preventScroll:true});
   renderPullBox();
   if (pureMode) return;
   renderUpBanner();
   const p = curPack();
-  $('#packTitle').textContent = p.name;
-  $('#packSide').textContent = p.hw + '，单张 ' + fmt(packCost(p));
+  textIfChanged($('#packTitle'), p.name);
+  textIfChanged($('#packSide'), p.hw + '，单张 ' + fmt(packCost(p)));
   const leakRate = leakChance(p);
   const specialRates = (leakRate ? `<div class="leak-odds"><b>权重泄露</b><span>基础 ${leakPercent(LEAK_BASE)}（百万分之一）</span><strong>当前 <span data-leak-rate>${leakPercent(leakRate)}</span></strong></div>` : '');
   if (p.axiom) {
@@ -136,8 +151,7 @@ function renderPull() {
   const rates = p.r.slice().reverse();
   if (p.special) rates.unshift([p.special.t, p.special.chance]);
   if (p.rare) rates.unshift(...groupedRareRates(p.rare).reverse());
-  $('#rates').innerHTML = rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.ordinal || p.unknownRates ? '？？？' : displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${trim0((pr * 100).toFixed(6))}%` : fmtProb(pr))}</span></div>`).join('');
-  if (specialRates) $('#rates').insertAdjacentHTML('afterbegin', specialRates);
+  updateStaticPanel($('#rates'), specialRates + rates.map(([t, pr, id, displayRate]) => `<div class="rate-row${id ? ' rate-ordinal' : ''}">${id ? `<span class="tag tier-text" style="color:${tierColor(t)}">${modelNameHTML(MODEL_BY_ID[id])}</span>` : tierTag(t)}<div class="bar"><i style="width:${Math.max(1.5, pr / maxP * 100)}%;background:${tierColor(t)}"></i></div><span class="p">${p.ordinal || p.unknownRates ? '？？？' : displayRate ?? (!p.pn && !id || p.rare && t <= p.pt ? `${trim0((pr * 100).toFixed(6))}%` : fmtProb(pr))}</span></div>`).join(''));
   if (p.archive) {
     $('#pity').innerHTML = `<div class="note" style="margin-top:10px">变体概率：${variantProbs().slice(1).map((pr,i)=>`${VARIANTS[i+1].name} ${fmtProb(pr)}`).join('，')}。每款独立定率，无保底、UP 或权重泄露。单卡概率见图鉴详情。</div>`;
     renderResults(); renderLog(); return;
@@ -169,7 +183,7 @@ function renderPullBox() {
   const btn = $('#pullBtn');
   btn.dataset.cost = cost;
   btn.disabled = S.tokens < cost;
-  $('#pullCost').textContent = `${multi()} 张 · ${fmt(cost)} Token`;
+  textIfChanged($('#pullCost'), `${multi()} 张 · ${fmt(cost)} Token`);
   if (pureMode) return;
   $('#autoSw').setAttribute('aria-checked', S.auto);
   const unlocked = officialDrawUnlocked();
@@ -178,11 +192,11 @@ function renderPullBox() {
   official.disabled = !unlocked;
   textIfChanged($('#autoModeGate'), unlocked ? `上限 ${OFFICIAL_DRAW_RATE} 批/秒` : '累计 1 亿抽解锁');
   renderAutoInfo();
-  $('#metaMulti').textContent = multi() + ' 张';
-  $('#metaClone').textContent = '×' + fmt(cloneN());
+  textIfChanged($('#metaMulti'), multi() + ' 张');
+  textIfChanged($('#metaClone'), '×' + fmt(cloneN()));
   const ms = combinedAutoPullInterval() * 1000;
-  $('#metaSpeed').textContent = ms < 100 ? ms.toFixed(1) + 'ms' : (ms / 1000).toFixed(3) + 's';
-  $('#metaPulls').textContent = fmt(S.stats.pulls);
+  textIfChanged($('#metaSpeed'), ms < 100 ? ms.toFixed(1) + 'ms' : (ms / 1000).toFixed(3) + 's');
+  textIfChanged($('#metaPulls'), fmt(S.stats.pulls));
 }
 let resultNodes = new Map();
 const pullPanels = new Map();
@@ -205,6 +219,7 @@ function deferBulkPanel(el, render) {
   state.pending = !state.visible;
   return state.pending;
 }
+let stablePrintTimer;
 function renderResults() {
   if (pureMode) return;
   const box = $('#results');
@@ -213,12 +228,27 @@ function renderResults() {
   box.classList.toggle('static-fx', !S.set.fx);
   const show = lastResults.slice(0, 24);
   const fly = lastResultMeta && lastResultMeta.fly && S.set.fx;
-  // Auto batches can replace the entire grid in 200 ms. Let the first row
-  // load immediately, then upgrade other prints only if they stick around.
-  const delayed = lastResultMeta?.auto && show.length > 6;
-  const html = (r,i) => cardHTML(modelOrLeak(r.leak ? 'leak' : r.id), r.v, {mini:true, deferArt:delayed && i>=6, count:r.n, isNew:r.isNew, fly, delay:fly ? i*35 : 0, button:true});
+  clearTimeout(stablePrintTimer);
+  const onlineBatch = !OFFLINE_RELEASE_EDITION;
+  const delayed = !onlineBatch && lastResultMeta?.auto && show.length > 6;
+  const immediate = lastResultMeta?.auto ? 2 : 4;
+  if (onlineBatch && show.length > immediate) {
+    let cursor = immediate;
+    const upgrade = () => {
+      if (!box.isConnected || pureMode || currentView !== 'pull') return;
+      const end = Math.min(cursor+4,show.length);
+      for (;cursor<end;cursor++) {
+        const r=show[cursor], id=r.leak?'leak':r.id;
+        const art=box.children[cursor]?.firstElementChild;
+        if (art && !art.firstChild && art.classList.contains('plate-'+id)) art.innerHTML=cardFaceArt(modelOrLeak(id),r.v,true);
+      }
+      if (cursor<show.length) stablePrintTimer=setTimeout(upgrade,24);
+    };
+    stablePrintTimer=setTimeout(upgrade,lastResultMeta?.auto ? 320 : 85);
+  }
+  const html = (r,i) => cardHTML(modelOrLeak(r.leak ? 'leak' : r.id), r.v, {mini:true, deferArt:(onlineBatch && i>=immediate) || (delayed && i>=6), count:r.n, isNew:r.isNew, fly:fly && i<4, delay:fly ? Math.min(i,3)*16 : 0, button:true});
   const keys = show.map(r => (r.leak ? 'leak' : r.id) + ':' + r.v);
-  if (fly || !resultNodes.size || !box.firstElementChild?.classList.contains('card')) {
+  if (!resultNodes.size || !box.firstElementChild?.classList.contains('card')) {
     box.innerHTML = show.map(html).join('');
     resultNodes = new Map(keys.map((key,i) => [key, box.children[i]]));
   } else {
@@ -240,7 +270,7 @@ function renderResults() {
     for (const el of nextNodes.values()) { if (el!==cursor) box.insertBefore(el,cursor); cursor=el.nextElementSibling; }
     resultNodes=nextNodes;
   }
-  for (let i=0; i<show.length; i++) {
+  for (let i=0; i<show.length && (!onlineBatch || i<immediate); i++) {
     const art=resultNodes.get(keys[i])?.firstElementChild;
     if (!art || art.firstChild || art.pendingPrint) continue;
     const r=show[i];
@@ -293,8 +323,36 @@ function renderLog() {
 let vaultSort = 'out', vaultLab = 'all';
 let filterKey = '', vaultObserver;
 const vaultRows = new Map();
-// Keep a bounded buffer for direction changes. The inline artwork and foil
-// stay on every row; only the larger decoded layer can be evicted.
+// Online only. Keep grid geometry, focus targets and delegated clicks stable.
+function windowCollections() { return !!WORLD_CONFIG && typeof IntersectionObserver === 'function'; }
+let vaultFaceTemplate;
+function mountVaultFace(item, near) {
+  const row = vaultRows.get(item.dataset.id);
+  if (row?.el !== item || (!near && currentView !== 'models')) return;
+  const button = item.firstElementChild;
+  item.classList.toggle('offscreen', !near);
+  if (!near) {
+    if (!row.badge) return;
+    button.replaceChildren();
+    item.lastElementChild.replaceChildren();
+    row.label = row.rate = null;
+    row.badge = null;
+  } else if (!row.badge) {
+    const template = vaultFaceTemplate ??= document.createElement('template');
+    template.innerHTML = cardHTML(row.model, row.v, {count:row.count, button:true, compact:true});
+    const face = template.content.firstElementChild;
+    if (button.className !== face.className) button.className = face.className;
+    button.replaceChildren(...face.childNodes);
+    template.content.replaceChildren();
+    row.badge = button.querySelector('.cnt');
+    row.label = document.createElement('span');
+    row.rate = document.createElement('b');
+    row.label.textContent = row.lastLabel;
+    row.rate.textContent = '+' + fmt(row.output) + '/s';
+    item.lastElementChild.append(row.label, row.rate);
+  }
+}
+// Offline retains the original decoded artwork buffer.
 const recentVaultArt = new Set();
 const pendingVaultArt = new Set();
 let vaultTimer;
@@ -333,6 +391,15 @@ function releaseVaultRow(el) {
 }
 function makeVaultRow(m, v, count) {
   const el = document.createElement('div'); el.className = 'vault-item'; el.dataset.id = m.id; el.dataset.variant = v;
+  if (windowCollections()) {
+    el.classList.add('offscreen', 'windowed-vault');
+    el.innerHTML = `<button type="button" class="card compact" data-skin="modern" data-model="${m.id}" data-model-variant="${v}" aria-label="${esc(m.n)}"></button><div class="vault-stat" style="min-height:1lh"></div>`;
+    vaultObserver ??= new IntersectionObserver(entries => {
+      for (const e of entries) mountVaultFace(e.target, e.isIntersecting);
+    }, {rootMargin:'420px 0px'});
+    vaultObserver.observe(el);
+    return {el, model:m, v, count, badge:null, label:null, rate:null};
+  }
   el.innerHTML = cardHTML(m, v, {count, button:true, compact:true, deferArt:true}) + '<div class="vault-stat"><span></span><b></b></div>';
   if (typeof IntersectionObserver === 'function') {
     vaultObserver ??= new IntersectionObserver(entries => {
@@ -345,14 +412,8 @@ function makeVaultRow(m, v, count) {
 }
 function renderModels() {
   const grid = $('#vault'), stats = labStats();
-  const hasEpsilon = ORDINAL_ENGINE_ENABLED && epsilonDistinctCount() > 0;
-  const advanced = advancedModels(), layerSelect = $('#vaultLayer');
-  $('#vaultLayerFilter').hidden = !S.tech.singularityGate && !advanced.length;
-  if ($('#vaultLayerFilter').hidden) layerSelect.value='';
-  const layer = layerSelect.value;
-  const labs = Object.keys(LABS).filter(k => (layer==='' || layer==='0') && (stats[k]?.own || (k === 'ordinal' && hasEpsilon)) || advanced.some(m=>m.lab===k && (layer==='' || Number(layer)===(m.layer||0))));
+  const labs = Object.keys(LABS).filter(k => stats[k]?.own);
   const select = $('#vaultVariant');
-  select.parentElement.hidden = Number(layer)>0;
   if (select.options.length === 1) select.append(...VARIANTS.map((v,i) => new Option(v.name, i)));
   const variant = select.value === '' ? null : Number(select.value);
   if (!labs.includes(vaultLab)) vaultLab = 'all';
@@ -362,15 +423,12 @@ function renderModels() {
     $('#labFilter').innerHTML = `<button data-lab="all" aria-pressed="${vaultLab === 'all'}">全部</button>` + labs.map(k => `<button data-lab="${k}" aria-pressed="${vaultLab === k}"><span class="sw" style="background:${LABS[k].hue}"></span>${esc(LABS[k].name)}</button>`).join('');
   }
   let list = MODELS.filter(owned).filter(m => vaultLab === 'all' || m.lab === vaultLab);
-  list.push(...epsilonModels().filter(m => owned(m) && (vaultLab === 'all' || m.lab === vaultLab)));
-  list.push(...advanced.filter(m=>vaultLab==='all' || m.lab===vaultLab));
-  if (layer!=='') list=list.filter(m=>(m.layer||0)===Number(layer));
-  if (variant !== null) list = list.filter(m => !m.layer && modelInventory(m)[variant] > 0);
+  if (variant !== null) list = list.filter(m => modelInventory(m)[variant] > 0);
   const prod = production(), mul = globalMul(), eventScale = eventMultiplier('tokens');
   const output = m => (m === LEAK_MODEL ? leakOutput(prod.best) : 
-    m.layer || m.epsilonIndex !== undefined ? rawUnits(modelInventory(m)) * cardProductionUnit(m) : prod.amounts[m.idx-1]) * mul * eventScale;
+    prod.amounts[m.idx-1]) * mul * eventScale;
   const countFor = c => variant === null ? total(c) : c[variant];
-  if (!Number(layer) && variant === null && S.leaks > 0 && vaultLab === 'all') list.push(LEAK_MODEL);
+  if (variant === null && S.leaks > 0 && vaultLab === 'all') list.push(LEAK_MODEL);
   const withinGroup = vaultSort === 'out' ? (a, b) => output(b) - output(a)
     : vaultSort === 'tier' ? (a, b) => rarityRank(b) - rarityRank(a) || bestVar(modelInventory(b)) - bestVar(modelInventory(a))
     : (a, b) => countFor(modelInventory(b)) - countFor(modelInventory(a));
@@ -390,18 +448,27 @@ function renderModels() {
   for (const m of list) {
     const c = modelInventory(m), leak = m === LEAK_MODEL, v = leak ? 3 : variant ?? bestVar(c), count = leak ? S.leaks : countFor(c);
     let row = vaultRows.get(m.id);
+    if (row && row.v !== v && windowCollections()) {
+      const mounted = !!row.badge;
+      if (mounted) mountVaultFace(row.el, false);
+      row.v = v;
+      row.count = count;
+      row.el.dataset.variant = v;
+      row.el.firstElementChild.dataset.modelVariant = v;
+      if (mounted) mountVaultFace(row.el, true);
+    }
     if (!row || row.v !== v) {
       const old = row; row = makeVaultRow(m, v, count); vaultRows.set(m.id, row);
       if (old) { releaseVaultRow(old.el); old.el.replaceWith(row.el); if (old.el === next) next = row.el; }
     }
     const formatChanged = row.numberFormat !== S.set.numberFormat;
     row.numberFormat = S.set.numberFormat;
-    if (formatChanged || row.count !== count) { row.count = count; textIfChanged(row.badge, '×' + fmt(count)); }
+    if (formatChanged || row.count !== count) { row.count = count; if (row.badge) textIfChanged(row.badge, '×' + fmt(count)); }
     const rate = output(m);
-    if (formatChanged || row.output !== rate) { row.output = rate; textIfChanged(row.rate, '+' + fmt(rate) + '/s'); }
+    if (formatChanged || row.output !== rate) { row.output = rate; if (row.rate) textIfChanged(row.rate, '+' + fmt(rate) + '/s'); }
     const target = leak ? leakCopyTarget() : null;
-    const label = m.core ? `${m.share*100}%` : leak ? (target ? `复制 ${target.m.n} · ${target.m.layer ? '奇点层' : VARIANTS[target.v].name}` : '复制 · 暂无来源') : `Lv.${trainLv(m.id)}${featured === m ? ' · 镇馆' : ''}`;
-    if (row.lastLabel !== label) { row.lastLabel = label; row.label.textContent = label; }
+    const label = leak ? (target ? `复制 ${target.m.n} · ${VARIANTS[target.v].name}` : '复制 · 暂无来源') : `Lv.${trainLv(m.id)}${featured === m ? ' · 镇馆' : ''}`;
+    if (row.lastLabel !== label) { row.lastLabel = label; if (row.label) row.label.textContent = label; }
     if (row.el !== next) grid.insertBefore(row.el, next);
     next = row.el.nextElementSibling;
   }
@@ -540,8 +607,7 @@ function dexVariantMask(copies) {
   if (copies) for (let v = 0; v < VARIANTS.length; v++) if (copies[v] > 0) mask |= 1 << v;
   return mask;
 }
-const dexPins = [LEAK_MODEL, ...layerCores.filter(Boolean).reverse()];
-function pinLabel(m) { return m.core ? `奇点 ${layerMarks[m.layer]}` : m.n; }
+const dexPins = [LEAK_MODEL];
 const dexKey = value => value.normalize('NFKC').toLowerCase().replace(/[\s_.-]+/g,'');
 function dexSearchKey(m) {
   return dexKey([m.n,m.c,LABS[m.lab]?.name,m.lab,m.sourcePack].join(' '));
@@ -563,7 +629,7 @@ function syncSpecialDex() {
     pinned.hidden = !visiblePins.length;
     pinned.innerHTML = visiblePins.length ? `<div class="dex-grid">${visiblePins.map(m => {
       const has = m !== LEAK_MODEL || S.leaks > 0;
-      return `<button type="button" class="dex-row" data-model="${m.id}" aria-label="${esc(m.n)}${has ? '' : '（未获得）'}"><span class="ic plate-${m.id}${has ? '' : ' off'}" aria-hidden="true">${sharedArt(m,0,true)}</span><span><span class="t1"><span class="tag">${m.core ? pinLabel(m) : 'LEAK'}</span><span>${modelNameHTML(m)}</span></span><span class="cells"><i class="c0${has ? ' on' : ''}" title="${has ? '已收录' : '未获得'}"></i></span></span></button>`;
+      return `<button type="button" class="dex-row" data-model="${m.id}" aria-label="${esc(m.n)}${has ? '' : '（未获得）'}"><span class="ic plate-${m.id}${has ? '' : ' off'}" aria-hidden="true">${OFFLINE_RELEASE_EDITION ? sharedArt(m,0,true) : ''}</span><span><span class="t1"><span class="tag">LEAK</span><span>${modelNameHTML(m)}</span></span><span class="cells"><i class="c0${has ? ' on' : ''}" title="${has ? '已收录' : '未获得'}"></i></span></span></button>`;
     }).join('')}</div>` : '';
   }
   dexGrid.specialMatches = visiblePins.length;
@@ -600,6 +666,10 @@ function syncEpsilonDex(force = false) {
   slot.hidden = !ORDINAL_ENGINE_ENABLED || (!!$('#dexTier').value && $('#dexTier').value !== TIERS[EPSILON_TIER]?.id);
   return changed;
 }
+function dexRowContent(m) {
+  const c = S.cards[m.id] || [], has = total(c) > 0;
+  return `<span data-thumb="${m.id}" class="ic plate-${m.id}${has ? '' : ' off'}"></span><span style="min-width:0"><span class="t1">${tierTag(m.t)}<span>${modelNameHTML(m)}</span></span><span class="cells">${VARIANTS.map((variant,v) => `<i class="c${v}${c[v] > 0 ? ' on' : ''}" title="${variant.name}"></i>`).join('')}${m.st ? `<b class="st-mini st-${m.st}">${STATUS[m.st].stamp}</b>` : ''}</span></span>`;
+}
 function mountDex() {
   const root = $('#view-dex');
   const labs = $$('.lab-block', $('#dexLabGroups')).map(el => ({ el, rows: $$('.dex-row', el).map(row => ({
@@ -612,7 +682,7 @@ function mountDex() {
   // The inline print already covers 48 CSS pixels. Upgrade high-DPI screens
   // once per icon; a quick scroll must not queue hundreds of HTTP requests.
   const paint = el => { el.innerHTML = sharedArt(MODEL_BY_ID[el.dataset.thumb],0,true); };
-  const observer = devicePixelRatio > 1 && typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+  const observer = OFFLINE_RELEASE_EDITION && devicePixelRatio > 1 && typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       clearTimeout(target.paintTimer);
       if (isIntersecting) target.paintTimer=setTimeout(()=>{
@@ -623,6 +693,27 @@ function mountDex() {
     }
   }, { rootMargin:'140px' }) : null;
   if (observer) for (const el of $$('[data-thumb]', root)) observer.observe(el);
+  if (windowCollections()) {
+    const byElement = new Map(rows.map(row => [row.el, row]));
+    const viewport = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        const row = byElement.get(target);
+        if (isIntersecting && !row.icon) {
+          target.innerHTML = dexRowContent(MODEL_BY_ID[row.id]);
+          row.icon = $('.ic', target);
+          row.cells = $$('.cells i', target);
+          observer?.observe(row.icon);
+        } else if (!isIntersecting && row.icon && currentView === 'dex') {
+          clearTimeout(row.icon.paintTimer);
+          observer?.unobserve(row.icon);
+          target.replaceChildren();
+          row.icon = null;
+          row.cells = [];
+        }
+      }
+    }, {rootMargin:'420px 0px'});
+    for (const row of rows) viewport.observe(row.el);
+  }
   const minis = $('.lab-minis', root);
   return { rows, ordinalRows:[], epsilonSignature:'', labs, heads, sets, observer, minis, smallLabs: labs.filter(lab => lab.el.parentElement === minis) };
 }
@@ -676,7 +767,8 @@ function syncDex() {
   for (const r of dexGrid.rows) {
     const mask = dexVariantMask(S.cards[r.id]);
     if (r.mask === mask) continue;
-    r.mask = mask; r.icon.classList.toggle('off', !mask);
+    r.mask = mask; if (!r.icon) continue;
+    r.icon.classList.toggle('off', !mask);
     r.cells.forEach((el, i) => el.classList.toggle('on', !!(mask & (1 << i))));
   }
   for (const {key, prog, bonus} of dexGrid.heads) {
@@ -707,14 +799,13 @@ function renderDex() {
   const block = k => {
     const L = LABS[k], st = ls[k];
     const rows = LAB_MODELS[k].slice().sort((a, b) => a.t - b.t).map(m => {
-      const c = S.cards[m.id] || [], has = total(c) > 0;
-      return `<button class="dex-row" data-model="${m.id}" type="button"><span data-thumb="${m.id}" class="ic plate-${m.id}${has ? '' : ' off'}"></span><span style="min-width:0"><span class="t1">${tierTag(m.t)}<span>${modelNameHTML(m)}</span></span><span class="cells">${VARIANTS.map((variant,v) => `<i class="c${v}${c[v] > 0 ? ' on' : ''}" title="${variant.name}"></i>`).join('')}${m.st ? `<b class="st-mini st-${m.st}">${STATUS[m.st].stamp}</b>` : ''}</span></span></button>`;
+      return `<button class="dex-row" data-model="${m.id}" aria-label="${esc(m.n)}" type="button">${windowCollections() ? '' : dexRowContent(m)}</button>`;
     }).join('');
     return `<div class="lab-block"><div class="lab-head" data-lab-key="${k}">${elementMark(34, L.sym, L.no, L.hue)}<span class="name">${esc(L.name)}</span><span class="prog">${st.own}/${st.total}</span><span class="bonus${st.full ? ' full' : ''}">羁绊 ×${fmtMul(st.mul)}${st.full ? '，已集齐' : ''}</span></div><div class="dex-grid">${rows}</div></div>`;
   };
   const big = order.filter(k => LAB_MODELS[k].length >= 3), small = order.filter(k => LAB_MODELS[k].length < 3);
   $('#dexLabGroups').innerHTML = big.map(block).join('') + `<div class="lab-minis">${small.map(block).join('')}</div>`;
-  $('#dexTier').append(...dexPins.map(m => new Option(pinLabel(m),m.id)),
+  $('#dexTier').append(...dexPins.map(m => new Option(m.n,m.id)),
     ...TIERS.map(t => new Option(t.glyph ? t.name : `${t.id} · ${t.name}`, t.id)));
   dexGrid = mountDex();
   syncEpsilonDex(true);
@@ -815,12 +906,12 @@ function renderResearch() {
     button.dataset[gpu ? 'gpu' : 'cost'] = cost;
     button.disabled = S[group.currency] < cost;
   }
-  $('#upgList').innerHTML = UPGRADES.map(u => {
+  updatePanelRows($('#upgList'), UPGRADES.map(u => {
     const lv = S.up[u.key], maxed = u.max !== null && lv >= u.max, c = upCost(u);
     return `<div class="upg${maxed ? ' maxed' : ''}"><div class="upg-top"><span class="n">${esc(u.name)}</span><span class="lv">Lv.${lv}${u.max !== null ? '/' + u.max : ''}</span></div>
       <div class="d">${esc(u.desc)}</div><div class="e">${esc(u.eff(lv))}${maxed ? '' : ' → ' + esc(u.eff(lv + 1))}</div>
       <button class="btn small" data-up="${u.key}" ${maxed ? 'disabled' : `data-cost="${c}"`} ${!maxed && S.tokens < c ? 'disabled' : ''}>${maxed ? '已满级' : `升级<span class="cost">${fmt(c)}</span>`}</button></div>`;
-  }).join('');
+  }));
   const rc = rebirthCost();
   $('#rebirthPanel').innerHTML = `<div class="panel-h"><h3>版本迭代</h3><span class="side">当前 v${S.rebirths + 1}.0</span></div>
     <div class="rebirth"><div>
@@ -829,14 +920,14 @@ function renderResearch() {
       ${S.tech.autoReb ? `<div class="toggle-row" style="margin-top:10px"><button class="switch" role="switch" aria-checked="${S.autoReb}" id="autoRebSw" aria-label="自动迭代"></button>Token 足够时自动迭代</div>` : ''}
     </div>
     <button class="btn" id="rebirthBtn" data-cost="${rc}" ${S.tokens < rc ? 'disabled' : ''}>发布 v${S.rebirths + 2}.0<span class="cost">${fmt(rc)}</span></button></div>`;
-  $('#techGrid').innerHTML = TECH.map(t => {
+  updatePanelRows($('#techGrid'), TECH.map(t => {
     const lv = S.tech[t.key], maxed = t.max !== null && lv >= t.max, c = t.cost(lv);
-    const pins = t.max === null ? '' : `<span class="pins">${Array.from({ length: Math.min(t.max, 10) }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span>`;
+    const pins = t.max === null ? '' : `<span class="pins">${Array.from({ length: t.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span>`;
     return `<div class="tech">${pins}<div class="n">${esc(t.name)}${t.max === null ? ` <span class="muted num" style="font-weight:500">Lv.${lv}</span>` : ''}</div><div class="d">${esc(t.desc)}</div>${t.key === 'onlineGpu' && maxed
         ? '<div class="e" id="gpuIncome"></div><progress id="gpuMinute" aria-label="在线 GPU 结算进度" max="60"></progress>'
         : `<div class="e">${esc(t.eff(lv))}${maxed ? '' : ' → ' + esc(t.eff(lv + 1))}</div>`}
       <button class="btn small ghost" data-tech="${t.key}" ${maxed || S.gpu < c ? 'disabled' : ''} data-gpu="${maxed ? '' : c}">${maxed ? '已完成' : `研发<span class="cost">${c} GPU</span>`}</button></div>`;
-  }).join('');
+  }));
   refreshGpuIncome();
 }
 function refreshGpuIncome() {
@@ -844,7 +935,7 @@ function refreshGpuIncome() {
   if (!line) return;
   const seconds = Math.floor(S.localGpuMs / 1000);
   const rate = onlineGpuBase(lastYield, 0);
-  textIfChanged(line, `${rate} GPU／分钟 · ${60 - seconds} 秒后结算`);
+  textIfChanged(line, `${ONLINE_GPU_FORMAT.format(rate)} GPU／分钟 · ${60 - seconds} 秒后结算`);
   const bar = $('#gpuMinute');
   if (bar.value !== seconds) bar.value = seconds;
 }
@@ -855,16 +946,16 @@ function renderFeats() {
   const y = new Date(); y.setDate(y.getDate() - 1);
   const nextStreak = S.daily.last === dayKey(y) ? S.daily.streak + 1 : 1;
   const rw = dailyReward(avail ? nextStreak : S.daily.streak);
-  $('#dailyPanel').innerHTML = `<div><h3 style="margin:0 0 4px;font-size:16px">每日补给</h3>
+  updateStaticPanel($('#dailyPanel'), `<div><h3 style="margin:0 0 4px;font-size:16px">每日补给</h3>
     <div class="muted" style="font-size:13px">${avail ? `今天可以领取：约 ${fmt(rw.tokens)} Token（相当于 15 分钟产出）+ ${rw.gpu} 枚 GPU 芯片。` : `今天已领取，明天再来。当前连续 ${S.daily.streak} 天。`}连续 3 天、7 天领取会额外多给芯片。</div></div>
-    <button class="btn" id="dailyBtn" ${avail ? '' : 'disabled'}>${avail ? '领取补给' : '已领取'}</button>`;
+    <button class="btn" id="dailyBtn" ${avail ? '' : 'disabled'}>${avail ? '领取补给' : '已领取'}</button>`);
   const done = ACH.filter(a => S.ach[a.id]).length;
-  $('#achSide').textContent = `${done}/${ACH.length}`;
-  $('#achGrid').innerHTML = ACH.map(a => {
+  textIfChanged($('#achSide'), `${done}/${ACH.length}`);
+  updatePanelRows($('#achGrid'), ACH.map(a => {
     const unlocked = !!S.ach[a.id], secret = a.secret && !unlocked;
     const progress = !secret && !unlocked && a.progress ? ` · ${a.progress()}` : '';
     return `<div class="ach${unlocked ? ' done' : ''}"><span class="medal">${unlocked ? '✓' : '?'}</span><span><div class="n">${esc(secret ? '隐藏成就' : a.n)}</div><div class="d">${esc(secret ? '达成后揭晓' : a.d+progress)}</div></span><span class="rw">${secret ? '' : `+${a.r} GPU`}</span></div>`;
-  }).join('');
+  }));
 }
 const PREFS = [
   ['sfx', '抽卡音效', '每次手动抽卡和升级时播放'],
