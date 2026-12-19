@@ -35,11 +35,12 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Publish only the remaster offline edition and its video/assets
-          path: 'remaster'
+          # Publish the online edition at the root; keep the offline edition at /remaster/
+          path: '.'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
 
 
 
