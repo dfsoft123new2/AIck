@@ -7,8 +7,13 @@
 
 
 
-<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-f6a6ba7e8f23e8de0f31.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-d139e907461a30b63e54.js" fetchpriority="high"></script>
-</head>
+<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-2e6d3e956eeb56a32fda.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-fbd9ece1e003586d7612.js?v=260046b" fetchpriority="high"></script>
+<style>#chatMessages li.room-mine>div:nth-child(2) .chat-quote{width:fit-content;max-width:100%;box-sizing:border-box;margin-inline:auto 0;text-align:right;overflow-wrap:anywhere;border-left:0;border-right:3px solid #72998a;padding:5px 10px}</style><style id="collection-board-layout">
+#view-world #lbSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;max-height:none}
+#view-world #lbSeg button{min-width:0;padding-inline:1px;font-size:clamp(12px,3cqi,14px)}
+#view-world #lbSeg [data-lb=lifetime]{grid-column:span 2}
+@container (min-width:540px){#view-world #lbSeg{grid-template-columns:repeat(4,minmax(0,1fr)) 1.6fr repeat(2,minmax(0,1fr))}#view-world #lbSeg [data-lb=lifetime]{grid-column:auto}}
+</style></head>
 <body>
 <div class="intro" id="intro" inert role="button" tabindex="0" aria-label="进入游戏">
   <svg class="mark" viewBox="0 0 120 120" aria-hidden="true" id="introMark"></svg>
@@ -49,7 +54,7 @@
 })();
 </script>
 <button class="btn go" id="introGo" disabled>正在载入…</button>
-</div><link rel="stylesheet" href="interface-f6a6ba7e8f23e8de0f31.css" onload="document.documentElement.classList.remove('booting')" onerror="document.querySelector('#bootMeter span').textContent='界面加载失败，请刷新';document.querySelector('#bootMeter button').hidden=false">
+</div><link rel="stylesheet" href="interface-2e6d3e956eeb56a32fda.css" onload="document.documentElement.classList.remove('booting')" onerror="document.querySelector('#bootMeter span').textContent='界面加载失败，请刷新';document.querySelector('#bootMeter button').hidden=false">
 
 <div class="shell" inert>
   <!--
@@ -307,7 +312,8 @@
 <button type="button" data-lb="online_seconds" aria-pressed="false">总在线</button>
 <button type="button" data-lb="power" aria-pressed="false">战力</button>
 <button type="button" data-lb="lifetime" aria-pressed="false">累计 Token</button>
-<button type="button" data-lb="rating" aria-pressed="false">评分</button></div>
+<button type="button" data-lb="rating" aria-pressed="false">评分</button>
+<button type="button" data-lb="collection" aria-pressed="false">收藏值</button></div>
             </div>
             <div class="lb-wrap" id="lbWrap"></div>
           </div>
@@ -617,11 +623,10 @@
 
 <script>// The online build manages only public card artwork. Never cache account requests.
 (() => {
-  // Do not treat reaction buttons and other generic data-face controls as artwork.
-  const selector='[data-print][data-face],[data-thumb],:is(.ic,.sic,.chat-avatar-model,.profile-art,.room-tile)[class*="plate-"]';
-  const idOf=el=>el.dataset.face || el.dataset.thumb || Array.from(el.classList).find(x=>x.startsWith('plate-'))?.slice(6);
+  const selector='img[data-face],:is(.ic,.sic,.chat-avatar-model,.profile-art,.room-tile)[class*="plate-"]';
+  const idOf=el=>el.dataset.face || Array.from(el.classList).find(x=>x.startsWith('plate-'))?.slice(6);
   const visible=new Set(), states=new WeakMap(), jobs=new Map(), waiting=[];
-  const cache=window.isSecureContext && 'caches' in window ? caches.open('aick-online-prints-f8f2305574c702c0').catch(()=>null) : Promise.resolve(null);
+  const cache=window.isSecureContext && 'caches' in window ? caches.open('aick-online-prints-972c69800a25f71b').catch(()=>null) : Promise.resolve(null);
   let running=0;
   async function load(path,priority){
     const store=await cache;
@@ -650,13 +655,8 @@
     }
   }
   function valid(s){return visible.has(s.el)&&s.el.isConnected&&states.get(s.el)===s&&idOf(s.el)===s.id}
-  function rendered(el){
-    if(el instanceof HTMLImageElement) return !!el.currentSrc || !!el.src;
-    return !!el.style.getPropertyValue('--local-print');
-  }
-  function clearRetry(s){if(s)clearTimeout(s.timer);if(s)s.timer=null}
   function request(s,size){
-    const path=({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp';
+    const path=(({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp');
     let job=jobs.get(path);
     if(!job){
       job={path,users:new Set(),high:s.detail};job.promise=new Promise(resolve=>job.resolve=resolve);
@@ -668,7 +668,7 @@
     return job.promise.then(src=>{
       if(!src || !valid(s) || s.size>=size)return;
       const el=s.el;
-      if(el instanceof HTMLImageElement){el.src=src;el.classList.add('painted')}
+      if(el.dataset.face){el.src=src;el.classList.add('painted')}
       else {
         const image='url("'+src+'")';
         el.style.setProperty('--local-print',image);
@@ -678,31 +678,27 @@
         el.style.setProperty('background-position','center','important');
       }
       s.size=size;
-      s.fail=0;
     });
   }
   async function improve(s){
-    if(!valid(s)||s.busy||s.size>=s.goal)return;
-    s.busy=true;clearRetry(s);
+    if(!valid(s)||s.busy||s.size>=s.goal||document.hidden)return;
+    s.busy=true;clearTimeout(s.timer);
     const tasks=[request(s,s.goal)];
     if(s.goal===768 && s.size<240)tasks.push(request(s,240));
     await Promise.all(tasks);
     if(valid(s)&&!s.size)await request(s,96);
     s.busy=false;
-    if(valid(s)&&s.size<s.goal)s.timer=setTimeout(()=>improve(s),Math.min(30000,1000*2**Math.min(5,s.fail++)));
+    if(valid(s)&&s.size<s.goal)s.timer=setTimeout(()=>improve(s),Math.min(60000,1500*2**Math.min(6,s.fail++)));
   }
-  function leave(el){visible.delete(el);clearRetry(states.get(el));}
+  function leave(el){visible.delete(el);clearTimeout(states.get(el)?.timer)}
   const io=new IntersectionObserver(entries=>{
     for(const {target:el,isIntersecting,boundingClientRect} of entries){
       if(!isIntersecting){leave(el);continue}
-      const id=idOf(el);if(!id)continue;
+      const id=idOf(el);if(!id||!/^[\w-]+$/.test(id))continue;
       const detail=el.getAttribute('width')==='768'||!!el.closest('#cineCard');
       const goal=detail||boundingClientRect.width*devicePixelRatio>240?768:240;
       let s=states.get(el);
       if(!s||s.id!==id){s={el,id,detail,goal,size:0,fail:0};states.set(el,s)}
-      // Catalogue rows are recycled while scrolling. Do not retain a loaded
-      // size when the newly mounted element has no rendered fallback anymore.
-      if(!rendered(el))s.size=0;
       s.goal=goal;visible.add(el);improve(s);
     }
   },{rootMargin:'80px'});
@@ -721,7 +717,7 @@
     }
     if(removed)for(const el of visible)if(!el.isConnected)leave(el);
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-face']});
-  function resume(){for(const el of visible){const s=states.get(el);if(s)improve(s)}}
+  function resume(){for(const el of visible)improve(states.get(el))}
   window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);
 })();
 </script></body>

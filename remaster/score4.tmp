@@ -1,0 +1,105 @@
+import json,re,collections
+from pathlib import Path
+p=Path('remaster')
+a=json.loads((p/'three.tmp').read_text('utf8'))
+rows='''
+1 11 10 7 10 7 8 8 6 8 9
+11 6 8 5 9 4 7 3 5 4 4
+21 4 3 2 5 7 4 6 3 5 4
+31 6 4 5 4 5 6 3 7 5 4
+41 5 3 5 6 6 4 6 4 5 4
+51 5 6 4 6 6 5 5 5 6 6
+61 0 0 0 10 9 5 10 9 10 10
+71 10 9 8 6 4 8 6 6 4 6
+81 4 6 5 3 5 7 6 7 8 5
+91 5 8 3 8 6 7 5 6 6 5
+101 6 7 5 5 5 6 7 3 2 3
+111 3 2 4 3 4 0 0 5 4 5
+121 2 5 3 5 1 4 0 4 4 7
+131 6 4 5 3 4 6 0 0 5 3
+141 5 4 0 0 0 0 9 9 10 8
+151 8 6 3 8 9 4 4 4 4 8
+161 7 3 6 6 8 9 8 8 8 6
+171 7 4 5 7 6 8 5 7 5 6
+181 3 6 9 6 8 6 8 4 4 6
+191 6 3 4 5 6 4 5 6 7 5
+201 5 7 5 5 8 5 6 7 5 6
+211 6 5 6 4 6 9 5 7 5 6
+221 5 4 4 5 5 4 4 6 5 5
+231 6 4 8 8 0 0 0 0 0 0
+241 0 0 0 0 0 0 0 0 5 4
+251 2 6 3 5 5 7 4 8 8 5
+261 5 6 3 3 4 2 2 4 3 5
+271 6 4 3 4 6 4 6 6 5 5
+281 10 9 10 9 10 0 0 0 0 0
+291 0 0 0 0 0 0 0 0 0 0
+301 0 0 0 0 0 0 0 0 0 0
+311 0 0 0 0 6 0 0 0 0 0
+321 5 0 3 5 2 0 0 0 0 8
+331 8 8 9 10 8 9 5 6 7 8
+341 6 9 7 9 8 9 7 7 8 5
+351 7 6 7 8 8 9 8 7 8 8
+361 9 8 8 10 7 8 6 9 9 10
+371 7 8 8 7 7 8 9 8 6 5
+381 6 5 5 7 7 7 7 8 8 6
+391 7 7 7 0 0 7 0 4 5 7
+401 3 3 9 4 3 2 5 3 3 3
+411 3 5 4 4 4 5 3 5 3 2
+421 4 5 4 6 7 5 5 6 5 4
+431 5 8 8 6 3 6 4 6 9 4
+441 3 2 6 4 8 6 7 7 7 2
+451 4 5 4 3 3 6 4 4 6 5
+461 7 5 6 3 3 5 4 3 5 8
+471 5 5 6 4 7 4 7 5 7 6
+481 8 5 5 5 7 8 7 5 9 8
+491 10 9 9 5 6 9 7 8 9 8
+501 8 8 6 8 6 7 9 8 5 7
+511 6 3 5 7 5 5 5 6 8 6
+521 5 7 7 6 5 5 6 5 6 4
+531 7 5 7 7 6 6 5 4 3 5
+541 3 6 4 5 8 7 8 8 8 7
+551 8 8 8 7 8 7 7 6 7 7
+561 7 7 8 7 7 7 4 5 4 6
+571 7 5 3 5 4 4 6 5 5 7
+581 4 5 5 4 4 6 7 6 4 6
+591 5 6 6 8 5 6 6 5 5 3
+601 6 5 5 7 8 8 8 9 8 7
+611 9 7 6 3 7 7 7 5 7 6
+621 7 7 4 6 3 7 6 8 2 7
+631 6 3 4 4 10 8 10 8 9 8
+641 10 8 6 5 9 8 9 8 6 9
+651 8 7 9 9 8 8 8 9 9 8
+661 9 9 7 6 7 7 5 6
+'''
+byid={}
+for row in rows.strip().splitlines():
+ i,*scores=map(int,row.split());assert len(scores)==len(a[i-1:i+9])
+ for m,x in zip(a[i-1:i+9],scores):
+  assert bool(x)==('a' in m),m
+  if x: byid[m['id']]=m['a']+[x];m['total']=m['score']+x
+assert len(byid)==600
+hist=collections.Counter(m['total'] for m in a if 'a' in m)
+for s in sorted(hist):print(s,hist[s],sum(hist[v] for v in hist if v>=s),', '.join(m['n'] for m in a if m.get('total')==s) if s>=27 else '')
+seen=set()
+def sub(m):
+ id=m[1]
+ if id not in byid:
+  assert re.search("st: '",m[0]),m[0]
+  return re.sub(r'a: \[[0-9, ]+\], ', '', m[0])
+ assert json.loads(m[2])==byid[id][:3]
+ seen.add(id)
+ return m[0].replace(m[2],json.dumps(byid[id]))
+data=(p/'data.js').read_text('utf8')
+data=re.sub(r"^  \{ id: '([^']+)', .*?a: (\[[0-9, ]+\]).*$",sub,data,flags=re.M)
+data=data.replace('three-part','four-part').replace('影响力 + 调用量 (','影响力 + 调用量 + 开创性 (').replace('[0, 13, 16, 19, 21, 23, 25]','[0, 19, 22, 25, 27, 29, 32]').replace('m.a[0] + m.a[1] + m.a[2]','m.a.reduce((sum, v) => sum + v, 0)')
+cat=[]
+for line in (p/'catalog.txt').read_text('utf8').splitlines():
+ if '|' in line:
+  n,r,*rest=line.split('|');id='rm-'+re.sub('[^a-z0-9]','',n.lower())
+  if id in byid:
+   seen.add(id);s,v=re.fullmatch('([a-z]+)([0-9,]+)',r).groups();assert list(map(int,v.split(',') if ',' in v else list(v)))==byid[id][:3]
+   line='|'.join([n,s+','.join(map(str,byid[id])),*rest])
+  else:assert r.endswith('pending')
+ cat.append(line)
+assert seen==set(byid), set(byid)-seen
+(p/'data.js').write_text(data,'utf8',newline='\n');(p/'catalog.txt').write_text('\n'.join(cat)+'\n','utf8',newline='\n')

@@ -1,0 +1,66 @@
+#clusterGoal:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:12px 0;color:var(--ink-2);font-size:12px}
+#clusterGoal b{color:var(--ink)}#clusterGoal progress{width:100%;appearance:none;height:4px;border:0;border-radius:4px;overflow:hidden;background:var(--bg-sunk)}
+#clusterGoal progress::-webkit-progress-bar{background:var(--bg-sunk)}#clusterGoal progress::-webkit-progress-value{background:var(--copper)}
+.cine[data-scene]{--cine-card:min(294px,57vw,40dvh);--cine-stage:min(1500px,max(114vw,880px),175dvh);--cine-entry:rev-seat;--cine-entry-time:.5s;gap:clamp(7px,1.6dvh,18px);padding-bottom:max(70px,8dvh);color:white}
+.cine[data-scene] .holder>.card{width:100%;animation-delay:var(--cine-cue)!important;box-shadow:0 18px 44px #01010ccc,0 0 25px color-mix(in srgb,var(--cine-edge),transparent 65%)}
+.cine[data-scene] .holder .nm{font-size:clamp(14px,2.2dvh,19px)}
+.cine[data-scene] :is(.title,.kicker,.sub){max-inline-size:100%;animation:none;line-height:1.28;text-align:center;text-shadow:0 2px 5px #000,0 0 15px #000,0 0 28px #000}
+.cine[data-scene] :is(.title,.kicker,.sub) span{display:block;animation:rev-caption .42s calc(var(--cine-cue) + .17s) both}
+.cine[data-scene] .kicker{display:flex;align-items:center;gap:14px;color:var(--cine-foil);letter-spacing:.23em;font:600 clamp(13px,2dvh,18px) var(--font-ui)}
+.cine[data-scene] .kicker span{animation-delay:0s}
+.cine[data-scene] .kicker:before,.cine[data-scene] .kicker:after{content:'';width:min(15vw,100px);height:1px;background:linear-gradient(90deg,transparent,var(--cine-foil))}
+.cine[data-scene] .kicker:after{transform:scaleX(-1)}
+.cine[data-scene] .title{font:700 clamp(21px,4.2dvh,40px)/1.12 var(--font-ui);color:#fff9eb}
+.cine[data-scene] .sub{font-size:clamp(12px,1.8dvh,16px);color:#fff6e8}.cine[data-scene] .sub span{animation-delay:calc(var(--cine-cue) + .26s)}
+.rev-world{position:fixed;inset:0;z-index:-2;background:#050710;overflow:hidden;animation:rev-in .24s both}
+.rev-world img{width:100%;height:100%;object-fit:cover;animation:rev-zoom calc(var(--cine-cue) + .85s) cubic-bezier(.19,.67,.24,1) both}
+.rev-world:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,transparent 24%,#03040b55 75%,#010210bf),linear-gradient(#03010c88,transparent 32% 53%,#02020dda 93%)}
+.rev-flare{position:absolute;inset:-22%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#fff 0%,var(--cine-foil) 24%,transparent 96%);animation:rev-flare .54s calc(var(--cine-cue) - .11s) both}
+.cine[data-scene] .tier-scene{overflow:visible;mask-image:radial-gradient(ellipse,#000 47%,transparent 98%)}
+.rev-retreat{opacity:.35;animation:rev-fade .76s var(--cine-cue) both}
+.rev-span,.rev-wave,.rev-orbit,.rev-spire,.rev-shard,.rev-wing,.rev-sparks,.rev-horizon{animation:rev-unfold .65s var(--beat,0s) var(--cine-ease) both}
+.rev-orbit{animation-duration:.87s}.rev-sparks,.rev-horizon{animation-delay:calc(var(--cine-cue) - .09s);animation-duration:1.1s}
+.rev-pass,.rev-slash{animation:rev-pass .56s var(--beat,0s) ease-out both}
+.rev-part{transform:translateX(158px);animation:rev-part var(--cine-cue) ease-in-out both}
+.rev-tide{animation:rev-tide 1.32s both}.rev-wing{animation-name:rev-wing}.rev-crown{animation:rev-turn 1.35s both}
+.rev-gravity{opacity:0;animation:rev-gravity var(--cine-cue) both}.rev-lock{opacity:0;animation:rev-lock var(--cine-cue) both}
+.rev-door{transform:translateX(185px);animation:rev-door calc(var(--cine-cue) + .28s) both}
+.cine[data-scene=seal] .rev-retreat{opacity:.66}.cine[data-scene=eclipse] .rev-world img{animation-name:rev-dive}
+@keyframes rev-in{from{opacity:0}}
+@keyframes rev-zoom{from{transform:scale(1.21) translateY(3%)}}
+@keyframes rev-dive{0%{transform:scale(1.42);opacity:.38}55%{transform:scale(1.08);opacity:.76}64%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes rev-seat{0%{opacity:0;transform:translateY(16px) scale(.86)}62%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rev-caption{from{opacity:0;transform:translateY(8px)}}
+@keyframes rev-flare{0%{opacity:0;transform:scale(.32)}21%{opacity:.95}100%{opacity:0;transform:scale(1.46)}}
+@keyframes rev-fade{from{opacity:1}}
+@keyframes rev-unfold{from{transform:scale(.15);opacity:0}}
+@keyframes rev-pass{0%{opacity:0;transform:translateX(-970px)} 50%{opacity:1}100%{transform:translateX(0)}}
+@keyframes rev-part{from{transform:translateX(0);opacity:0}}
+@keyframes rev-tide{0%{transform:translateY(210px) scaleX(.35);opacity:0}65%{transform:translateY(-40px) scaleX(.9)}}
+@keyframes rev-wing{from{transform:rotate(54deg) scaleX(.18);opacity:0}}
+@keyframes rev-turn{from{transform:rotate(-67deg) scale(.4);opacity:0}}
+@keyframes rev-gravity{0%{transform:scale(2.3) rotate(-25deg);opacity:0}42%{transform:scale(1) rotate(0);opacity:1}73%{transform:scale(.93) rotate(11deg);opacity:1}92%{transform:scale(.14) rotate(50deg);opacity:1}100%{transform:scale(.03);opacity:0}}
+@keyframes rev-lock{0%{opacity:0;transform:scale(.35) rotate(-108deg)}36%,70%{opacity:1;transform:scale(1)}100%{transform:scale(1.5) rotate(42deg);opacity:0}}
+@keyframes rev-door{0%{opacity:0;transform:translateX(124px)}27%,55%{opacity:1;transform:translateX(0)}70%{transform:translateX(18px)}}
+@media(max-height:535px){.cine[data-scene]{--cine-card:min(29dvh,48vw);gap:5px;padding:4px 10px 46px}.cine[data-scene] .holder .body{min-height:32px;padding:3px 4px}.cine[data-scene] .holder .cd{display:none}.cine[data-scene] .title{font-size:17px}.cine[data-scene] .bang-continue{bottom:5px;min-height:32px;padding:5px 12px}}
+/* A transient die strike behind the card, with no additional wait before dismissal. */
+.cine[data-scene=seal] .tier-scene{mask-image:radial-gradient(ellipse 72% 51%,#000 52%,transparent 99%)}
+.rev-imprint{pointer-events:none;opacity:.58}
+.cine[data-scene]:not([data-static]) .rev-imprint{opacity:1}
+.rev-imprint [class^=imprint-]{animation:imprint-strike 1.22s calc(var(--cine-cue) - .08s + var(--beat,0s)) var(--cine-ease) both}
+.rev-imprint .imprint-mint{animation-duration:.78s}
+.rev-imprint .imprint-mind{animation-name:imprint-focus;animation-duration:1.64s}
+.rev-imprint .imprint-trace{stroke-dasharray:1;animation-name:imprint-trace;animation-duration:1.42s;animation-timing-function:ease-out}
+.rev-imprint .imprint-heat{mix-blend-mode:screen;animation-name:imprint-heat;animation-duration:1.53s;animation-timing-function:ease-in-out}
+.rev-imprint .imprint-cinder{animation-name:imprint-up;animation-duration:1.46s;animation-timing-function:ease-out}
+.rev-imprint .imprint-glass{animation-name:imprint-split;animation-duration:1.55s}
+.rev-imprint .imprint-quill{animation-name:imprint-plume;animation-duration:1.84s}
+.rev-imprint .imprint-orrery{animation-name:imprint-crown;animation-duration:2.1s}
+@keyframes imprint-strike{0%{opacity:0;transform:scaleX(.21)}36%{opacity:1}100%{opacity:0;transform:scaleX(1.3)}}
+@keyframes imprint-focus{0%{opacity:0;transform:scale(.4)}28%,52%{opacity:1}100%{opacity:0;transform:scale(1.17);stroke-dashoffset:-477}}
+@keyframes imprint-trace{0%{stroke-dashoffset:1;opacity:0}30%,58%{opacity:.92}100%{stroke-dashoffset:-.86;opacity:0}}
+@keyframes imprint-heat{0%{opacity:0;transform:scale(.24) rotate(49deg)}24%{opacity:.9;transform:scale(.83) rotate(8deg)}46%{opacity:.87;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1.29) rotate(-21deg)}}
+@keyframes imprint-up{0%{opacity:0;transform:translateY(94px)}18%,42%{opacity:1}100%{opacity:0;transform:translateY(-184px)}}
+@keyframes imprint-split{0%{opacity:0;transform:translateX(-155px) scaleX(.4)}32%{opacity:.97}100%{opacity:0;transform:translateX(82px)}}
+@keyframes imprint-plume{0%{opacity:0;transform:rotate(53deg) scale(.2)}34%{opacity:1;transform:rotate(6deg) scale(.94)}100%{opacity:0;transform:rotate(-4deg) scale(1.09)}}
+@keyframes imprint-crown{0%{opacity:0;transform:scale(.63) rotate(-37deg)}29%,57%{opacity:.93}100%{opacity:0;transform:scale(1.17) rotate(18deg)}}

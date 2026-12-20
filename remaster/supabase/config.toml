@@ -1,0 +1,4 @@
+project_id = "frontier-remaster"
+
+[functions.frontier-entry]
+verify_jwt = false
