@@ -670,8 +670,12 @@
       const el=s.el;
       if(el.dataset.face){el.src=src;el.classList.add('painted')}
       else {
-        el.style.setProperty('--local-print','url("'+src+'")');
-        el.style.setProperty('--local-size','cover');el.style.setProperty('background-position','center','important');
+        const image='url("'+src+'")';
+        el.style.setProperty('--local-print',image);
+        el.style.setProperty('--local-size','cover');
+        el.style.setProperty('background-image',image,'important');
+        el.style.setProperty('background-size','cover','important');
+        el.style.setProperty('background-position','center','important');
       }
       s.size=size;
     });
@@ -707,7 +711,7 @@
       const el=r.target,s=states.get(el);
       if(s && s.id!==idOf(el)){
         leave(el);states.delete(el);io.unobserve(el);
-        for(const name of ['--local-print','--local-size','background-position'])el.style.removeProperty(name);
+        for(const name of ['--local-print','--local-size','background-image','background-size','background-position'])el.style.removeProperty(name);
       }
       if(el.matches(selector))io.observe(el);
     }
