@@ -656,7 +656,7 @@
   }
   function valid(s){return visible.has(s.el)&&s.el.isConnected&&states.get(s.el)===s&&idOf(s.el)===s.id}
   function request(s,size){
-    const path=({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp';
+    const path=(({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp');
     let job=jobs.get(path);
     if(!job){
       job={path,users:new Set(),high:s.detail};job.promise=new Promise(resolve=>job.resolve=resolve);
