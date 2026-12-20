@@ -7,8 +7,13 @@
 
 
 
-<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-e325a7834f28125a1594.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-f5f064d73a2c25563272.js" fetchpriority="high"></script>
-</head>
+<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-2e6d3e956eeb56a32fda.css"><script defer src="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"></script><script defer src="game-fbd9ece1e003586d7612.js?v=260046b" fetchpriority="high"></script>
+<style>#chatMessages li.room-mine>div:nth-child(2) .chat-quote{width:fit-content;max-width:100%;box-sizing:border-box;margin-inline:auto 0;text-align:right;overflow-wrap:anywhere;border-left:0;border-right:3px solid #72998a;padding:5px 10px}</style><style id="collection-board-layout">
+#view-world #lbSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;max-height:none}
+#view-world #lbSeg button{min-width:0;padding-inline:1px;font-size:clamp(12px,3cqi,14px)}
+#view-world #lbSeg [data-lb=lifetime]{grid-column:span 2}
+@container (min-width:540px){#view-world #lbSeg{grid-template-columns:repeat(4,minmax(0,1fr)) 1.6fr repeat(2,minmax(0,1fr))}#view-world #lbSeg [data-lb=lifetime]{grid-column:auto}}
+</style></head>
 <body>
 <div class="intro" id="intro" inert role="button" tabindex="0" aria-label="进入游戏">
   <svg class="mark" viewBox="0 0 120 120" aria-hidden="true" id="introMark"></svg>
@@ -49,7 +54,7 @@
 })();
 </script>
 <button class="btn go" id="introGo" disabled>正在载入…</button>
-</div><link rel="stylesheet" href="interface-e325a7834f28125a1594.css" onload="document.documentElement.classList.remove('booting')" onerror="document.querySelector('#bootMeter span').textContent='界面加载失败，请刷新';document.querySelector('#bootMeter button').hidden=false">
+</div><link rel="stylesheet" href="interface-2e6d3e956eeb56a32fda.css" onload="document.documentElement.classList.remove('booting')" onerror="document.querySelector('#bootMeter span').textContent='界面加载失败，请刷新';document.querySelector('#bootMeter button').hidden=false">
 
 <div class="shell" inert>
   <!--
@@ -307,7 +312,8 @@
 <button type="button" data-lb="online_seconds" aria-pressed="false">总在线</button>
 <button type="button" data-lb="power" aria-pressed="false">战力</button>
 <button type="button" data-lb="lifetime" aria-pressed="false">累计 Token</button>
-<button type="button" data-lb="rating" aria-pressed="false">评分</button></div>
+<button type="button" data-lb="rating" aria-pressed="false">评分</button>
+<button type="button" data-lb="collection" aria-pressed="false">收藏值</button></div>
             </div>
             <div class="lb-wrap" id="lbWrap"></div>
           </div>
@@ -650,7 +656,7 @@
   }
   function valid(s){return visible.has(s.el)&&s.el.isConnected&&states.get(s.el)===s&&idOf(s.el)===s.id}
   function request(s,size){
-    const path=({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp';
+    const path=(({96:'thumb',240:'compact',768:'art'})[size]+'/'+encodeURIComponent(s.id)+'.webp');
     let job=jobs.get(path);
     if(!job){
       job={path,users:new Set(),high:s.detail};job.promise=new Promise(resolve=>job.resolve=resolve);
@@ -664,12 +670,8 @@
       const el=s.el;
       if(el.dataset.face){el.src=src;el.classList.add('painted')}
       else {
-        const image='url("'+src+'")';
-        el.style.setProperty('--local-print',image);
-        el.style.setProperty('--local-size','cover');
-        el.style.setProperty('background-image',image,'important');
-        el.style.setProperty('background-size','cover','important');
-        el.style.setProperty('background-position','center','important');
+        el.style.setProperty('--local-print','url("'+src+'")');
+        el.style.setProperty('--local-size','cover');el.style.setProperty('background-position','center','important');
       }
       s.size=size;
     });
@@ -705,7 +707,7 @@
       const el=r.target,s=states.get(el);
       if(s && s.id!==idOf(el)){
         leave(el);states.delete(el);io.unobserve(el);
-        for(const name of ['--local-print','--local-size','background-image','background-size','background-position'])el.style.removeProperty(name);
+        for(const name of ['--local-print','--local-size','background-position'])el.style.removeProperty(name);
       }
       if(el.matches(selector))io.observe(el);
     }
