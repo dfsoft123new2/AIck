@@ -1,4 +1,0 @@
-["data", "release-dates", "util", "core/state", "core/world-events", "core/economy", "core/draw", "core/bulk-draw",
-  "core/progression", "core/draw-limit", "core/auto-pull", "services/save-crypto", "services/save-vault", "services/save", "ui/tier-art", "ui/cards", "ui/tier-cine", "ui/effects", "ui/reveal", "ui/buffs", "ui/views",
-  "services/cloud", "services/presence", "services/leaderboard", "services/accounts", "services/moderation", "services/debug-guard", "services/online-gpu", "services/world-events", "ui/profile", "ui/world",
-  "ui/moderation", "ui/admin-progress", "ui/community", "ui/titles", "ui/inventory", "ui/chat", "ui/accounts", "ui/world-events", "ui/admin-card", "ui/router", "services/save-transfer", "ui/bindings", "runtime"]
