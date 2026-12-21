@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"><title>算力祈愿 · 存档检查</title>
+<style>body{background:#101824;color:#eff6ff;max-width:680px;margin:6vh auto;padding:16px;font:16px/1.8 system-ui}article{background:#1c2b40;border-left:3px solid #6ee7cd;padding:14px;margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}p{color:#bbcede}h1{font-size:24px}</style><h1>算力祈愿 · 本机存档检查</h1><p>只读本浏览器，不登录、不上传、不覆盖。当前缓存不一定等于云档。请对照回档前的抽数，保留原浏览器数据。</p><main></main>
+<script>
+const show=text=>{const a=document.createElement('article');a.textContent=text;document.querySelector('main').append(a)};
+function inspect(store,id){
+ if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id))return show('请使用带账号编号的完整检查链接。');
+ let backups=0,seen=0;
+ for(let i=0;i<store.length;i++){
+ const key=store.key(i)||'';if(!key.includes(':save:account:https://qynkhrageojsukwxkqww.supabase.co'))continue;
+ const pos=key.indexOf(':'+id);if(pos<0)continue;
+ const tail=key.slice(pos+37);if(tail&&!/^:before-recovery:[0-9a-f-]+(?::\d+)?$/.test(tail))continue;
+ const label=tail?'独立备份 '+(++backups)+(tail.split(':')[3]?' · 追加版本':' · 批次原件'):'当前缓存';seen++;
+ try{const s=JSON.parse(store.getItem(key));const count=Object.values(s.cards).filter(v=>Array.isArray(v)&&v.some(n=>n>0)).length;
+ show(`${label}\n${new Date(s.lastSave).toLocaleString()}\n总抽数 ${s.stats?.pulls??'—'} · 持有模型 ${count} · 关卡 ${s.stage??'—'}\n累计 Token ${s.lifetime??'—'} · GPU ${s.gpu??'—'}`)}catch{show(label+'：无法解析，请保留数据。')}
+ }
+ if(!backups)show((seen?'只找到当前缓存。':'未找到该账号缓存。')+'未发现独立备份，请确认使用原挂机设备、浏览器和同一用户配置。');
+}
+try{inspect(localStorage,location.hash.slice(1))}catch{show('无法读取浏览器存储，请勿清除数据。')}
+</script></html>
