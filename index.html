@@ -7,7 +7,7 @@
 
 
 
-<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-2e6d3e956eeb56a32fda.css"><link rel="preload" as="script" href="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"><link rel="preload" as="script" href="game-a816a6913d5256b004ed.js" fetchpriority="high">
+<style>html,body{margin:0;background:#e4ece6;color:#163334;font-family:system-ui,sans-serif}html.booting body>:not(#intro){display:none!important}html.booting #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}html.booting #introMark{display:none}html.booting #intro h1{letter-spacing:.16em}html.booting #intro .en{font:12px monospace}html.booting #intro p{font-size:14px}</style><link rel="preconnect" href="https://qynkhrageojsukwxkqww.supabase.co" crossorigin><link rel="preload" as="style" href="interface-2e6d3e956eeb56a32fda.css"><link rel="preload" as="script" href="client-abb9d8f9464a8b8f1999.js" fetchpriority="high"><link rel="preload" as="script" href="game-c5f1cb1f0b3e33675226.js" fetchpriority="high">
 <style>#chatMessages li.room-mine>div:nth-child(2) .chat-quote{width:fit-content;max-width:100%;box-sizing:border-box;margin-inline:auto 0;text-align:right;overflow-wrap:anywhere;border-left:0;border-right:3px solid #72998a;padding:5px 10px}</style><style id="collection-board-layout">
 #view-world #lbSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;max-height:none}
 #view-world #lbSeg button{min-width:0;padding-inline:1px;font-size:clamp(12px,3cqi,14px)}
@@ -227,7 +227,7 @@ p.w26msg.winter1[data-ob]{padding-bottom:46px!important;background-size:420px 50
  }
  stage(15,'正在载入账号组件和界面');
  const ready=Promise.all([load('interface-2e6d3e956eeb56a32fda.css','界面样式',true),load('client-abb9d8f9464a8b8f1999.js','账号组件'),new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}))]);
- ready.then(async()=>{stage(40,'正在载入游戏核心');await load('game-a816a6913d5256b004ed.js','游戏核心');if(!done)stage(85,'正在初始化账号')});
+ ready.then(async()=>{stage(40,'正在载入游戏核心');await load('game-c5f1cb1f0b3e33675226.js','游戏核心');if(!done)stage(85,'正在初始化账号')});
 })();
 </script>
 <button class="btn go" id="introGo" disabled>正在载入…</button>
@@ -568,7 +568,7 @@ p.w26msg.winter1[data-ob]{padding-bottom:46px!important;background-size:420px 50
       <!-- PREFS -->
       <section class="view" id="view-prefs" aria-labelledby="h-prefs">
         <div class="view-head"><div><h2 class="view-title" id="h-prefs"><svg class="page-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M7 4h4v4H7zM14 10h4v4h-4zM7 16h4v4H7z"/></svg>设置</h2></div></div>
-        <div class="panel" id="prefList"></div>
+        <div class="panel" id="prefList"></div><div class="panel"><div class="pref"><div><b>复制进度到离线版</b><p class="note">仅复制当前游戏进度到此浏览器，离线游玩不影响云端。原离线档会自动备份。</p></div><button class="btn" id="toLocalGame">转到离线版</button></div></div>
         <details class="panel patch-notes"><summary>重置版 · 规则变更</summary>
  <ul><li>开局赠送标准版 N「ADALINE」和 1,000 Token。新档与前一版分开保存。</li>
  <li>13 个集群，784 张五项评分卡，92 张 MR 特殊卡由全部集群共享。万象天枢新增 6 张 SSP。视界计算机：SP 每抽百万分之一，EX 每抽亿分之一。</li>
